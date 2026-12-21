@@ -143,6 +143,29 @@ write, agents still self-report. Slightly more moving parts, same guarantee.
 Update after every batch returns and at every gate. A progress file updated once at the
 start is a plan, not a progress file.
 
+### Show it as a live progress map
+
+`PROGRESS.md` is for agents. People need to see where the build is at a glance, so render
+it as a **progress map**: one page, published as an artifact beside the style board and the
+preview, that draws the whole flow and lights up as it moves.
+
+- **Every gate is a node**: Direction, Foundations, Core, System, Templates, and a Device
+  check per native batch. Each shows its state (not started, in review, changes requested,
+  passed with the date), the number of open comments, and a link to the board or preview
+  it judges.
+- **The build phases follow**: components per layer with counts (built, in review,
+  blocked), bindings, enforcement, Storybook or catalog app, the skill file, recipes, the
+  held-out test.
+- **"Waiting on you" at the top**: the gate in review, the comments that need an answer,
+  the gaps that need a decision. That is what a stakeholder opening the page actually needs.
+- **Open gaps and blocked items** from the "Open gaps" section, each linked to where it is
+  discussed.
+- **What changed since the last visit**: the gates passed and batches finished since then.
+
+**Generate it from `PROGRESS.md`, never edit it by hand.** The orchestrator regenerates and
+republishes it every time it ticks `PROGRESS.md`, under the same single-writer rule, so the
+map can never disagree with the file. If the two drift, the map is wrong.
+
 ---
 
 ## 3. The generated skill file

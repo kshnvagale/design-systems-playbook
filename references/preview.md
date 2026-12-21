@@ -368,9 +368,14 @@ radius and border scales, elevation in both themes, motion samples running on th
 tokens, the icon grid and a sample of the set, the focus ring. Show each foundation applied
 to one plain sample surface so it is judged in use, not as a chart.
 
-**Where a choice is still open, show it as options** on the same page: two neutral
-temperatures, two radius sets, standard versus expressive easing. The reviewer picks; the
-other is deleted.
+**The Foundations section is a playground, not a poster.** A dozen bounded controls
+(neutral temperature, interactive step, typeface, base size, scale ratio, density, action
+and container radius, borders versus shadows, motion speed and easing) re-run the token
+generator in the page, and every foundation and sample surface updates as they move, with
+contrast checked live. The user tunes instead of describing, saves presets to compare, and
+locks the settings they want; the agent regenerates the tokens from them with the build
+script. The playground stays in the preview through the Core and System gates, so a change
+is seen on real components. Everything about it is in `foundations-playground.md`.
 
 **Ask:**
 
@@ -384,6 +389,27 @@ other is deleted.
 
 **Locks:** token values and the token names that components will consume. Changing a value
 after this gate is still cheap; changing a name is not (`naming.md`).
+
+### Every round says what changed
+
+From the second round of any gate on, the style board and the preview open with a **"what
+changed" view**, so a reviewer checks the fixes instead of re-reviewing everything:
+
+- **A change list at the top**: one line per change, each linked to the comment that asked
+  for it, and to the changed specimen. "Neutral moved warmer (your comment on the card
+  surface)". A comment that was not acted on is listed too, with the reason.
+- **Markers in place**: every changed specimen, swatch or component carries a small
+  "changed" badge, and a filter shows only what changed.
+- **Before and after**: a toggle, or a split slider on the sample surface, renders the
+  previous version next to the new one. Keep the previous token values (or the previous
+  `foundations.params.json`) in the page so it can draw both.
+- **A token diff**: for foundations and components, a table of token name, old value, new
+  value, so the change is exact, not just visible.
+- **Replies close the loop**: the agent answers each comment thread with what it changed,
+  and leaves the thread for the user to resolve. Resolving it is their sign-off on that fix.
+
+The change list is generated from the diff between the two versions, not written from
+memory, so it cannot miss a change the agent forgot it made.
 
 ### Core gate: the key components, live
 
