@@ -258,6 +258,14 @@ of the skill.** On a multi-platform system add one per platform package (`ios/`,
 `android/`, `web/`), with stricter local rules winning; Android Studio reads module-level
 files and Coinbase's CDS uses this pattern. The outline is in `agent-context.md`.
 
+### Ship the hooks with it
+
+The skill and `AGENTS.md` tell an agent the rules; hooks make the checks run. Ship one
+folder of hook scripts that call the verify command's checks, plus a thin manifest per agent
+(`.claude/settings.json`, `.codex/hooks.json`, `.cursor/hooks.json`), and a git pre-commit
+running the same checks. For Claude Code, a plugin can bundle the skill, hooks and MCP
+server in one install. Details and starter scripts in `agent-hooks.md`.
+
 ### Native definition of done
 
 A native component is done when it has a preview per variant and state (plus dark and the

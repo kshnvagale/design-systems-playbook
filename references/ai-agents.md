@@ -405,6 +405,12 @@ make it worse by default, not better" further down for the full evidence. And se
 "Registry metadata and pre-completion compliance checking" for a newer pattern that
 validates before the agent finishes rather than after a human reviews.
 
+**Hooks deliver items 2-6 at edit time.** An agent hook runs the same lint, type and test
+checks before or after each agent edit and before the agent finishes, so the agent fixes a
+violation in the same turn rather than in a failed PR. It is a faster path to the same
+gate, not a new rank: hooks can be switched off, so CI still has to fail. Recipes and
+starter scripts are in `agent-hooks.md`.
+
 **What has no good answer yet, said honestly:** an LLM-as-judge eval scoring "does this
 generated screen comply with the design system" is an area of real interest (2026 Into
 Design Systems Conference material on agentic design systems) but not yet mature or
