@@ -27,6 +27,9 @@ section 3.
 - **Actions wired** with `fn()` so events appear in the Actions panel.
 - **Real content in args.** Same rule as the preview.
 - **Accessibility addon passing**, with any deliberate exception documented in the story.
+- **A keyboard test file** for anything interactive, driving the spec's keyboard table with
+  the keyboard only (`accessibility.md`, layer 3). Manual screen reader passes come before
+  `stable`, not before the story is done.
 - **Works in both themes**, via `@storybook/addon-themes` (`withThemeByClassName` or
   `withThemeByDataAttribute`, matching how your tokens are applied) plus a `globalTypes`
   toolbar entry.

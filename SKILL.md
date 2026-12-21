@@ -31,10 +31,10 @@ cross-platform, or regulated is a guess wearing the costume of expertise.
 
 If the user has not given you that context, ask. One batch of questions, with your
 proposed defaults attached so they can reply "defaults are fine." `discovery.md` has the
-eight architecture questions plus a visual-direction set, roughly 18 in one batch (ten more
-when iOS or Android is in scope), the defaults to assume when you get no answer, and the
-things you should decide yourself rather than ask about. **Taste questions get 2 to 4
-options with a default; facts get open questions.** Visual direction is then settled on a
+eight architecture questions and a languages question (3a) plus a visual-direction set,
+roughly 19 in one batch (ten more when iOS or Android is in scope), the defaults to assume
+when you get no answer, and the things you should decide yourself rather than ask about. **Taste questions get 2 to 4
+options with a default and "something else"; facts get open questions.** Visual direction is then settled on a
 commentable style board, not in chat (`style-board.md`).
 
 ---
@@ -59,13 +59,13 @@ The artifact set, in build order:
 | **Storybook** (`handoff.md`) | A story file per component: CSF3, `autodocs`, `argTypes` with controls on every prop, one story per variant and per state, `play` functions for interactions, theme switcher, a11y passing. Published to a URL. | Every component is explorable and interactive by someone who did not build it |
 | **Native catalog** (native only, `native-build.md`) | Previews per variant and state, an installable catalog app per platform from the Core gate on, a CI snapshot gallery, a parity matrix. A **Device check** on the catalog app after every native batch. | Every native component is explorable on a device by someone who did not build it |
 | **Bindings** (`token-bindings.md`) | One bindings file per component (part × property × variant × state → semantic token); CSS, Swift and Kotlin binding code generated from it. | Every component resolves on every platform; contrast passes through the mapping |
-| **Enforcement** | Lint rules (no raw values, registry-only imports). Off-scale utilities that fail to compile. CI wiring. A fixture test per rule. Automated a11y checks. Agent hooks and a git pre-commit that run the same checks at edit time (`agent-hooks.md`). | CI fails on a raw hex, and every rule and hook has been observed to fire |
+| **Enforcement** | Lint rules (no raw values, registry-only imports). Off-scale utilities that fail to compile. CI wiring. A fixture test per rule. Automated a11y checks and a keyboard test per interactive component (`accessibility.md`). Agent hooks and a git pre-commit that run the same checks at edit time (`agent-hooks.md`). Start from the runnable gates, lint rules and codemod in `starter/`. | CI fails on a raw hex, and every rule and hook has been observed to fire |
 | **Docs** | A page per component: anatomy, live example, props table, all states, a11y notes, content guidance, do/don't. | A new engineer can use a component without asking anyone |
 | **Recipes** (`agent-context.md`) | Screen and section recipes as data (slots, rhythm, states, variations) plus golden renders per platform and theme, from the approved templates. | A cold agent builds a held-out screen by picking a recipe |
 | **Generated skill file** (`handoff.md`) | A `SKILL.md` entry plus generated `references/`, part generated from the registry (allowlist, tokens, scales, so it cannot drift) and part hand-written (philosophy, judgment calls). States the source of truth and the never-invent rules. A thin `AGENTS.md` router points at it. | Regenerating is one command, and a cold agent builds a compliant screen from it |
 | **Verification** | Held-out test result with an objective score. A gap inventory. Coverage baseline instrumented. | You know what your system is missing, in writing |
 | **Maintain** (post-launch, `maintenance.md`) | Not a v1 gate. A migration (lint rule plus codemod) with every breaking change, a versioning policy that covers visual change, lifecycle statuses with entry criteria, drift checks at the PR, on a schedule and in design files, a support rotation. | Adopters upgrade without breaking, and drift is seen within a week |
-| **Throughout** | **`PROGRESS.md`**, created once the inventory is settled and updated at every batch and gate. Orchestrator writes it; subagents report and it ticks after verifying. Rendered for people as a **live progress map** artifact, regenerated at every tick. | A fresh session can resume from one file; anyone can see where the build is |
+| **Throughout** | **`PROGRESS.md`**, created once the inventory is settled and updated at every batch and gate. Orchestrator writes it; subagents report and it ticks after verifying. Rendered for people as a **live progress map** artifact, regenerated at every tick, never hand-edited. | A fresh session can resume from one file; anyone can see where the build is |
 
 **Definition of done for v1:** someone who was not involved in building it can produce a
 new screen entirely from the system, CI blocks a raw hex, the held-out test scores above
@@ -94,8 +94,8 @@ for components that do not exist.
 | `references/visual-language.md` | Typography, grid and responsive, iconography, motion, state design, content and voice |
 | `references/naming.md` | Token taxonomy, component names vs ARIA, variant and prop naming |
 | `references/components.md` | Canonical inventory, interface inventory method, build order, API design |
-| `references/build-architecture.md` | Uniform component file shape, layer dependency rules, the verify pipeline |
-| `references/governance.md` | Team models, contribution, adoption, why systems die |
+| `references/build-architecture.md` | Uniform component file shape, layer dependency rules, the verify pipeline, shipping the web package to many teams |
+| `references/governance.md` | Team models, making the case and staffing, what to report to leadership, contribution, adoption, why systems die |
 | `references/maintenance.md` | **After launch:** migrations shipped with breaking changes, visual versioning policy, lifecycle criteria, drift detection, support rotation |
 | `references/rebrand.md` | **Surviving a rebrand:** what tokens carry and what they cannot, the four rules (bind every visual property, intent-named props, role-named type, derived brand inputs), the second-brand test, shipping a new brand mode |
 | `references/ai-agents.md` | Agent-consumable delivery, enforcement, specs-as-data, Figma's real position |
@@ -110,6 +110,9 @@ for components that do not exist.
 | `references/native-build.md` | **Native iOS/Android build:** tokens to Swift/Kotlin, component APIs, catalog app and the Device check, snapshot tests, compiler-level enforcement, parity |
 | `references/agent-hooks.md` | Agent hooks: running the verify checks before and after each agent edit and before it finishes, starter scripts, shipping hooks for several agents |
 | `references/agent-context.md` | Agent-ready on every platform: the context package, recipes and golden screens, the MCP surface, the render-and-compare loop, steering native agents off system defaults |
+| `references/accessibility.md` | **Testing accessibility beyond automation:** the APG pattern per component, keyboard tests, the screen reader matrix, what `stable` requires, recording passes in the registry |
+| `references/i18n.md` | **Only if discovery opted in** to several languages, RTL or non-Latin scripts: logical properties, what flips, text expansion, type per script, pseudo-locales |
+| `starter/README.md` | **Runnable tools:** token build and drift check, token, binding and registry gates, layer audit, ESLint rules, codemod, page coverage, pseudo-locale. Copy, do not rewrite |
 | `references/audit.md` | **Auditing an existing system.** Intake (ask for the repo), procedure, report template, migration |
 | `references/evaluation.md` | Whether the system works, and whether it is sufficient |
 
@@ -258,28 +261,16 @@ this table, apply that test to the row you touched.
 | Where can delight go? | Onboarding, empty states, success, micro-feedback. **Never** on an error, decline, or destructive confirm. |
 | Adding a microinteraction? | Name the uncertainty it resolves for the user. If you cannot, it is decoration. Feedback weight matches stakes. |
 | Ask for the logo? | **Always, explicitly.** SVG, all lockups, and a dark-background version. A one-color logo breaks in dark mode. |
-| Build page templates? | **Ask after the System gate.** Collect page list, screenshots, real content. The answer may be no. |
 | An answer is vague, clashes, or the user is unsure? | **Agent unsure**: probe with a short why, how or what, at most two levels, with a default. **User unsure** on taste: show options, the style board or the playground, then iterate. `discovery.md` |
 | Judge foundations how? | **In a playground**: bounded controls on generator parameters, every foundation and component updating live, contrast checked live. Never a free colour picker. `foundations-playground.md` |
 | Second round of feedback? | **Open with what changed**: a change list linked to the comments, markers in place, before and after, a token diff. `preview.md` |
-| Show progress to people how? | **A live progress map** generated from `PROGRESS.md` and republished at every tick. Never hand-edited. `handoff.md` |
 | How many approval gates? | **Five, named for what they judge:** Direction, Foundations, Core, System, Templates. Plus a Device check on native after every batch. Never number them. `preview.md` |
-| Settle the visual direction how? | **A style board**: one commentable artifact canvas of references and options, in rounds. Not screenshots in chat. `style-board.md` |
-| Ask taste questions how? | **2 to 4 options, one marked default, plus "something else".** Facts only the user knows get open questions. `discovery.md` |
-| Reference sources? | Ask in discovery: Mobbin (its MCP server, paid plans), Pinterest, their own screens. Agent-made options when there are none. |
-| When does the native catalog app start? | **At the Core gate**, with the first batch. Not after the full system. `native-build.md` |
 | Optimise for iPhone Duo? | Ask in the native batch; yes if you ship on iOS. Side bars, reserved regions, two widths. `native-design.md` |
-| Track progress how? | `PROGRESS.md` with a checkbox per inventory item. **Orchestrator ticks it, subagents never write to it.** |
 | Ask for component style refs? | **Yes, separately from moodboard.** "Send me buttons, inputs, cards you like." Illustration style is a different question. |
-| Storybook before or after approval? | After the System gate. Preview in one HTML file, get a yes, then build Storybook. |
-| Component done when? | It has a story per variant and per state, controls on every prop, a `play` function if interactive, and passes a11y. |
 | Where does the system live? | Web only: the published Storybook URL. Multi-platform: the registry plus code; Storybook and the catalog apps are views of it. `handoff.md` |
-| Use subagents? | **Yes, by default,** past ~6 components or ~8 files. Serial building is a failure mode, not a safe choice. |
 | Parallelize what? | Components, stories, research, audits, **and the HTML preview sections**. Never tokens, registry, or naming. |
 | Fan out one big file? | Yes. Orchestrator writes the shell, agents return **fragments**, orchestrator stitches. Agents never write the file. |
 | Generate a primitive with no semantic token pointing at it? | **Never.** Ask "which semantic token uses this?" for every primitive. No answer means it should not exist. |
-| Which platforms? | **Ask first in discovery: web, iOS, Android, or all.** It decides which references load. "All" means one token source compiled for every platform. `discovery.md` |
-| Build on what? | **From scratch.** No component library (shadcn/ui, MUI or similar). On web, React Aria or Radix for behavior only. On native, style the system controls. `preview.md` |
 | What goes in the HTML preview? | Everything you **decided to include** after reviewing the inventory. Deferring in the React build order never means omitting from the preview. `preview.md` |
 | Which components are required? | **The base set: 21 components** (`components.md`), with the same name, anatomy, variants and states on web, iOS and Android. Never excluded, only "not applicable" where the table says so. |
 | Which components must you review? | The rest of the canonical inventory in `components.md`, 73 items. It is a **review instrument**: include or exclude each with a reason. Not a build order. `components.md` |
@@ -287,6 +278,11 @@ this table, apply that test to the row you touched.
 | Deprecate or rename something after launch? | **Ship the migration with it:** a lint rule (warn, then error at removal), a codemod for mechanical changes, an alias, a changelog entry with before and after. `maintenance.md` |
 | Is a visual change breaking? | If it can change an adopter's contrast or layout, yes: major. Contained inside the component's box: minor. `maintenance.md` |
 | Will the system survive a rebrand? | **A re-skin, yes; a new component geometry is a major version.** The rules that keep it true and the second-brand test that proves it are in `rebrand.md`. |
+| Write the token build, gates or lint rules from scratch? | **No.** Copy them from `starter/`, which has a failing fixture for each. Adapt the vocabulary, not the checks. |
+| Accessibility tested how? | Automation, a keyboard test per interactive component, then manual screen reader passes recorded in the registry. `stable` needs them. `accessibility.md` |
+| More than one language, or RTL? | **Ask in discovery (3a); default no.** Only a yes loads `i18n.md`. Say the retrofit cost when you ask. |
+| Package the web library how? | ESM, one `exports` subpath per component, CSS marked as a side effect, `'use client'` on interactive modules, React as a peer, a size budget. `build-architecture.md` |
+| Make the case for funding how? | One page: the inventory counts, the evidence, the risks removed, the ask, and four numbers reported quarterly. `governance.md` |
 | Trust a subagent's report? | No. List the files, check `git status`, re-run the gates, spot-read one file in full. |
 | Batch size? | 3-5. Expect partial failure and make every task independently retryable. |
 | Depth: borders or shadows? | Ask. It decides whether elevation is a real token axis, and it interacts with dark mode. |

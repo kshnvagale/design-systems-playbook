@@ -1,0 +1,89 @@
+{
+  "package": {
+    "web": "@brand/ui"
+  },
+  "components": [
+    {
+      "id": "button",
+      "layer": "atom",
+      "status": "stable",
+      "purpose": "Triggers an action that changes state. Not for navigation.",
+      "when": [
+        "Submitting, confirming or applying a change",
+        "The single primary action of a screen"
+      ],
+      "whenNot": [],
+      "never": [
+        {
+          "rule": "DS-ACTION-001",
+          "text": "Do not place more than one primary Button per screen."
+        },
+        {
+          "rule": "DS-STYLE-001",
+          "text": "Do not override color, radius or padding on an instance."
+        }
+      ],
+      "variants": {
+        "variant": [
+          "primary"
+        ],
+        "size": [
+          "md"
+        ]
+      },
+      "slots": {
+        "label": {
+          "type": "text",
+          "maxWords": 3,
+          "case": "sentence"
+        }
+      },
+      "states": [
+        "default",
+        "hover",
+        "focus",
+        "pressed",
+        "disabled"
+      ],
+      "bindings": "specs/button.bindings.json",
+      "a11y": {
+        "role": {
+          "web": "button",
+          "ios": ".isButton (system Button)",
+          "android": "Role.Button"
+        },
+        "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+        "tested": [
+          {
+            "at": "keyboard",
+            "with": "Chrome 131",
+            "date": "2026-12-01",
+            "result": "pass"
+          },
+          {
+            "at": "NVDA",
+            "with": "Firefox 133",
+            "date": "2026-12-01",
+            "result": "pass"
+          },
+          {
+            "at": "VoiceOver iOS",
+            "with": "Safari iOS 19",
+            "date": "2026-12-01",
+            "result": "pass"
+          }
+        ]
+      },
+      "platforms": {
+        "web": {
+          "symbol": "Button",
+          "import": "import { Button } from '@brand/ui/button'",
+          "replaces": [
+            "<button>"
+          ],
+          "snippet": "<Button variant=\"primary\" size=\"md\" onClick={pay}>Pay now</Button>"
+        }
+      }
+    }
+  ]
+}

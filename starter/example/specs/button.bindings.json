@@ -1,0 +1,39 @@
+{
+  "component": "button",
+  "version": "1.0.0",
+  "options": {
+    "variant": { "values": ["primary"], "default": "primary" },
+    "size": { "values": ["md"], "default": "md" }
+  },
+  "anatomy": ["container", "label", "focus-ring"],
+  "states": [
+    { "name": "default" },
+    { "name": "hover", "trigger": "interaction", "precedence": 50, "platforms": ["web", "android"] },
+    { "name": "focus", "trigger": "interaction", "precedence": 60 },
+    { "name": "pressed", "trigger": "interaction", "precedence": 70 },
+    { "name": "disabled", "trigger": "prop" }
+  ],
+  "bindings": [
+    { "part": "container", "property": "background", "when": { "variant": "primary" }, "state": "default", "token": "color.background.accent" },
+    { "part": "container", "property": "background", "when": { "variant": "primary" }, "state": "hover", "token": "color.background.accent.hover" },
+    { "part": "container", "property": "background", "when": { "variant": "primary" }, "state": "focus", "token": "color.background.accent" },
+    { "part": "container", "property": "background", "when": { "variant": "primary" }, "state": "pressed", "token": "color.background.accent.pressed" },
+    { "part": "container", "property": "background", "state": "disabled", "token": "color.background.disabled" },
+    { "part": "label", "property": "color", "when": { "variant": "primary" }, "token": "color.text.on-accent" },
+    { "part": "label", "property": "color", "state": "disabled", "token": "color.text.disabled" },
+    { "part": "label", "property": "typography", "when": { "size": "md" }, "token": "type.label.md" },
+    { "part": "container", "property": "radius", "token": "radius.control" },
+    { "part": "container", "property": "border-width", "token": "border.width.control" },
+    { "part": "container", "property": "border-color", "when": { "variant": "primary" }, "token": "color.border.accent" },
+    { "part": "container", "property": "elevation", "token": "elevation.shadow.control" },
+    { "part": "container", "property": "padding-inline", "when": { "size": "md" }, "token": "space.inset.md" },
+    { "part": "container", "property": "min-height", "when": { "size": "md" }, "token": "size.control.md" },
+    { "part": "container", "property": "min-hit-area", "token": "size.target.min" },
+    { "part": "focus-ring", "property": "color", "state": "focus", "token": "color.border.focus" },
+    { "part": "focus-ring", "property": "border-width", "state": "focus", "token": "border.width.focus" }
+  ],
+  "contrast": [
+    { "foreground": "label.color", "background": "container.background", "min": 4.5 },
+    { "foreground": "focus-ring.color", "background": "$parent", "min": 3.0 }
+  ]
+}

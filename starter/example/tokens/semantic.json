@@ -1,0 +1,146 @@
+{
+  "color": {
+    "$type": "color",
+    "background": {
+      "canvas": {
+        "$value": "{color.neutral.1}",
+        "$description": "Page background behind all content. Use only at the root of a screen."
+      },
+      "surface": {
+        "$value": "{color.neutral.2}",
+        "$description": "Background of cards, sheets and panels that sit on the canvas."
+      },
+      "accent": {
+        "$root": {
+          "$value": "{color.blue.9}",
+          "$description": "Fill of the single most important action on a surface. Pair with color.text.on-accent."
+        },
+        "hover": {
+          "$value": "{color.blue.10}",
+          "$description": "Accent fill while a pointer hovers. Pointer platforms only."
+        },
+        "pressed": {
+          "$value": "{color.blue.11}",
+          "$description": "Accent fill while pressed or tapped."
+        }
+      },
+      "disabled": {
+        "$value": "{color.neutral.2}",
+        "$description": "Fill of any control that cannot be used right now."
+      }
+    },
+    "text": {
+      "default": {
+        "$value": "{color.neutral.12}",
+        "$description": "Body and heading text on canvas and surface."
+      },
+      "muted": {
+        "$value": "{color.neutral.11}",
+        "$description": "Secondary text such as hints and metadata. Never for the only copy of key information."
+      },
+      "on-accent": {
+        "$value": "{color.neutral.1}",
+        "$description": "Text and icons placed on color.background.accent in any state."
+      },
+      "danger": {
+        "$value": "{color.red.11}",
+        "$description": "Error messages and destructive labels on canvas and surface."
+      },
+      "disabled": {
+        "$value": "{color.neutral.9}",
+        "$description": "Text of a control that cannot be used right now. Exempt from the 4.5:1 minimum."
+      }
+    },
+    "border": {
+      "default": {
+        "$value": "{color.neutral.6}",
+        "$description": "Dividers and outlines of inputs at rest."
+      },
+      "accent": {
+        "$value": "{color.blue.9}",
+        "$description": "Outline of an accent control. Same hue as the fill so a rebrand can separate them."
+      },
+      "focus": {
+        "$value": "{color.blue.9}",
+        "$description": "Focus ring on every focusable element. Must reach 3:1 against its surroundings."
+      }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "inset": {
+      "sm": {
+        "$value": "{space.8}",
+        "$description": "Padding inside compact controls."
+      },
+      "md": {
+        "$value": "{space.12}",
+        "$description": "Padding inside standard controls and list rows."
+      }
+    },
+    "gap": {
+      "md": {
+        "$value": "{space.16}",
+        "$description": "Gap between related elements in a stack."
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "control": {
+      "$value": "{radius.8}",
+      "$description": "Corner radius of buttons, inputs and other controls."
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "control": {
+      "md": {
+        "$value": "{size.40}",
+        "$description": "Minimum visual height of a medium control."
+      }
+    },
+    "target": {
+      "min": {
+        "$value": "{size.44}",
+        "$description": "Minimum hit area of anything tappable, independent of its visual size."
+      }
+    }
+  },
+  "border": {
+    "width": {
+      "$type": "dimension",
+      "control": {
+        "$value": "{border.width.0}",
+        "$description": "Outline width of controls. 0 today; bound so a rebrand can add an outline."
+      },
+      "focus": {
+        "$value": "{border.width.2}",
+        "$description": "Width of the focus ring."
+      }
+    }
+  },
+  "elevation": {
+    "shadow": {
+      "$type": "shadow",
+      "control": {
+        "$value": [],
+        "$description": "Shadow under controls. None today; bound so a rebrand can add one."
+      }
+    }
+  },
+  "type": {
+    "$type": "typography",
+    "label": {
+      "md": {
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.15}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": 1.33
+        },
+        "$description": "Labels on medium controls: buttons, tabs, chips."
+      }
+    }
+  }
+}

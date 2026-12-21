@@ -153,6 +153,22 @@ brackets). Each one changes the build, so none is optional:
   apps delivering covered services.]
 - *Server-driven UI anywhere?* [No. If yes, the registry becomes its vocabulary.]
 
+### 3a. Which languages and scripts, now or within two years?
+
+Ask it as a fact, in the first batch, with the default stated: *Will the product ship in more
+than one language, in a right-to-left script (Arabic, Hebrew, Persian, Urdu), or in a
+non-Latin script such as Devanagari or Thai, now or within two years? Default: no, one
+left-to-right language.*
+
+- **No:** record it in the discovery summary and do not load `i18n.md`. Say the cost of
+  changing the answer later: a codemod across every component that used `left` or `right`,
+  and a review of every icon.
+- **Yes, to any part:** the user has opted in. Load `i18n.md`; logical properties, icon
+  mirroring flags, per-script type and the pseudo-locale renders at the gates all apply
+  from the first token.
+- **Unsure:** probe once ("Is any market with an RTL language on the roadmap?"). If still
+  unsure, keep the default and record it as a revisit item, not a silent no.
+
 ### 4. Greenfield, or is there an existing product?
 
 Ask: *Is there a live product today? Is there an existing design system or component
@@ -533,8 +549,6 @@ Test each statement by asking: **could someone violate this?** If not, it is not
   changes: row height, control height, padding. Do not build the axis speculatively.
 - **Data visualization?** If yes, it needs a separate palette with its own constraints.
   Ask early; it is regularly forgotten and then improvised per chart.
-- **Internationalization / RTL?** Affects spacing token naming (logical vs physical
-  properties) and component layout assumptions.
 - **Existing analytics on component usage?** If yes, that is a better evidence base than
   an inventory. If no, plan to add it.
 
@@ -547,6 +561,7 @@ Do not block on discovery. State the assumption and proceed.
 | Unknown | Assume |
 |---|---|
 | Platform | Web only |
+| Languages | One left-to-right language; `i18n.md` not loaded |
 | Brands | Single brand |
 | Accessibility bar | WCAG 2.2 AA, non-regulated |
 | Dark mode | Required eventually, so semantic layer designed for it |

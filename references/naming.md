@@ -69,7 +69,7 @@ Start with these and extend deliberately. Unknown words fail lint.
 | Segment | Vocabulary |
 |---|---|
 | `property` | `background`, `text`, `icon`, `border`, `ring`, `overlay`, `shadow` |
-| `role` | `canvas`, `surface`, `accent`, `neutral`, `danger`, `warning`, `success`, `info`, `inverse`, `selected`, `disabled` |
+| `role` | `canvas`, `surface`, `accent`, `neutral`, `danger`, `warning`, `success`, `info`, `inverse`, `selected`, `disabled`, plus `default` and `muted` (text, icon, border) and `focus` (border, ring) |
 | `emphasis` | `subtle`, (default, omitted), `strong` |
 | `state` | `hover`, `pressed`, `focus`, `selected`, `disabled`, `dragged` |
 

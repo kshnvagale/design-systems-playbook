@@ -93,7 +93,7 @@ matrix and lint all read one field. The values after launch:
 | Status | Means | Enter when |
 |---|---|---|
 | `beta` | Usable, API may still change in a minor | It meets GOV.UK's proposal tests (below) and has a story or preview per variant and state |
-| `stable` | Long-term support; breaking changes only in a major, with a migration | It meets GOV.UK's publication tests, passes the a11y gate, and has a docs page |
+| `stable` | Long-term support; breaking changes only in a major, with a migration | It meets GOV.UK's publication tests, passes the a11y gate including recorded keyboard and screen reader passes (`accessibility.md`), and has a docs page |
 | `deprecated` | Still works, being removed | The replacement exists, the docs say what to use instead, **and consumers see a warning** |
 | removed | Gone | The deprecation window is over and usage instrumentation shows no consumer left |
 
