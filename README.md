@@ -35,7 +35,6 @@ happens on a full end-to-end build across every platform.
                                       ARIA-aligned component names
               token-bindings.md       how tokens attach to components, states, binding gates
               components.md           canonical inventory, build order, API design
-              marketing-surfaces.md   landing pages, the brand/product seam
               mobile-web.md           scaling across viewports, touch, viewport units, inputs
               native-design.md        iOS and Android: what the OS enforces, native chrome vs
                                       brand, Dynamic Type, insets, adaptive layout, haptics
@@ -70,7 +69,6 @@ discover (platforms: web / iOS / Android / all) -> inventory -> visual language 
          -> native in scope? first native batch, catalog app -> GATE 1b
          -> ask about templates, collect page list and real content
          -> PREVIEW 2: templates only                   -> GATE 2
-         -> ask: marketing in scope?
          -> build from scratch: React / SwiftUI / Compose -> enforcement -> Storybook or catalog app
          -> recipes and golden screens -> generated skill
          -> ship -> held-out test

@@ -186,7 +186,6 @@ Preview 1            FAN OUT by section, orchestrator writes shell and stitches
 Gate 1               orchestrator with the user
 Preview 2            FAN OUT, templates only, if the user wants them
 Gate 2               orchestrator with the user
-Marketing scope      orchestrator with the user
 Enforcement          orchestrator wires it, before any generation
 Components           FAN OUT, 3-5 agents, exclusive file ownership
 Stories              FAN OUT, same ownership map

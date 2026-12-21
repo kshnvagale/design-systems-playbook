@@ -30,7 +30,7 @@ which.
 
 **Scale ratio.** Pick a ratio and derive sizes rather than choosing them by eye. Common
 choices: 1.125 (major second, dense UI), 1.2 (minor third, balanced), 1.25 (major third,
-more contrast), 1.333 and up (editorial, marketing). Dense product UI usually wants
+more contrast), 1.333 and up (editorial, display-heavy). Dense product UI usually wants
 1.125-1.2 because large ratios waste vertical space and force awkward jumps.
 
 **Round to whole pixels.** A pure geometric scale produces 17.28px. Round it. The ratio is
@@ -73,7 +73,7 @@ text color express hierarchy, not importance; never recolor text to make it stan
 
 ### Decisions to make
 
-**Does this product need a column grid at all?** Marketing pages and content sites do.
+**Does this product need a column grid at all?** Content and editorial sites do.
 Dense application UI often does not, and a grid imposed on a data table is decoration.
 Decide honestly rather than adding one because design systems are supposed to have one.
 
@@ -310,7 +310,7 @@ product starts looking like three.
 ### Decisions to make
 
 - **Medium**: photography, illustration, 3D, or abstract geometry. Pick one primary.
-- **Where it appears**: empty states, onboarding, error pages, marketing surfaces. These
+- **Where it appears**: empty states, onboarding, error pages. These
   are the recurring slots.
 - **Whether it carries meaning or is decorative.** This has an accessibility consequence:
   decorative illustration should be skipped by screen readers, and no information may

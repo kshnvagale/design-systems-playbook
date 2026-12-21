@@ -324,12 +324,11 @@ This is precisely where headless primitive libraries earn their cost.
   actions, keyboard-navigable forms, explicit empty/loading/error states for every async
   view, and permission-aware states (disabled-with-a-reason, not just disabled). Density
   and information scent beat visual flourish. Users are in the product for hours daily.
-- **B2C** needs: marketing and landing surfaces, imagery-heavy cards, conversion-flow
+- **B2C** needs: imagery-heavy cards, conversion-flow
   components (cart, checkout steps, pricing tables), and more tolerance for motion and
   personality.
 - **Internal tools** need: speed of assembly over pixel polish, tolerance for "ugly but
   fast," heavy reuse of admin CRUD patterns (list -> detail -> edit -> confirm delete).
-  Usually skip the marketing tier entirely.
 
 A company running all three at once is exactly Razorpay's situation with Blade. The
 resolution used in production is a **shared core (tokens plus primitives) with
