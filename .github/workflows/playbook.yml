@@ -1,0 +1,31 @@
+name: playbook
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: starter/package-lock.json
+      - name: Playbook self-check (links, routing, stated sizes)
+        run: node tools/check-playbook.mjs
+      - name: Starter install
+        working-directory: starter
+        run: npm ci
+      - name: Starter verify (drift, token, binding and registry gates on the example)
+        working-directory: starter
+        run: npm run verify
+      - name: Starter tests (every gate fails on its fixture)
+        working-directory: starter
+        run: npm i --no-save playwright && npx playwright install --with-deps chromium && npm test

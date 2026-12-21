@@ -274,6 +274,10 @@ Storybook a11y addon) belong in the same CI loop the agent already treats as
 authoritative, and token design should make invalid pairings unexpressible rather than
 relying on the agent to check contrast.
 
+Automation is still the smaller part. Scripted keyboard tests per component and recorded
+manual passes with screen readers, zoom and speech input are what a component needs to
+reach `stable`; the protocol and the matrix are in `accessibility.md`.
+
 ---
 
 ## Common evaluation mistakes

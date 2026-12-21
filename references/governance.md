@@ -236,6 +236,63 @@ Blade). No serious system ships less than this:
 - Do's and Don'ts panels
 - Ideally: the API decision record explaining *why* the API is shaped that way
 
+## Making the case, staffing it, and reporting up
+
+A system loses its people before it loses its users. In zeroheight's 2026 survey (147
+respondents), 3 in 5 design system teams did not have enough people to meet their goals, and
+only 32% were satisfied with how well their organization secures buy-in, down from 42% the
+year before ([zeroheight](https://report.zeroheight.com/)). Discovery question 5 asks whether
+the system is funded; this section is what to do with the answer.
+
+### The case, on one page
+
+1. **The problem, counted.** From the interface inventory: how many button styles, colour
+   values, spacing values and modal implementations exist today. Counts persuade; adjectives
+   do not.
+2. **The evidence that it pays.** Figma ran a within-subject experiment in which each designer
+   did one task with a design system and a comparable one without; they finished **34%
+   faster** with it
+   ([Figma, Measuring the value of design systems](https://www.figma.com/blog/measuring-the-value-of-design-systems/)).
+   It is one vendor's study of design time, so present it as that, then multiply by your own
+   designer count and say it is an estimate.
+3. **The risks it removes.** An accessibility duty met once in shared components instead of
+   per screen (`accessibility.md`); a rebrand that is a token change, not a rebuild
+   (`rebrand.md`); agents that build in your look instead of a generic one
+   (`agent-context.md`).
+4. **The ask.** People, by role, for a named period, and the first slice they will ship
+   (rule 3 in `SKILL.md`).
+5. **What leadership gets back.** The four numbers below, every quarter.
+
+Name an executive sponsor before the build starts. NN/g's guidance for lean teams puts
+executive sponsorship and a defined scope first
+([NN/g, Lean design system teams, May 2026](https://nngroup.com/articles/lean-design-system-teams)).
+
+### Staffing
+
+NN/g, drawing on five years of zeroheight reports, finds most teams have 2 to 5 people, often
+splitting time with product work; organizations of 5,000+ employees average about 9 to 11; and
+teams rarely exceed 20 to 25 at any size (same source).
+
+- **Minimum that can run the playbook:** one designer and one to two engineers, central
+  (Team models, above). Below that, cut scope, not quality: fewer components, the same gates.
+- **Each native platform in scope adds an engineer**, because every component has a second and
+  third implementation (`native-build.md`).
+- **Extend reach with champions** in product teams rather than headcount you will not get, and
+  add headcount when the system's reach outgrows the team, which the support rotation's load
+  will show (`maintenance.md`).
+
+### Report four numbers, quarterly
+
+| Number | Source | Why leadership cares |
+|---|---|---|
+| **Page coverage**, new modules and top-traffic pages | Blade's measure, above; `starter/coverage/` | How much of the product the system actually builds |
+| **Held-out screen score** | `evaluation.md` L1 and L2 | Whether a new screen can be built from the system, by a person or an agent |
+| **Accessibility** | Share of stable components with a current assistive technology pass; open a11y defects | The legal and reputational exposure the system carries for every team |
+| **Drift and support load** | Drift checks and support rotation (`maintenance.md`) | Whether the team is keeping up, and when it needs people |
+
+Report them as trends with a target, like Blade's coverage OKRs. A number with no target is
+decoration.
+
 ## Health signals: is the system healthy or just busy?
 
 Curtis's diagnostic, which is about cadence rather than artefact count:

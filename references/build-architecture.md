@@ -153,6 +153,10 @@ point running tests against stale generated CSS. Fail fast, in dependency order.
 One command matters because it is the thing you tell an agent to run, and the thing CI
 runs. Two commands means one of them gets skipped.
 
+**Runnable versions** of the token drift gate, the name and binding gates, the registry
+check, the layer audit and the lint rules are in `starter/`, with a fixture test that makes
+each one fail. Copy them rather than rewriting them from this file.
+
 ---
 
 ## The token drift gate
@@ -259,6 +263,34 @@ a disabled lint rule) means the exception is invisible and accumulates.
 A marker in the source is explicit, requires a reason, shows up in review, and is one grep
 away from an audit. Count them periodically. A rising count is a signal your token set is
 missing something real.
+
+---
+
+## Shipping the web library to many teams
+
+Packaging decides whether ten product teams can adopt the system without each one debugging
+the build. Native distribution is in `native-build.md`; this is the web half.
+
+| Decision | Default | Why, and the source |
+|---|---|---|
+| Packages | `@brand/tokens` (CSS and resolved JSON), `@brand/ui` (components), `@brand/icons` if icons are many | Tokens move in lockstep across platforms; components can version on their own (`native-build.md`) |
+| Module format | ESM only, `"type": "module"` | Tree shaking "relies on the static structure of ES2015 module syntax", and a CommonJS transform defeats it ([webpack](https://webpack.js.org/guides/tree-shaking/)) |
+| Entry points | An `exports` map with one subpath per registry id (`"./button"`), no root barrel | `exports` prevents "any other entry points besides those defined", so internals stay private and the public API is the registry ([Node.js](https://nodejs.org/api/packages.html)). The `registry-imports` lint rule in `starter/` enforces subpath imports |
+| Side effects | `"sideEffects": ["**/*.css"]` | `false` alone drops CSS imported for its side effect: "The Button component will render, but without any styling" ([webpack](https://webpack.js.org/guides/tree-shaking/)) |
+| Server components | `'use client'` as the first line of every interactive component module; none on purely presentational ones | The directive marks "the module and its transitive dependencies as client code". Anything using hooks, `createContext`, `forwardRef` or `memo` must run on the client ([react.dev](https://react.dev/reference/rsc/use-client)) |
+| Styles | Static CSS: the token custom properties plus one stylesheet per component, imported by its subpath | No runtime style injection, so styling never forces a client boundary or a context provider |
+| React | `peerDependencies`, with the supported range stated | More than one copy of React in an app is one of the three causes React lists for "Invalid hook call" ([React](https://legacy.reactjs.org/warnings/invalid-hook-call-warning.html)) |
+| Size | A budget per component import, in CI | [Size Limit](https://github.com/ai/size-limit) "throws an error if the cost exceeds the limit", can measure one named import (`"import": "{ Button }"`), and comments on the PR |
+| Releases | Changesets, with the visual-breaking-change policy | `maintenance.md` |
+
+**Prove it from the outside.** Add a consumer smoke test to `verify`: `npm pack` the
+packages, install the tarballs into two fixture apps (one server-rendered with React Server
+Components, one client-only Vite app), import three components by subpath, build both, and
+render a page. It is the only check that catches a wrong `exports` path, a dropped stylesheet
+or a missing `'use client'` before a product team does.
+
+**State the support window** in the package README: React versions, browsers (a
+`browserslist` query), and server rendering frameworks tested. Test exactly that set.
 
 ---
 

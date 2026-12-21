@@ -1,0 +1,55 @@
+{
+  "color": {
+    "$type": "color",
+    "background": {
+      "canvas": {
+        "$value": "{color.neutral.12}"
+      },
+      "surface": {
+        "$value": "{color.neutral.10}"
+      },
+      "accent": {
+        "$root": {
+          "$value": "{color.blue.7}"
+        },
+        "hover": {
+          "$value": "{color.blue.8}"
+        },
+        "pressed": {
+          "$value": "{color.blue.8}"
+        }
+      },
+      "disabled": {
+        "$value": "{color.neutral.10}"
+      }
+    },
+    "text": {
+      "default": {
+        "$value": "{color.neutral.1}"
+      },
+      "muted": {
+        "$value": "{color.neutral.6}"
+      },
+      "on-accent": {
+        "$value": "{color.neutral.12}"
+      },
+      "danger": {
+        "$value": "{color.red.8}"
+      },
+      "disabled": {
+        "$value": "{color.neutral.9}"
+      }
+    },
+    "border": {
+      "default": {
+        "$value": "{color.neutral.11}"
+      },
+      "accent": {
+        "$value": "{color.blue.7}"
+      },
+      "focus": {
+        "$value": "{color.blue.7}"
+      }
+    }
+  }
+}

@@ -16,10 +16,10 @@ so cost scales with what you actually use:
 | Level | Loads | Cost |
 |---|---|---|
 | Metadata (name, description) | Always, in the system prompt | ~120 tokens |
-| `SKILL.md` | When the request matches | ~7,500 tokens |
+| `SKILL.md` | When the request matches | ~9,000 tokens |
 | A reference file | Only when routed to and read | 0 until opened |
 
-A typical task lands around 10-15k tokens. All the files at once is ~118k, which only
+A typical task lands around 10-15k tokens. All the files at once is ~141k, which only
 happens on a full end-to-end build across every platform.
 
 ## Map
@@ -38,9 +38,12 @@ happens on a full end-to-end build across every platform.
               mobile-web.md           scaling across viewports, touch, viewport units, inputs
               native-design.md        iOS and Android: what the OS enforces, native chrome vs
                                       brand, Dynamic Type, insets, adaptive layout, haptics
+              i18n.md                 only if discovery opts in: RTL, logical properties,
+                                      text expansion, type per script, pseudo-locales
 
 3. BUILD      orchestration.md        fan out to subagents, verify on return
-              build-architecture.md   file shape, layer boundaries, the verify gate
+              build-architecture.md   file shape, layer boundaries, the verify gate,
+                                      packaging the web library for many teams
               native-build.md         tokens to Swift/Kotlin, component APIs, catalog app,
                                       snapshot tests, compiler-level enforcement, parity
               ai-agents.md            agent-consumable delivery and enforcement
@@ -48,6 +51,8 @@ happens on a full end-to-end build across every platform.
                                       recipes, golden screens, MCP, render-and-compare loop
               agent-hooks.md          agent hooks: the verify checks at edit time, starter
                                       scripts, shipping hooks for several agents
+              ../starter/             runnable tools: token build, gates, lint rules,
+                                      codemod, page coverage, pseudo-locale, with tests
 
 4. DELIVER    style-board.md          the Direction gate: a commentable style board
               foundations-playground.md  live controls that tune the tokens
@@ -56,9 +61,14 @@ happens on a full end-to-end build across every platform.
               handoff.md              Storybook, PROGRESS.md and its live progress map,
                                       generated skill file
 
-5. GOVERN     governance.md           team models, adoption, why systems die
+5. GOVERN     governance.md           team models, the case and staffing, reporting up,
+                                      adoption, why systems die
 
 6. VERIFY     evaluation.md           does it work, and is it sufficient
+              accessibility.md        keyboard tests, the screen reader matrix, what
+                                      "stable" requires
+              audit.md                auditing an existing system: intake, procedure,
+                                      report, migration
 
 7. MAINTAIN   maintenance.md          after launch: migrations with every breaking change,
                                       visual versioning, lifecycle, drift, support rotation
@@ -96,6 +106,11 @@ components on headless primitives, a registry allowlist, CI enforcement (raw val
 boundaries, spec existence, token drift, semantic headings, anchor integrity), a published
 Storybook with a story per variant and state, a `PROGRESS.md` tracking every item, and a
 generated skill file so the system can be used without rediscovering it.
+
+The tools the references describe ship as working code in `starter/`: a DTCG token build
+with CSS, iOS and Android outputs and a drift check, the token, binding and registry gates,
+a layer audit, ESLint rules, a data-driven codemod, a page coverage meter and a
+pseudo-locale generator, each with a test that makes it fail on purpose.
 
 ## Opinions worth knowing before you use it
 
@@ -145,13 +160,19 @@ and product specifics should be re-verified periodically. The underlying princip
 (structured context beats raw context, coverage predicts output quality, registries beat
 prose) are more durable than any tool named in it.
 
+**The playbook checks itself.** `tools/check-playbook.mjs` runs in CI with the starter's
+tests: every file a doc names exists, every relative link resolves, every reference is
+routed from `SKILL.md` and listed in the map above, and the sizes stated here are current.
+
 **Known weakness:** numbers that appear in more than one file drift when one is corrected.
 `color.md` is the single source for palette sizing and `components.md` for the inventory;
 other files should defer rather than restate. This has already caused one real failure.
 
 **`SKILL.md` is over its own budget.** `handoff.md` now tells generated skills to stay under
-the Agent Skills limit of 5,000 tokens; this playbook's own `SKILL.md` is about 7,500. The
-fast decision table is the place to trim.
+the Agent Skills limit of 5,000 tokens; this playbook's own `SKILL.md` is about 9,000. Rows
+that repeated the deliverables table or the order of operations have been cut; the rest of
+the fast decision table is the next place to trim. `tools/check-playbook.mjs` fails CI when
+the sizes stated here drift more than 15% from the files.
 
 **Native guidance is research, not yet field-tested.** It was assembled from primary
 sources in December 2026 and has not been used on a real native build.

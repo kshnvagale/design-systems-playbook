@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kshnvagale/design-systems-playbook/starter/schemas/registry-entry.schema.json",
+  "title": "Design system registry entry",
+  "description": "One component in registry.json. Shape documented in references/agent-context.md.",
+  "type": "object",
+  "required": ["id", "layer", "status", "purpose", "when", "whenNot", "variants", "states", "bindings", "a11y", "platforms"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+    "layer": { "enum": ["atom", "molecule", "organism", "layout"] },
+    "status": { "enum": ["beta", "stable", "deprecated", "removed"] },
+    "replacedBy": { "type": "string", "description": "Required when status is deprecated." },
+    "purpose": { "type": "string", "minLength": 10 },
+    "when": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "whenNot": {
+      "type": "array",
+      "items": { "type": "object", "required": ["case", "use"], "additionalProperties": false,
+                 "properties": { "case": { "type": "string" }, "use": { "type": "string" } } }
+    },
+    "never": {
+      "type": "array",
+      "items": { "type": "object", "required": ["rule", "text"], "additionalProperties": false,
+                 "properties": { "rule": { "type": "string", "pattern": "^DS-[A-Z]+-[0-9]{3}$" }, "text": { "type": "string" } } }
+    },
+    "variants": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" }, "minItems": 1 } },
+    "validCombinations": { "type": "array", "items": { "type": "object" } },
+    "slots": { "type": "object" },
+    "states": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "bindings": { "type": "string", "pattern": "\\.bindings\\.json$" },
+    "a11y": {
+      "type": "object",
+      "required": ["role"],
+      "properties": {
+        "role": { "type": "object" },
+        "pattern": { "type": "string", "description": "WAI-ARIA APG pattern URL the keyboard model follows, or 'none'." },
+        "tested": {
+          "type": "array",
+          "description": "Manual assistive-technology passes (references/accessibility.md). Required for stable.",
+          "items": {
+            "type": "object",
+            "required": ["at", "with", "date", "result"],
+            "additionalProperties": false,
+            "properties": {
+              "at": { "enum": ["keyboard", "JAWS", "NVDA", "VoiceOver macOS", "VoiceOver iOS", "TalkBack", "Narrator", "zoom-400", "forced-colors", "speech-recognition"] },
+              "with": { "type": "string", "description": "Browser or device, e.g. Chrome 131, Safari iOS 19" },
+              "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+              "result": { "enum": ["pass", "pass-with-issues", "fail"] },
+              "issues": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "platforms": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "enum": ["web", "ios", "android"] },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["symbol", "import", "snippet"],
+        "properties": {
+          "mode": { "enum": ["component", "style", "wrapper"] },
+          "symbol": { "type": "string" },
+          "import": { "type": "string" },
+          "replaces": { "type": "array", "items": { "type": "string" } },
+          "snippet": { "type": "string" },
+          "preview": { "type": "string" }
+        }
+      }
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "const": "deprecated" } } }, "then": { "required": ["replacedBy"] } }
+  ]
+}
