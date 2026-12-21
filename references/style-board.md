@@ -116,7 +116,8 @@ The Direction gate passes when the user approves the decisions note. It records:
 4. **What was rejected and why.** Rejections are as useful to a later agent as approvals.
 
 Save it as `design/direction.md` in the system's repo, beside the exported board, and tick
-it in `PROGRESS.md`. The Foundations gate turns this into tokens.
+it in `PROGRESS.md`. The Foundations gate turns this into tokens: the decisions table sets
+the starting position of every control in the playground (`foundations-playground.md`).
 
 ## Rules
 
@@ -128,6 +129,8 @@ it in `PROGRESS.md`. The Foundations gate turns this into tokens.
   the agent proposes one option and asks for a yes or a named change.
 - **Keep the canvas honest**: label references with their source and agent-made options as
   agent-made.
+- **Every new round says what changed** since the last one, linked to the comments that
+  caused it (`preview.md`, "Every round says what changed").
 
 ## Failure modes
 

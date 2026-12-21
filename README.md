@@ -50,8 +50,11 @@ happens on a full end-to-end build across every platform.
                                       scripts, shipping hooks for several agents
 
 4. DELIVER    style-board.md          the Direction gate: a commentable style board
-              preview.md              staged gates: Foundations, Core, System, Templates
-              handoff.md              Storybook, PROGRESS.md, generated skill file
+              foundations-playground.md  live controls that tune the tokens
+              preview.md              staged gates: Foundations, Core, System, Templates,
+                                      and "what changed" on every new round
+              handoff.md              Storybook, PROGRESS.md and its live progress map,
+                                      generated skill file
 
 5. GOVERN     governance.md           team models, adoption, why systems die
 

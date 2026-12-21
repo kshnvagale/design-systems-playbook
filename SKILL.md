@@ -64,7 +64,7 @@ The artifact set, in build order:
 | **Recipes** (`agent-context.md`) | Screen and section recipes as data (slots, rhythm, states, variations) plus golden renders per platform and theme, from the approved templates. | A cold agent builds a held-out screen by picking a recipe |
 | **Generated skill file** (`handoff.md`) | A `SKILL.md` entry plus generated `references/`, part generated from the registry (allowlist, tokens, scales, so it cannot drift) and part hand-written (philosophy, judgment calls). States the source of truth and the never-invent rules. A thin `AGENTS.md` router points at it. | Regenerating is one command, and a cold agent builds a compliant screen from it |
 | **Verification** | Held-out test result with an objective score. A gap inventory. Coverage baseline instrumented. | You know what your system is missing, in writing |
-| **Throughout** | **`PROGRESS.md`**, created once the inventory is settled and updated at every batch and gate. Orchestrator writes it; subagents report and it ticks after verifying. | A fresh session can resume from one file |
+| **Throughout** | **`PROGRESS.md`**, created once the inventory is settled and updated at every batch and gate. Orchestrator writes it; subagents report and it ticks after verifying. Rendered for people as a **live progress map** artifact, regenerated at every tick. | A fresh session can resume from one file; anyone can see where the build is |
 
 **Definition of done for v1:** someone who was not involved in building it can produce a
 new screen entirely from the system, CI blocks a raw hex, the held-out test scores above
@@ -98,8 +98,9 @@ for components that do not exist.
 | `references/ai-agents.md` | Agent-consumable delivery, enforcement, specs-as-data, Figma's real position |
 | `references/orchestration.md` | Running the build with subagents: what to parallelize, ownership, verification |
 | `references/style-board.md` | **The Direction gate:** the commentable style board, reference sources (Mobbin MCP, Pinterest), the six rounds, live sketches, expressive moments |
+| `references/foundations-playground.md` | **The Foundations gate's playground:** bounded live controls that re-run the token generator in the page, live contrast, presets, locking settings into `foundations.params.json` |
 | `references/preview.md` | The staged gates (Direction, Foundations, Core, System, Templates, Device check), the growing preview, and each gate's questions |
-| `references/handoff.md` | Storybook definition of done, `PROGRESS.md`, the generated skill file |
+| `references/handoff.md` | Storybook definition of done, `PROGRESS.md` and its live progress map, the generated skill file |
 | `references/naming.md` (tokens) | Token grammar and vocabularies, per-platform spellings, agent metadata |
 | `references/token-bindings.md` | How tokens attach to components: bindings files, states, generated binding code, binding gates |
 | `references/native-design.md` | **Native iOS/Android design:** what the OS enforces, native chrome vs brand, type roles to text styles, targets, insets, adaptive layout, native inventory, haptics |
@@ -183,7 +184,9 @@ fields" passes.
    `tokens.md`. Count hues, not total primitives. **Dark mode as a second authored value
    set**, never an inversion. **Lock naming**: renaming after adoption is a breaking change.
 6. **Foundations gate.** The foundations rendered as the first section of the preview,
-   options shown where a choice is still open. `preview.md`
+   as a **playground**: bounded live controls that re-run the token generator, so the
+   user tunes instead of describing, then locks the settings. `foundations-playground.md`.
+   From here on, every new round opens with **what changed**. `preview.md`
 7. **Core gate.** The key components from the style board, built properly on the tokens,
    every variant and state. **If iOS or Android is in scope**, build them as the first
    native batch, ship the catalog app, and hold the first **Device check** on a phone;
@@ -253,6 +256,10 @@ this table, apply that test to the row you touched.
 | Adding a microinteraction? | Name the uncertainty it resolves for the user. If you cannot, it is decoration. Feedback weight matches stakes. |
 | Ask for the logo? | **Always, explicitly.** SVG, all lockups, and a dark-background version. A one-color logo breaks in dark mode. |
 | Build page templates? | **Ask after the System gate.** Collect page list, screenshots, real content. The answer may be no. |
+| An answer is vague, clashes, or the user is unsure? | **Agent unsure**: probe with a short why, how or what, at most two levels, with a default. **User unsure** on taste: show options, the style board or the playground, then iterate. `discovery.md` |
+| Judge foundations how? | **In a playground**: bounded controls on generator parameters, every foundation and component updating live, contrast checked live. Never a free colour picker. `foundations-playground.md` |
+| Second round of feedback? | **Open with what changed**: a change list linked to the comments, markers in place, before and after, a token diff. `preview.md` |
+| Show progress to people how? | **A live progress map** generated from `PROGRESS.md` and republished at every tick. Never hand-edited. `handoff.md` |
 | How many approval gates? | **Five, named for what they judge:** Direction, Foundations, Core, System, Templates. Plus a Device check on native after every batch. Never number them. `preview.md` |
 | Settle the visual direction how? | **A style board**: one commentable artifact canvas of references and options, in rounds. Not screenshots in chat. `style-board.md` |
 | Ask taste questions how? | **2 to 4 options, one marked default, plus "something else".** Facts only the user knows get open questions. `discovery.md` |
