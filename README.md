@@ -59,6 +59,9 @@ happens on a full end-to-end build across every platform.
 5. GOVERN     governance.md           team models, adoption, why systems die
 
 6. VERIFY     evaluation.md           does it work, and is it sufficient
+
+7. MAINTAIN   maintenance.md          after launch: migrations with every breaking change,
+                                      visual versioning, lifecycle, drift, support rotation
 ```
 
 ## The order that matters
