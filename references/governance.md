@@ -254,8 +254,8 @@ notice is busy, not healthy.
 ## Token and component change management
 
 - Treat a semantic token or component prop as a public API the moment anything consumes
-  it. Renaming or removing one is a breaking change requiring a deprecation window and
-  ideally a codemod, not a silent rename.
+  it. Renaming or removing one is a breaking change requiring a deprecation window, a
+  lint rule and a codemod, not a silent rename (`maintenance.md`).
 - Additive changes are safe. Changing an existing token's *meaning* is the dangerous
   one, because nothing errors; it just silently looks wrong somewhere.
 - Keep the old token as an alias to the new one for at least one release, and instrument
@@ -264,10 +264,10 @@ notice is busy, not healthy.
   semantic layer. That is the entire argument for the semantic tier existing.
 - Version tokens alongside the component library. A token package a major version behind
   the component package is a very common source of real visual drift.
-- Component lifecycle stages worth publishing explicitly: **Core** (widely used, actively
-  maintained), **In Review** (being evaluated), **Deprecated** (still working, being
-  phased out), **Archived** (unsupported). Without published stages, nothing ever gets
-  removed and the library only grows.
+- Publish a lifecycle status for every component, from the registry's `status` field:
+  `beta`, `stable`, `deprecated`, then removed. Without published stages, nothing ever gets
+  removed and the library only grows. Entry criteria, the versioning policy and drift
+  detection are in `maintenance.md`.
 
 ## Why design systems die
 

@@ -64,6 +64,7 @@ The artifact set, in build order:
 | **Recipes** (`agent-context.md`) | Screen and section recipes as data (slots, rhythm, states, variations) plus golden renders per platform and theme, from the approved templates. | A cold agent builds a held-out screen by picking a recipe |
 | **Generated skill file** (`handoff.md`) | A `SKILL.md` entry plus generated `references/`, part generated from the registry (allowlist, tokens, scales, so it cannot drift) and part hand-written (philosophy, judgment calls). States the source of truth and the never-invent rules. A thin `AGENTS.md` router points at it. | Regenerating is one command, and a cold agent builds a compliant screen from it |
 | **Verification** | Held-out test result with an objective score. A gap inventory. Coverage baseline instrumented. | You know what your system is missing, in writing |
+| **Maintain** (post-launch, `maintenance.md`) | Not a v1 gate. A migration (lint rule plus codemod) with every breaking change, a versioning policy that covers visual change, lifecycle statuses with entry criteria, drift checks at the PR, on a schedule and in design files, a support rotation. | Adopters upgrade without breaking, and drift is seen within a week |
 | **Throughout** | **`PROGRESS.md`**, created once the inventory is settled and updated at every batch and gate. Orchestrator writes it; subagents report and it ticks after verifying. Rendered for people as a **live progress map** artifact, regenerated at every tick. | A fresh session can resume from one file; anyone can see where the build is |
 
 **Definition of done for v1:** someone who was not involved in building it can produce a
@@ -95,6 +96,7 @@ for components that do not exist.
 | `references/components.md` | Canonical inventory, interface inventory method, build order, API design |
 | `references/build-architecture.md` | Uniform component file shape, layer dependency rules, the verify pipeline |
 | `references/governance.md` | Team models, contribution, adoption, why systems die |
+| `references/maintenance.md` | **After launch:** migrations shipped with breaking changes, visual versioning policy, lifecycle criteria, drift detection, support rotation |
 | `references/ai-agents.md` | Agent-consumable delivery, enforcement, specs-as-data, Figma's real position |
 | `references/orchestration.md` | Running the build with subagents: what to parallelize, ownership, verification |
 | `references/style-board.md` | **The Direction gate:** the commentable style board, reference sources (Mobbin MCP, Pinterest), the six rounds, live sketches, expressive moments |
@@ -281,6 +283,8 @@ this table, apply that test to the row you touched.
 | Which components are required? | **The base set: 21 components** (`components.md`), with the same name, anatomy, variants and states on web, iOS and Android. Never excluded, only "not applicable" where the table says so. |
 | Which components must you review? | The rest of the canonical inventory in `components.md`, 73 items. It is a **review instrument**: include or exclude each with a reason. Not a build order. `components.md` |
 | Two agents, one file? | Never. If two could write it, only the orchestrator writes it. |
+| Deprecate or rename something after launch? | **Ship the migration with it:** a lint rule (warn, then error at removal), a codemod for mechanical changes, an alias, a changelog entry with before and after. `maintenance.md` |
+| Is a visual change breaking? | If it can change an adopter's contrast or layout, yes: major. Contained inside the component's box: minor. `maintenance.md` |
 | Trust a subagent's report? | No. List the files, check `git status`, re-run the gates, spot-read one file in full. |
 | Batch size? | 3-5. Expect partial failure and make every task independently retryable. |
 | Depth: borders or shadows? | Ask. It decides whether elevation is a real token axis, and it interacts with dark mode. |
