@@ -89,6 +89,10 @@ decision does not belong; a raw colour picker never does.
 
 - **Save up to three presets** and view them side by side on the sample surface. Comparing
   two settings beats remembering the last one.
+- **Keep a throwaway "second brand" preset** that sits far from the real one: another hue
+  family, another typeface, square corners if the real ones are round, shadows if the real
+  system uses borders. Switching to it on the built components is the quickest way to spot
+  anything hardcoded (`rebrand.md`). It is never locked as the real brand.
 - **Show the current parameters** as a small JSON block with a Copy button, always visible.
 - **Lock.** When the user is happy, "Lock these settings" sends the parameters to the
   agent: as a comment on the artifact where the page can post one, otherwise by pasting the

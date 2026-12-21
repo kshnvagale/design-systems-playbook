@@ -75,6 +75,9 @@ component looks. Option names match Figma variant properties and code props verb
     { "part": "label",     "property": "color",      "when": {"variant":"primary"}, "state": "default",  "token": "color.text.on-accent" },
     { "part": "label",     "property": "color",                                      "state": "disabled", "token": "color.text.disabled" },
     { "part": "container", "property": "radius",                                                          "token": "radius.control" },
+    { "part": "container", "property": "border-width",                                                    "token": "border.width.control" },
+    { "part": "container", "property": "border-color",   "when": {"variant":"primary"},                   "token": "color.border.accent" },
+    { "part": "container", "property": "elevation",                                                       "token": "elevation.shadow.control" },
     { "part": "container", "property": "padding-inline", "when": {"size":"md"},                           "token": "space.inset.md" },
     { "part": "container", "property": "min-height",     "when": {"size":"md"},                           "token": "size.control.md" },
     { "part": "container", "property": "min-hit-area",                                                    "token": "size.target.min" },
@@ -96,6 +99,12 @@ Format rules:
   `icon-size`, `motion`. Each emitter maps it: `padding-inline` becomes CSS
   `padding-inline`, SwiftUI `.padding(.horizontal)`, Compose
   `PaddingValues(horizontal = …)`.
+- **Bind the full visual set on every visible part,** even where the current brand shows
+  nothing: background, color, border-color, border-width, radius, elevation, padding and
+  typography as they apply to the part. The value can be `0` or no shadow today; the binding
+  is what lets a rebrand add an outline or a shadow without editing the component. Material
+  binds its filled button's container elevation to `level0` for the same reason
+  (`rebrand.md`).
 - **Missing cells inherit.** A binding with no `state` applies in every state; one with no
   `when` applies to every option value.
 - **Only semantic tokens, or declared component tokens, may appear in `token`.** A
@@ -268,6 +277,7 @@ is cross-artifact, the category `build-architecture.md` says agents fail most.
 | B2 | Binding coverage | Every part × property × variant × required state resolves. `pressed`, `disabled` and `focus` required for interactive components; `hover` only where declared |
 | B3 | Contrast through the mapping | Every `contrast` pair, per variant × state × resolver context, meets its minimum. Disabled pairs warn, not fail. Atlassian ships 4,055 generated contrast pairs from the same idea |
 | B4 | No token outside its binding | Platform source references tokens only through generated component code; a component token used in another component fails |
+| B5 | Full visual set | Every visible part binds the full visual set for its kind (container: background, border-color, border-width, radius, elevation, padding; text part: color, typography), even where the value is `0`. A missing property is a rebrand that needs code (`rebrand.md`) |
 | D1 | Generated drift | CSS, Swift, Kotlin and the Figma payload equal a clean rebuild |
 | D2 | Figma drift | Figma variables (names, modes, code syntax, scopes) equal the generated payload; component instances bind only allowed variables |
 

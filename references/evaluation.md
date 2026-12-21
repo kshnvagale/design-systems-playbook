@@ -32,6 +32,7 @@ Automated, deterministic, runs in CI. None of these need an LLM.
 | Interaction states | Every interactive component declares hover, pressed, focus, disabled |
 | ARIA mapping | Every interactive component maps to a named APG pattern or documents why not |
 | Elevation ordering | In each theme, elevation surfaces form a strictly monotonic sequence |
+| Second brand | The whole catalog renders in a deliberately different throwaway brand (other hue, other typeface, other radius and depth), light and dark. Nothing stays in the old look, nothing reflows past its snapshot tolerance, every pairing passes contrast (`rebrand.md`) |
 
 Two rules about these gates that matter more than the list:
 

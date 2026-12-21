@@ -97,6 +97,7 @@ for components that do not exist.
 | `references/build-architecture.md` | Uniform component file shape, layer dependency rules, the verify pipeline |
 | `references/governance.md` | Team models, contribution, adoption, why systems die |
 | `references/maintenance.md` | **After launch:** migrations shipped with breaking changes, visual versioning policy, lifecycle criteria, drift detection, support rotation |
+| `references/rebrand.md` | **Surviving a rebrand:** what tokens carry and what they cannot, the four rules (bind every visual property, intent-named props, role-named type, derived brand inputs), the second-brand test, shipping a new brand mode |
 | `references/ai-agents.md` | Agent-consumable delivery, enforcement, specs-as-data, Figma's real position |
 | `references/orchestration.md` | Running the build with subagents: what to parallelize, ownership, verification |
 | `references/style-board.md` | **The Direction gate:** the commentable style board, reference sources (Mobbin MCP, Pinterest), the six rounds, live sketches, expressive moments |
@@ -285,6 +286,7 @@ this table, apply that test to the row you touched.
 | Two agents, one file? | Never. If two could write it, only the orchestrator writes it. |
 | Deprecate or rename something after launch? | **Ship the migration with it:** a lint rule (warn, then error at removal), a codemod for mechanical changes, an alias, a changelog entry with before and after. `maintenance.md` |
 | Is a visual change breaking? | If it can change an adopter's contrast or layout, yes: major. Contained inside the component's box: minor. `maintenance.md` |
+| Will the system survive a rebrand? | **A re-skin, yes; a new component geometry is a major version.** The rules that keep it true and the second-brand test that proves it are in `rebrand.md`. |
 | Trust a subagent's report? | No. List the files, check `git status`, re-run the gates, spot-read one file in full. |
 | Batch size? | 3-5. Expect partial failure and make every task independently retryable. |
 | Depth: borders or shadows? | Ask. It decides whether elevation is a real token axis, and it interacts with dark mode. |
