@@ -98,8 +98,9 @@ would sometimes fabricate its own version of components: say, build a stepper ou
 progress bars."
 
 Figma then built a proper eval harness: 27 test cases, two design systems (Figma's own
-Simple Design System at ~20% Code Connect coverage, and Figma's larger internal Pattern
-Library at ~6% coverage), two models (Claude Sonnet 4.5 and Opus 4.7), LLM judges scoring
+Simple Design System, almost fully Code Connected, where about 20% of MCP responses were
+Code Connect snippets, and Figma's larger internal Pattern Library with patchier coverage,
+where about 6% were), two models (Claude Sonnet 4.5 and Opus 4.7), LLM judges scoring
 correctness, code quality, maintainability, completeness, and best practices on a 1-4
 Likert scale. Median results with Code Connect versus without:
 

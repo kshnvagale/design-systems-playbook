@@ -506,8 +506,8 @@ MIT, currently in beta).
 - **Install:** `@astryxdesign/core`, a theme such as `@astryxdesign/theme-neutral`, plus
   `@stylexjs/stylex`. CLI is `@astryxdesign/cli`.
 - **Theming is CSS custom property overrides**, so you can make it unmistakably yours
-  without forking or wrapping component source. Ten themes ship with it (default, neutral,
-  daily, butter, chocolate, matcha, stone, gothic, brutalist, y2k).
+  without forking or wrapping component source. Seven ready-made themes ship as packages
+  (neutral, butter, chocolate, matcha, stone, gothic, y2k).
 - **`swizzle` ejects a component's full source** into your project when you need to own it,
   so adopting is not a one-way door.
 - Explicitly designed so people and AI assistants build the same way from the same

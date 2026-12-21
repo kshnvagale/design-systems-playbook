@@ -124,8 +124,8 @@ rating your own system's success:
 
 Teams that consider their system unsuccessful are 9x more likely to name adoption as
 their core problem than teams who consider it very successful. Also: 52% of agency
-respondents said lack of adoption is the most common reason their clients' systems fail,
-and among teams who had considered starting over from scratch, the top reason (12 of 25
+respondents said lack of adoption is one of the most common reasons their clients'
+systems fail, and among teams who had considered starting over from scratch, the top reason (12 of 25
 responses) was adoption difficulty.
 
 The [2022 survey](https://designsystemssurvey.sparkbox.com/) adds a second signal:

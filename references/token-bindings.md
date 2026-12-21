@@ -20,7 +20,7 @@ the binding data is not.**
 
 | System | Choice |
 |---|---|
-| Atlassian | Semantic only. 641 tokens and no component color tokens (motion is the exception) |
+| Atlassian | Semantic only. About 640 tokens (642 in `@atlaskit/tokens` 20.17) and no component color tokens (motion is the exception) |
 | Salesforce SLDS 2 | Global hooks kept; component hooks "not currently supported in SLDS 2" [single source] |
 | Adobe Spectrum | Moved component data out of token names into Component/Token Relationship records in 2026; the component tier "is expected to be nearly or entirely empty" |
 | Material 3 | A full component tier (`md.comp.*`), **generated into code** and never hand-consumed |

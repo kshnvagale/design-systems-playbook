@@ -38,9 +38,9 @@ then block the defaults.
 
 **Components alone do not produce brand feel.** Indeed found its MCP "solves component
 retrieval. It doesn't solve for quality." Two 2026 benchmarks show visual fidelity and
-correct implementation separating: in TaoD2C-Bench, prop correctness was 37% micro-F1;
-in MobileForge, models re-implemented navigation chrome inline on every page, so color and
-sizing drifted across pages (both single-source preprints). Brand feel lives in
+correct implementation separating: in TaoD2C-Bench, prop correctness averaged 37% F1
+across eight models (best single model 44%); in MobileForge, models re-implemented
+navigation chrome inline on every page, so color and sizing drifted across pages (both single-source preprints). Brand feel lives in
 **composition**: recipes, golden screens, and rhythm built into layout components.
 
 ### The levers, ranked
@@ -50,7 +50,7 @@ each row. Higher rows fix more of the generic look per unit of effort.
 
 | # | Lever | What it fixes | Evidence |
 |---|---|---|---|
-| 1 | Real components, discoverable and mapped (registry, Code Connect, snippets) | Invented components, hand-built look-alikes | Strongest. Figma/Coinbase (in `ai-agents.md`); Atlassian +4.9% accurate code, -11% errors, -34% time; Storybook MCP +12.8% quality, 2.76x faster. All vendor, all web |
+| 1 | Real components, discoverable and mapped (registry, Code Connect, snippets) | Invented components, hand-built look-alikes | Strongest. Figma/Coinbase (in `ai-agents.md`); Atlassian +4.9% accurate code, -11% errors, -34% time; Storybook MCP +12.8% code usage, 2.76x faster, -27% tokens (one library, Reshaped). All vendor, all web |
 | 2 | Enforcement in the loop (compile, lint, `validate`) | Raw values, system and Material leakage | Strong mechanism |
 | 3 | Always-on foundations (token names with intent, scales, type roles) | Rhythm and color misuse | Indeed case study |
 | 4 | Composition recipes plus golden screens | Layout, hierarchy, density, "feels like us" | Qualitative (Indeed, Primer, Salesforce), and the benchmark gaps above |
@@ -80,8 +80,9 @@ and from it you generate:
 
 - the skill (`SKILL.md` plus `references/`, Agent Skills format; Claude Code, Codex, Xcode
   27 and Android Studio read it),
-- `AGENTS.md` routers at the root and per platform package (Android Studio reads root,
-  module and subdirectory files; Coinbase's CDS does this per package),
+- `AGENTS.md` routers at the root and per platform package (Android Studio's agent reads
+  the `AGENTS.md` in the current directory and every parent, and loads skills from
+  `.agents/skills/`; Coinbase's CDS ships one `AGENTS.md` per package),
 - the MCP server's data,
 - Figma library guidelines,
 - optionally a `DESIGN.md` export for tools that want one (never as the source).
@@ -307,8 +308,9 @@ Native agents can now see their own output. Xcode 26.3 (Feb 2026) let hosted age
 previews; Xcode's MCP exposes `RenderPreview` (secondary sources only for its output
 format). Android's CLI renders a Compose preview to PNG with no emulator
 (`android preview render --fqn`, Dec 2026; Google reports agents finishing UI tasks "up to
-77% faster", vendor). Compose Multiplatform 1.12 ships a hot-reload MCP with screenshots
-and the semantics tree.
+77% faster", vendor, no method published). Compose Multiplatform 1.12 ships an experimental
+hot-reload MCP with screenshots and the semantics tree, but Compose Hot Reload runs only on
+the desktop target, so it previews shared UI, not the Android app.
 
 **The loop, stated in the skill for every platform:** build → render → compare with the
 recipe's golden → `validate` → fix → repeat, **at most three times** → report remaining
@@ -318,7 +320,7 @@ from the design, because the agent "fixes" by simplifying.
 | Platform | Render | Compare | Rule check |
 |---|---|---|---|
 | iOS | Xcode MCP `RenderPreview`; in CI, snapshot tests (Linux CI cannot render SwiftUI) | Rendered vs golden; CI pixel diff on components | SwiftLint + SwiftSyntax checker via `validate` |
-| Android | `android preview render`; hot-reload MCP for a running app | Same; Roborazzi in CI | Android Lint (run `lintFix` first) + detekt |
+| Android | `android preview render`; for Compose Multiplatform, the hot-reload MCP on the desktop target | Same; Roborazzi in CI | Android Lint (run `lintFix` first) + detekt |
 | Web | Playwright or Storybook | Visual baselines | ESLint; Storybook tests incl. a11y |
 
 - **Pixel diff for components, checklist for screens.** Components have approved baselines.
@@ -408,10 +410,11 @@ from the design, because the agent "fixes" by simplifying.
 ## Items to re-verify
 
 - Xcode `RenderPreview` output format, and whether Xcode itself reads `AGENTS.md`.
-- The "77% faster" Android CLI claim (vendor, no method).
+- The "77% faster" Android CLI claim (vendor, no method; Google blog, 15 Dec 2026).
 - The Swift `@available(*, unavailable)` shadowing technique, with a fixture on Xcode 27.
 - Atlassian and Storybook MCP numbers (vendor, no published method).
 - The 2026 benchmark preprints (Design Creativity Bench, TaoD2C-Bench, MobileForge, Design
   Theater): check the arXiv versions before quoting numbers.
 - Multimodal-judge reliability with 2026 models.
-- Android Studio support for repo-local skills (`.agents/skills/`).
+- Whether Design Theater (arXiv 2607.22928) has a peer-reviewed version; an AIES listing
+  exists but could not be read.

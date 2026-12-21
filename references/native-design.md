@@ -20,10 +20,10 @@ around them.
 
 | Rule | Platform | Status, Dec 2026 |
 |---|---|---|
-| Liquid Glass is the system material for bars, tab bars, toolbars and controls. The opt-out key (`UIDesignRequiresCompatibility`) is **ignored when building with the iOS 27 SDK** | iOS | In force for Xcode 27 builds [single source for the opt-out detail] |
+| Liquid Glass is the system material for bars, tab bars, toolbars and controls. The opt-out key (`UIDesignRequiresCompatibility`) is **ignored when building with the iOS 27 SDK** | iOS | In force for apps linked against the iOS 27 SDK (Apple DTS, developer forums; apps built with the iOS 26 SDK keep the opt-out on iOS 27 devices) |
 | Scene-based lifecycle required; apps without it fail to launch on the iOS 27 SDK | iOS | In force |
 | `UIRequiresFullScreen` deprecated; **iPhone apps are resizable** (iPhone Mirroring on Mac, iPhone apps on iPad); support all orientations | iOS | In force (TN3192, rev. Oct 2026) |
-| Launch screen required for App Store submission | iOS | From iOS 27 |
+| Launch screen required for App Store submission | iOS | Apps built with the iOS 27 SDK (iOS 27 release notes; TN3208) |
 | **Edge-to-edge cannot be opted out** when targeting API 36; Play has required API 36 for new apps and updates since 31 Aug 2026 | Android | In force |
 | Orientation, resizability and aspect-ratio locks **ignored on screens ≥600dp**; the opt-out is removed at API 37 (Play requires it by Aug 2027). Games exempt | Android | API 36 now, API 37 next |
 | **Play adaptive quality Tier 3 mandatory from April 2027**: no letterboxing, state kept across fold, rotate and resize, multi-window. Non-compliant apps cannot publish updates | Android | Announced 18 Nov 2026 |
@@ -32,9 +32,10 @@ around them.
 | Compose Material 3 1.5.0 stable with nearly all Material 3 Expressive components; **Compose Material 2 deprecated**; M3 Expressive deprecates the navigation drawer | Android | 18 Nov 2026 |
 | EN 301 549 v4.1.1 published 2 Sept 2026, adopts WCAG 2.2 AA; expected to become the EU Accessibility Act benchmark on 22 Jan 2027 | EU | Pending citation |
 
-Sources: Apple *Adopting Liquid Glass*; WWDC26 sessions 251 and 278; TN3192; Android 16 and
-17 behavior-change pages; Play target-SDK and adaptive-quality posts (18 Nov 2026); Compose
-November 2026 release notes; Deque on EN 301 549 v4.1.1.
+Sources: Apple *Adopting Liquid Glass*; iOS & iPadOS 27 release notes; WWDC26 sessions 251
+and 278; TN3192 (rev. 9 Oct 2026); Apple DTS on `UIDesignRequiresCompatibility` (developer
+forums thread 832543); Android 16 and 17 behavior-change pages; Play target-SDK and
+adaptive-quality posts (18 Nov 2026); Compose November 2026 release notes; Deque on EN 301 549 v4.1.1.
 
 ---
 
@@ -126,8 +127,8 @@ size.** The role names are platform-neutral and follow the token grammar in `nam
   Never put line height in dp, and never compute sizes from `fontScale`.
 
 Starting map. iOS values are the default ("Large") Dynamic Type size and were verified on
-the HIG in Dec 2026. **M3 values are the long-standing baseline and were not re-verified;
-check m3.material.io before shipping them.**
+the HIG in Dec 2026. M3 values were checked against Compose Material 3's generated
+`TypeScaleTokens.kt` (androidx-main, Dec 2026); recheck after each Material release.
 
 | Design system role | iOS text style (size/leading pt) | M3 role (size/line height sp) |
 |---|---|---|
@@ -181,7 +182,8 @@ source.
   48dp on Android.** Separate the hit area from the visual size (a 24pt icon in a 44pt hit
   box). Compose enforces 48dp via `minimumInteractiveComponentSize()` on M3 components; do
   not disable it. At least 8dp between targets on Android. iOS absolute minimum is 28pt
-  [44 is long-standing; the 28pt figure was read via a HIG mirror].
+  (HIG *Accessibility*: default 44x44pt, minimum 28x28pt; about 12pt of padding around
+  bezeled controls and 24pt around borderless ones).
 - **Edge-to-edge on Android is mandatory.** Draw behind the status and navigation bars and
   consume `WindowInsets` (`safeDrawing`, `systemBars`, `displayCutout`, `ime`). **Every
   edge-pinned component documents its inset rule in its spec**: top bars, bottom bars,
@@ -284,7 +286,7 @@ The playbook's color rules (`color.md`) hold. What native adds:
   palette, and always ship a static fallback (without one the system uses baseline
   purple). Status colors never come from the wallpaper.
 - **Contrast is content-dependent under Liquid Glass.** Test controls over your busiest
-  content and with iOS 27's transparency slider at "clear".
+  content and with iOS 27's Liquid Glass slider (Settings > Appearance) at its clearest end.
 - **Wide gamut.** Optional Display P3 variants for brand hero colors; never let a P3-only
   value carry meaning [practice guidance, unverified for 2026].
 - **App icons are part of the system.** iOS renders default, dark, clear and tinted
@@ -311,8 +313,8 @@ approximate.
 
 Apple's guidance is bounce 0 by default, small bounce around 0.15, noticeable around 0.3,
 avoid above 0.4 (WWDC23 *Animate with springs*). The playbook's existing duration bands
-(`visual-language.md`) stay valid as *settling-time* targets. [Exact SwiftUI preset values
-and M3 Expressive spring constants not re-verified.]
+(`visual-language.md`) stay valid as *settling-time* targets. Take Android spring
+constants from `MotionScheme` rather than copying numbers into tokens.
 
 - **Don't animate what the OS animates**: push and pop, sheets, predictive back, tab
   switches, glass morphing. Custom transitions there fight the OS and break every release.
