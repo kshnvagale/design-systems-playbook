@@ -290,6 +290,15 @@ accounts:
 9. **Burning out the founding team** on a months-long build with no interim shippable
    value.
 
+## Multi-platform: web, iOS and Android
+
+Central first still holds: one team with platform engineers in it, not separate platform
+teams. What changes is in `native-build.md`: a **parity matrix** generated from the
+registry (parity means the same tokens, variants, states and accessibility intent, not the
+same pixels), releases on the **app release train** with deprecations that outlive several
+live app versions, and native coverage measured by walking the view tree in debug builds
+or counting with lint per module.
+
 ## Contested
 
 - **Centralized vs federated.** Settled more than most people realize, given Curtis's

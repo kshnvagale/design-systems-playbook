@@ -211,6 +211,26 @@ consumer. See `naming.md`, especially the ARIA-alignment rules for the contested
 See `mobile-web.md` for which components need explicit mobile behavior (Dialog, Select,
 Tooltip, Navigation, Table) and why a forked `MobileNav` is a naming smell.
 
+### Native apps: the same review, three more columns
+
+If iOS or Android is in scope, review the inventory per platform as well. Every included
+component gets a class per platform: **`native`** (wrap the OS control, never redraw it:
+tab bar, sheet, alert, menu, date picker, switch), **`platform-variant`** (one API and
+meaning, a different look per OS: button, list row, checkbox), or **`shared-custom`** (one
+design built twice: content cards, entity rows, badges, amount display). Some web items
+drop for native (Data Table, Combobox, Breadcrumb, Pagination, Tooltip), and native adds
+items the web inventory lacks (haptics, widgets, app icon, launch screen, swipe actions).
+The full classification table is in `native-design.md`; record each decision in the
+registry's `platforms` field so the parity matrix (`native-build.md`) is generated, not
+maintained by hand. **Native-class items are reviewed, wrapped and themed, not built.**
+
+### Every included component gets a bindings file
+
+How a component looks, per part, variant and state, is data in `{component}.bindings.json`,
+not values scattered through the implementation. The bindings drive the CSS, SwiftUI and
+Compose styling code, the spec's Tokens section, contrast checks and the agent's component
+contract. Format, state model and gates: `token-bindings.md`.
+
 ## A defensible build order
 
 **Every name below resolves to an entry in the canonical inventory above, except the two
@@ -301,6 +321,13 @@ and is the single most common way shared libraries bloat.
   block visual-prop overrides at the lint level.** If someone needs a different fill or
   spacing than the component offers, that is a signal the component is missing a variant,
   not that the override should be permitted.
+- **Name what each component replaces.** Record the system or library API it stands in for
+  (`<button>`, shadcn `Button`, `SwiftUI.Toggle`, `androidx.compose.material3.Switch`) in
+  the registry entry. Agents that think in system names then find the design-system type,
+  and lint can flag the replaced API. `agent-context.md`
+- **Share meaning across platforms, not signatures.** Variants, states and slots match by
+  name; the shape follows each platform's idiom (style protocols in SwiftUI, slot
+  composables with a `Modifier` parameter in Compose). `native-build.md`
 - **Polymorphism (`as` / `asChild`)** is useful for "renders as a Link, looks like a
   Button" without duplicating styles onto a `LinkButton`. Useful in moderation; making
   everything polymorphic by default complicates typing and accessibility semantics for

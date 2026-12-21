@@ -71,11 +71,11 @@ Three cases, because the rule is easy to state and easy to over-apply.
 **No component token needed (the common case, ~90% of components).**
 
 ```
-primitive   color.green.600          = #16A34A
-semantic    color.action.primary.rest = {color.green.600}
+primitive   color.green.9            = #16A34A
+semantic    color.background.accent = {color.green.9}
 
-Button uses  color.action.primary.rest
-Chip uses    color.action.primary.rest
+Button binds container.background → color.background.accent
+Chip binds   container.background → color.background.accent
 ```
 
 Both consume the semantic token. The component tier stays empty.
@@ -84,13 +84,18 @@ Both consume the semantic token. The component tier stays empty.
 permanently one step darker than the Button's. A standing decision, not a one-off.
 
 ```
-(a)  color.action.secondary.rest = {color.green.700}   wrong: pollutes the semantic layer
-(b)  chip.background.selected    = {color.green.700}   right: component token
+(a)  color.background.accent.chip    = {color.green.10}   wrong: pollutes the semantic layer
+(b)  chip.container.background.selected = {color.green.10} acceptable: named component token
+(c)  chip.bindings.json: container / background / selected → color.background.accent.strong
+                                                         default: a binding record
 ```
 
 (a) is wrong because it is not a new *meaning*, it is the same meaning with a different
 value for one component. Do that ten times and the semantic layer has 200 tokens nobody can
-navigate.
+navigate. Prefer (c) when a semantic token with the right meaning exists: the divergence
+lives in the component's bindings file with no public name to rename later. Reach for (b)
+only when theme authors must override that one cell independently. `token-bindings.md`
+has the full argument and the format.
 
 **Not a component token.** Button needs different padding on mobile. That is a variant or a
 responsive value. Component tokens exist only to diverge from the semantic layer, not to
@@ -98,7 +103,8 @@ name every property a component has.
 
 **Why the tier exists from day one even while empty:** adding a tier later means
 restructuring the token file and every reference into it. Its emptiness is the signal you
-are doing it right, not evidence it should be deleted.
+are doing it right, not evidence it should be deleted. **The component tier stays empty;
+the binding data does not.** Every component still gets a bindings file.
 
 ## Dark mode: do not invert, build a second value set
 
@@ -206,16 +212,18 @@ others if you let it.
 | **Mode** | light / dark | The one everyone plans for |
 | **Density** | comfortable / compact | Common in enterprise and data-heavy UI |
 | **Brand** | multi-tenant / white-label | The most expensive to retrofit |
-| **Platform** | web / iOS / Android / RN | Forces a platform-neutral token source |
+| **Platform** | web / iOS / Android / RN | **Not a context.** Platform is a build output: one source, one name, per-platform values where needed (`size.target.min`). Forces a platform-neutral source. `native-build.md` |
 | **Contrast** | standard / high-contrast | **Genuinely distinct from dark mode.** Do not collapse the two. |
 
 **Keep theme and mode as separate, composable dimensions.** Nathan Curtis draws this
 distinction explicitly: a theme (a brand or product line) is orthogonal to a mode, and a
 single theme can have its own light *and* dark variant.
 
-His naming shape for this is `$system-theme-category-concept-property-on-mode`, for example
-`$aads-ocean-color-forms-text-metadata`. Collapsing brand and mode into one axis is what
-makes token counts explode combinatorially.
+**Neither theme nor mode goes in the token name.** Both are DTCG Resolver contexts (and
+Figma modes) over identical names; Curtis's older naming shape with `on-mode` at the end is
+superseded by that. The one exception is a token that must not change with mode, which
+says `static` (`naming.md`). Collapsing brand and mode into one axis is what makes token
+counts explode combinatorially.
 
 **Only the semantic layer branches per axis; the primitive layer is shared.** This is the
 way to avoid combinatorial explosion, per zeroheight's token guide and confirmed by Blade's
@@ -244,8 +252,10 @@ portability.
 JSON tokens in, platform-specific outputs out (CSS custom properties, iOS, Android, SCSS).
 See [styledictionary.com](https://styledictionary.com/) and
 [github.com/style-dictionary/style-dictionary](https://github.com/style-dictionary/style-dictionary).
-Full DTCG 2025.10 support is still landing in v5 as of this writing, so check before
-assuming complete coverage.
+Style Dictionary 5.x reads DTCG 2025.10 structured colors and dimensions, but as of 5.8 has
+**no Resolver support and no iOS asset-catalog format**; run one build per resolver context
+and write a custom `.colorset` format if you ship iOS. `native-build.md` covers native
+outputs (asset catalogs plus Swift, a Kotlin `DsTheme`) and Terrazzo as the alternative.
 
 **Figma Variables** are the design-tool-side equivalent of tokens, organized into
 **collections** with **modes** (Light/Dark, Brand A/B). **Mode limits are per plan and were
@@ -374,6 +384,15 @@ triggers zoom. See `mobile-web.md`.
 | Radix Themes | **`px` times a scaling variable**, for example `--space-1: calc(4px * var(--scaling))`. Deliberately independent of the default font-size setting. |
 
 Only verified entries are listed. Check any other system's actual source before citing it.
+
+### Native: the same test, different units
+
+The question carries over unchanged: *should this scale when the user raises their text
+size?* Yes becomes a text style on iOS (`relativeTo:`, so Dynamic Type scales it) and `sp`
+on Android, **including line height**. No becomes `pt` on iOS and `dp` on Android. Author
+in `px` in the source (DTCG allows only `px` and `rem`) and convert at build time at
+1px = 1pt = 1dp. Never put padding in `sp`. Role mapping and the test extremes (AX5, 200%)
+are in `native-design.md`; the emitters are in `native-build.md`.
 
 ### Agent implications, stated as inference
 

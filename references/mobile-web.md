@@ -1,6 +1,9 @@
 # Mobile web: scaling, layout, and touch
 
-Scope is **mobile web** (browsers on phones and tablets), not native iOS/Android apps.
+Scope is **mobile web** (browsers on phones and tablets). Native iOS and Android apps are
+`native-design.md` (what the OS expects) and `native-build.md` (how to build it). A web view
+inside a native app shell inherits the native app's expectations for safe areas and the
+user's text size, so check both files for hybrid apps.
 Everything here assumes the product is responsive across viewports, not that a separate
 mobile site exists. Token units are covered in `tokens.md`; this file is layout, input, and
 platform behavior.

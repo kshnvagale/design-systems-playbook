@@ -122,6 +122,30 @@ Check contribution process, release cadence, and the health signals in `governan
 is this system shipping regularly, or has it gone quiet while still being called
 "maintained."
 
+### Native apps (if in scope)
+
+Ask for the iOS and Android repositories, the module graph, the theme files, and the
+catalog app or a set of screenshots at the largest text size. Then check:
+
+- **Raw values per module:** color constructors (`Color(0xFF…)`, `Color(red:`), numeric
+  `.dp` / `.sp` / `.padding(n)`, `.font(.system(size:))`, literal corner radii.
+- **System leakage:** `material3` imports in feature modules; SwiftUI controls with no
+  design-system style. Is Material on feature modules' classpath at all?
+- **Chrome:** custom backgrounds on iOS bars and tab bars; custom alerts, action sheets or
+  date pickers.
+- **Text size:** hard-coded font sizes, Dynamic Type caps on body text, line heights in dp.
+- **Layout:** `UIScreen.main`, idiom or orientation checks; orientation locks; edge-pinned
+  components with no inset handling.
+- **Color:** missing increased-contrast variants; dynamic color applied to brand or status
+  colors.
+- **Accessibility:** icon-only controls without labels; swipe actions with no alternative;
+  rows not grouped.
+- **Infrastructure:** preview coverage, snapshot coverage, accessibility checks in tests,
+  a parity matrix.
+
+The OS rules behind each check, and their dates, are in `native-design.md`; the
+infrastructure is in `native-build.md`.
+
 ## The audit report
 
 Produce a single report with these sections:

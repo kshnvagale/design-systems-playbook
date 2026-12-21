@@ -61,6 +61,28 @@ forces a platform-neutral token source (DTCG JSON compiled per platform) and a n
 scheme that is not CSS-specific. Do not build cross-platform token infrastructure for a
 web-only product.
 
+**If native iOS or Android is in scope, ask these too in the same batch** (defaults in
+brackets). Each one changes the build, so none is optional:
+
+- *Native (SwiftUI and Compose), React Native, Flutter, Compose Multiplatform, or web
+  views?* [Ask; it decides whether the React path carries over. `native-build.md`]
+- *Minimum iOS version and Android API level?* [iOS current minus one; Android at Play's
+  target floor. It decides Liquid Glass APIs, `performAccessibilityAudit` (iOS 17+) and
+  Material 3 Expressive components.]
+- *Brand stance: native chrome with branded content, or branded chrome?* [Native chrome.
+  `native-design.md` explains why the cost of custom chrome rose in 2025-2026.]
+- *Tablets, foldables, iPad and resizable windows in scope?* [Yes. Play blocks updates from
+  April 2027 for apps that do not adapt, and iOS 27 makes iPhone apps resizable.]
+- *Does the brand switch at runtime (white-label, multi-brand in one binary)?* [No. It
+  decides asset catalogs vs code for iOS colors.]
+- *App release cadence?* [Weekly or biweekly train. It sets the design system's release and
+  deprecation windows.]
+- *Figma plan tier?* [Ask. Code Connect for web plus iOS plus Android needs Organization or
+  Enterprise.]
+- *EU users or a regulated sector?* [Ask. The EU Accessibility Act and EN 301 549 apply to
+  apps delivering covered services.]
+- *Server-driven UI anywhere?* [No. If yes, the registry becomes its vocabulary.]
+
 ### 4. Greenfield, or is there an existing product?
 
 Ask: *Is there a live product today? Is there an existing design system or component

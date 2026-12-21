@@ -5,6 +5,12 @@ holds. What changes in the agent era is the **delivery mechanism** and **what co
 enforcement**. This file is about that layer. Read it alongside, not instead of, the
 rest of the skill.
 
+**Going further:** `agent-context.md` is the build-out of this file for any system that
+wants agents to produce screens in the brand's look on web, iOS and Android: the context
+package generated from one registry, recipes and golden screens, the MCP surface, the
+render-and-compare loop, and how native code steers agents off Material and default
+SwiftUI. Read this file for the why and that one for the what.
+
 ## First, the honest answer on Figma
 
 **The verdict:** Figma is not dying, and no single challenger is displacing it. But the
@@ -329,6 +335,19 @@ reduces the model's fight against its own training prior. This does not change t
 semantic-tier guidance (still name by purpose, not by value); it changes the calculus at
 the primitive tier specifically.
 
+**Two limits on this argument, and they decide most cases.**
+
+- **It only matters if primitives are reachable.** `color.md` mandates 12-step ramps and
+  Tailwind has 11 stops (50-950), so "align primitives to Tailwind" and "12-step ramps"
+  cannot both hold. If lint and `--color-*: initial` make primitives unreachable (so
+  `bg-blue-500` compiles to nothing), the primitive names are invisible to agents and the
+  alignment buys little: keep the 12-step names. Align to Tailwind's stops only when you
+  deliberately expose primitives as utilities. `naming.md` records the resolution.
+- **It is web-only.** On iOS and Android the prior is Material 3 and default SwiftUI
+  styling, and aligning names with `MaterialTheme` would steer agents *into* the generic
+  look. On native, expose the system through the platform's own extension points under a
+  prefix and block the defaults (`agent-context.md`).
+
 ## The reliability data behind "rules lose to code"
 
 Before the ranked list, the actual numbers behind why prose loses, from a January 2026
@@ -529,6 +548,9 @@ skill's foundations: "Rules are suggestions, not constraints. AI can ignore them
 consequence... Context window degradation. Performance deteriorates within
 conversations; rules 'forgotten.'"
 
+**Certainty: dated.** This is one team's finding from January 2026. Since then Atlassian,
+Supernova and the Agent Skills site all publish `llms.txt` and point agents at it, so the
+finding may be out of date; the recommendation below stands, its certainty does not.
 This is one team's finding at one point in time, not a permanent verdict on the
 standard, and it does not contradict the value of MCP servers and Code Connect, which
 are a fundamentally different mechanism (queryable and actionable, not a static file a
@@ -575,9 +597,9 @@ pass; do not assume the model self-corrects.
   calls that a schema cannot express.
 - **Author component contracts in JSON, guidance in Markdown.** Do not dump prose docs
   into an MCP server and call it done; benchmark it before trusting it.
-- **Align primitive-tier token names to Tailwind/shadcn conventions** unless you have a
-  specific reason not to (a genuine multi-brand/white-label need, a non-web platform).
-  This is now a legitimate default, not a compromise.
+- **Align primitive-tier token names to Tailwind/shadcn conventions only if primitives are
+  exposed as utilities**, and only on web. If primitives are unreachable, which is the
+  stronger default, their names do not reach agents at all (see the two limits above).
 - **Ship an `AGENTS.md`** as a thin index pointing at foundations and registry, not a
   repository of detail. Rules files that outgrow what a model reliably attends to are
   worse than none, because they create false confidence.
@@ -632,7 +654,8 @@ experiences across platforms. I do see tremendous change in *how* we make and de
 - **Live MCP fetch vs a compiled spec as the agent's source of truth.** Curtis argues
   strongly for compiling; most teams as of 2026 still do a live MCP fetch by default
   because it requires no extra tooling. The compiled approach is more correct and more
-  work. Know which you are choosing.
+  work. Atlassian (June 2026) generates both the MCP server and the skill from one schema,
+  which removes most of the trade-off (`agent-context.md`).
 - **How much of this is durable vs a hype cycle.** Code layers, Figma Make's codebase
   editing, and Anova are all recent (2026) and unproven over multiple years. The
   underlying principles (structured context beats raw context, coverage predicts output
