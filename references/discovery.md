@@ -22,6 +22,43 @@ Two kinds of question, asked two ways:
 
 Either way, the user can always reply "defaults are fine" and move on.
 
+## Probe when it matters, show when they are unsure
+
+Discovery is not one pass. After each batch, read the answers back against each other and
+go one level deeper where the agent is unsure. There are two different kinds of unsure,
+and they get different moves:
+
+**The agent is unsure what the answer means: probe.** Ask a short follow-up (why, how,
+what exactly, what happens if) when an answer is:
+
+- **Vague**: "clean and modern", "flexible", "scalable". Ask what it rules out, or which of
+  two concrete readings they mean.
+- **In conflict with another answer**: "dense" and "lots of whitespace"; "one product" and
+  "three brands". Name both answers and ask which wins.
+- **A big claim with no reason**: "every team will contribute", "we need it in two weeks".
+  Ask why and how, because the answer changes the plan (`Red flags` below).
+- **Architecture-changing**: platforms, theming, brands, who maintains it. If a wrong guess
+  is expensive to undo, confirm it rather than assume it.
+
+Keep probes cheap: at most two levels deep on any one topic, batched into the next
+message, each with the default you will assume if they skip it. Never probe a fact you can
+observe in their code or screens, and never probe a taste pick they already made.
+
+**The user is unsure what they want: show, do not ask.** "I don't know", "not sure",
+"whatever looks good" on a taste question is not an answer to probe further, because
+asking the same question harder produces a guess. Move it to something they can react to:
+
+1. **Options** in the next message, 2 to 4, with a default (above).
+2. **The style board** for anything visual about direction (`style-board.md`).
+3. **The Foundations playground** for colour, type, space, shape and motion: they move a
+   control and watch it change (`foundations-playground.md`).
+
+Then take the feedback and iterate: each round shows what changed (`preview.md`), and the
+loop ends when they approve at the gate, not when the questions run out.
+
+Record every probe and its answer in the discovery output, so the decision has its reason
+next to it.
+
 ---
 
 There are two kinds of intake and you need both. **Part A** establishes constraints and

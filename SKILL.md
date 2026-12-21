@@ -256,6 +256,7 @@ this table, apply that test to the row you touched.
 | Adding a microinteraction? | Name the uncertainty it resolves for the user. If you cannot, it is decoration. Feedback weight matches stakes. |
 | Ask for the logo? | **Always, explicitly.** SVG, all lockups, and a dark-background version. A one-color logo breaks in dark mode. |
 | Build page templates? | **Ask after the System gate.** Collect page list, screenshots, real content. The answer may be no. |
+| An answer is vague, clashes, or the user is unsure? | **Agent unsure**: probe with a short why, how or what, at most two levels, with a default. **User unsure** on taste: show options, the style board or the playground, then iterate. `discovery.md` |
 | Judge foundations how? | **In a playground**: bounded controls on generator parameters, every foundation and component updating live, contrast checked live. Never a free colour picker. `foundations-playground.md` |
 | Second round of feedback? | **Open with what changed**: a change list linked to the comments, markers in place, before and after, a token diff. `preview.md` |
 | Show progress to people how? | **A live progress map** generated from `PROGRESS.md` and republished at every tick. Never hand-edited. `handoff.md` |
