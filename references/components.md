@@ -74,7 +74,7 @@ for prioritization rather than a guess. Full ranked data:
 | Breadcrumbs | 55 | Heading | 29 |
 | Textarea | 52 | Segmented control | 28 |
 
-Long tail (build only on evidence): Carousel 22, Form 21, Stepper 20, Rating 19,
+Also above 25: Dropdown menu 49, Image 29. Long tail (build only on evidence): Carousel 22, Form 21, Stepper 20, Rating 19,
 Footer 19, Color picker 18, Date input 18, Empty state 16, Label 15, Video 15,
 Skip link 14, Tree view 14, Quote 11, Visually hidden 11, Stack 10, Hero 9, File 6,
 Rich text editor 5.
@@ -92,15 +92,81 @@ Three things worth noticing, because they contradict common intuition:
 Treat this as prevalence, not prescription. It tells you what is *usually* needed. Your
 interface inventory tells you what *you* need. Where they disagree, your inventory wins.
 
+## The base set: required in every system, on every platform
+
+Prevalence data tells you what recurs; the base set turns the strongest of it into a
+**fixed standard.** Every system built with this playbook ships these 21 components, on
+every platform in scope, with the **same name, the same anatomy (parts), and the same
+variants and states** on web, iOS and Android. That is what stops drift between platforms
+and between companies: a `Button` or an `Alert` means the same thing everywhere the
+playbook is used, and an agent that has learned one system can predict the next.
+
+**How the list is drawn, so it can be re-derived instead of argued about:**
+
+1. Every Component Gallery component present in **60 or more** published systems (about
+   half the count of the most common one, Badge at 123), with Modal named `Dialog` and Toggle
+   named `Switch` per `naming.md`, and Navigation met by the canonical `Top Nav` or
+   `Side Nav`. That gives 18.
+2. Plus the three components the 18 cannot be built without: **Icon** (45 systems), and
+   **Text** and **Heading** (29), because Button, Alert, Card and List all contain them.
+
+Component Gallery indexes mostly web systems, so the native columns below come from the
+platform classes in `native-design.md`, not from the counts.
+
+| Component | Systems | Anatomy (parts, shared by every platform) | Web | iOS | Android |
+|---|---|---|---|---|---|
+| Badge | 123 | container, label, optional icon | build | shared-custom | shared-custom |
+| Button | 118 | container, label, leading icon, spinner, focus ring | build | platform-variant (style on the system `Button`) | platform-variant |
+| Alert | 108 | container, status icon, title, body, actions, dismiss | build (inline) | shared-custom (in content) | shared-custom |
+| Accordion | 101 | header (title, chevron), panel | build | platform-variant (`DisclosureGroup`) | shared-custom |
+| Radio | 85 | control, label, description | build | platform-variant (checkmark row) | platform-variant |
+| Checkbox | 84 | control, label, description | build | platform-variant (checkmark row) | platform-variant |
+| Dialog | 82 | scrim, container, title, body, actions | build | native (alert, sheet) | native (dialog, bottom sheet) |
+| Select | 82 | trigger, value, chevron, options | build | native (`Picker`, `Menu`) | native (exposed dropdown menu) |
+| Tabs | 80 | tab list, tab (label, icon, indicator), panel | build | native (segmented control in content) | platform-variant |
+| Card | 77 | container, media, header, body, actions | build | shared-custom | shared-custom |
+| Tooltip | 74 | trigger, bubble | build | not applicable (no hover) | optional (long-press) |
+| Table | 73 | header row, row, cell, caption | build | not applicable (use List) | not applicable (use List) |
+| Text Input | 72 | label, container, input, help text, error, leading and trailing icon | build | native (system field, restyled container) | native (system field, restyled container) |
+| List | 67 | container, row (leading, title, subtitle, trailing, chevron), section header | build | platform-variant | platform-variant |
+| Spinner | 66 | indicator, accessible label | build | platform-variant | platform-variant |
+| Link | 64 | text, optional icon | build | platform-variant | platform-variant |
+| Top Nav or Side Nav | 62 | container, destinations (icon, label, badge), selected indicator | build (one or both) | native (tab bar, navigation bar) | native (navigation bar, rail) |
+| Switch | 60 | track, thumb, label | build | native (`Toggle`) | native |
+| Icon | 45 | glyph, accessible label or hidden | build | platform-variant (SF Symbols plus custom set) | platform-variant (Material Symbols plus custom set) |
+| Text | 29 | text, using a type role | build | platform-variant (text styles) | platform-variant (text styles) |
+| Heading | 29 | text, heading level | build | platform-variant (`.isHeader`) | platform-variant (`heading()`) |
+
+Classes are defined in `native-design.md`: **native** means wrap the OS control and theme
+it, **platform-variant** means one API and meaning with a per-OS look, **shared-custom**
+means one design built twice. "Build" on web means from scratch (`preview.md`).
+
+**Rules that make it a standard:**
+
+- **Required means required.** A base component is never excluded in the inventory review,
+  only marked "not applicable" on a platform where the table says so. Everything outside
+  the base set stays optional and is reviewed below.
+- **One registry id per component across platforms** (`button`), one `{component}.spec.md`
+  and one `{component}.bindings.json`. Platform symbols follow `naming.md` (`Button`,
+  `DSButtonStyle`, `DsButton`), but parts, variants and states are the same words on all
+  three. Share meaning, not signatures (`native-build.md`).
+- **The anatomy above is the floor.** A system may add parts (a Card with a badge slot) but
+  never rename or drop one, because the bindings file and the agent contract address
+  parts by these names.
+- **The base set is tier 1 of the build order** (below).
+
+The base set does not replace your interface inventory. It is the part every product needs
+anyway; your inventory adds the rest and the domain components on top.
+
 ## The canonical component inventory
 
-Prevalence data tells you what recurs. This tells you what your system needs to **contain**
-by v1. It exists because the most common real failure is not building the wrong component,
+Prevalence data tells you what recurs, and the base set above is required. The canonical
+inventory tells you what else your system needs to **contain** by v1. It exists because the most common real failure is not building the wrong component,
 it is silently omitting whole ones: tab groups, side drawers, switches, toggles, and
 accordions all go missing when the inventory lives only in someone's head.
 
-**This is a review instrument, not a build order.** Walk it item by item against your
-interface inventory and record a decision for every entry. Items you include get built.
+**Beyond the base set, this is a review instrument, not a build order.** Walk it item by
+item against your interface inventory and record a decision for every entry. Items you include get built.
 Items you exclude get **one line saying why**.
 
 That distinction matters because the two failure modes are opposite and both real:
@@ -122,8 +188,9 @@ Record the outcome in `PROGRESS.md` (see `handoff.md`):
 
 ```
 Canonical inventory reviewed: 73 items
-Included: 11
-Deliberately excluded: 62
+Base set (required): 21
+Included beyond the base set: 6
+Deliberately excluded: 46
   - Data Table       no tabular data in this product
   - Command Palette  single-screen tool, no navigation depth
   ...
@@ -169,24 +236,17 @@ restating it, so the list cannot drift.
 
 ### Where this comes from
 
-Derived from prevalence data above plus **Meta's Astryx**
-([astryx.atmeta.com/components](https://astryx.atmeta.com/components)), a real shipping
-system, now in public beta, with 150+ components (the public components index lists a
-browsable subset) across Action, Chat, Container, Content, Form Controls, Feedback and
-Status, Layout, Navigation, Overlay, Table and List, and Utility.
+Derived from the prevalence data above and reviewed against your interface inventory.
 
-Two transferable lessons from how Astryx is organized:
+Two indexes over the same components:
 
-**It categorizes by function, not composition.** Action, Overlay, Form Controls, Navigation.
-Atomic layers organize by composition instead. These are not in conflict and you want both:
-functional grouping for browsing and documentation, atomic layers for build order and
-dependency direction. Same components, two indexes.
+**Functional grouping** (Action, Overlay, Form Controls, Navigation) is for browsing and
+documentation. **Atomic layers** organize by composition and decide build order and
+dependency direction. They are not in conflict and you want both.
 
-**It ships a whole Chat cluster** (Chat Composer, Chat Message, Chat Tool Calls, Chat
-System Message) because Meta builds AI products. That is the clearest possible evidence for
-inventory-driven building: nothing generic would suggest those, and they exist because the
-real product needed them. A payments company ships an `Amount`. A health product ships a
-vitals display. **Your interface inventory decides scope. The canonical list decides that you noticed.**
+Domain components come from the product, not from any generic list: Razorpay ships an
+`Amount` because it is a payments company, and a health product ships a vitals display.
+**Your interface inventory decides scope. The canonical list decides that you noticed.**
 
 ### Inventory versus build order: do not confuse them
 
@@ -238,15 +298,14 @@ marked *(not in the inventory)*, which are named only because they are the class
 sinks teams propose early.** If you add a tier entry, add the component to the inventory
 first. Names follow `naming.md`.
 
-**Tier 1 (build first, roughly 12-16 components).** High-frequency, low-ambiguity, and
-each has a matching WAI-ARIA APG pattern to build against rather than improvising:
-Button, Text input, Checkbox, Radio, Select, **Badge**, Card, Dialog,
-Tabs, Tooltip, **Alert**, Link, Spinner, Icon Button, Divider, Avatar.
+**Tier 1 (build first): the base set**, all 21, on each platform in scope. Most have a
+WAI-ARIA APG pattern to build against on web rather than improvising: Button, Checkbox,
+Radio, Dialog, Tabs, Tooltip, Accordion, Switch, Link, Table, Alert, Select (listbox).
 
 **Tier 2 (once tier 1 is stable and actually adopted).** Mostly compositions of tier-1
-primitives: **Accordion**, Table (basic, sortable), Pagination, Breadcrumbs, Menu,
-Toast, Switch, Progress bar, Skeleton, Empty state, Banner, Textarea, Field (label +
-input + help + error composed as one unit), Segmented control, Popover, Side Drawer.
+components: Icon Button, Divider, Avatar, Pagination, Breadcrumbs, Menu, Toast, Progress
+bar, Skeleton, Empty state, Banner, Textarea, Field (label + input + help + error composed
+as one unit), Segmented control, Popover, Side Drawer.
 
 **Tier 3 (defer until real, repeated, cross-team demand exists).** The classic
 time-sinks: **Data Table** (sorting, filtering, column resize, bulk selection,
@@ -371,10 +430,10 @@ accessibility.
   architecture works.
 - **Base UI, Ark UI, Headless UI** - same category, different API shapes. Evaluate on
   bundle size and ergonomics for your stack.
-- **shadcn/ui's copy-paste registry model** is a distribution strategy worth understanding
-  even if you do not adopt shadcn: component source is copied into your repo via CLI
-  rather than installed as an npm dependency, so your team owns and can edit it from day
-  one. Trades easy upstream updates for full ownership.
+- **Do not build on a styled component library** (shadcn/ui, MUI, Chakra or similar). The
+  playbook builds every component from scratch; headless primitives supply behavior only.
+  The copy-paste registry idea is still worth taking: publish your own components through
+  a `registry.json` an agent can query (`ai-agents.md`).
 
 **Recommendation:** build tier-1 and tier-2 components as thin styled wrappers around a
 headless library. Spend your engineering effort on the visual/token layer and the

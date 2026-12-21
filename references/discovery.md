@@ -47,14 +47,29 @@ partner, acquired product)?*
 This is the single most expensive thing to retrofit. Ask it early even if the answer
 seems obviously "one."
 
-### 3. Which platforms?
+### 3. Which platforms: web, iOS, Android, or all?
+
+**Ask this in the first batch of questions.** It is the scope decision the
+rest of the playbook branches on: every platform is built from scratch, and the answer
+picks which guides apply.
+
+| Answer | Guides that apply | Token source |
+|---|---|---|
+| Web | `components.md`, `build-architecture.md`, `mobile-web.md`, `preview.md` | CSS custom properties are enough |
+| iOS | `native-design.md`, `native-build.md` | DTCG JSON compiled to Swift and an asset catalog |
+| Android | `native-design.md`, `native-build.md` | DTCG JSON compiled to Kotlin |
+| All | Every guide above, plus `token-bindings.md` and `naming.md` for cross-platform names | One DTCG source compiled for all three, in one commit |
+
+Any two platforms follow the "All" row for tokens: one source, compiled for each.
+The HTML preview and its approval gates apply to every answer, because they judge the
+visual language, not the platform.
 
 **If web is in scope, ask whether mobile web matters as a first-class target** (not just
 "responsive as an afterthought"). If most usage will be mobile browsers, container queries,
 safe areas, and touch targets in `mobile-web.md` are not optional polish, they are core
 scope from day one.
 
-Ask: *Web only? Also native iOS/Android? React Native? Email?*
+Also ask whether email is in scope; it has its own rendering limits.
 
 Web-only lets you keep tokens as CSS custom properties and stop. Anything cross-platform
 forces a platform-neutral token source (DTCG JSON compiled per platform) and a naming

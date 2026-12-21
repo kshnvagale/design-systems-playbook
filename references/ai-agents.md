@@ -98,8 +98,9 @@ would sometimes fabricate its own version of components: say, build a stepper ou
 progress bars."
 
 Figma then built a proper eval harness: 27 test cases, two design systems (Figma's own
-Simple Design System at ~20% Code Connect coverage, and Figma's larger internal Pattern
-Library at ~6% coverage), two models (Claude Sonnet 4.5 and Opus 4.7), LLM judges scoring
+Simple Design System, almost fully Code Connected, where about 20% of MCP responses were
+Code Connect snippets, and Figma's larger internal Pattern Library with patchier coverage,
+where about 6% were), two models (Claude Sonnet 4.5 and Opus 4.7), LLM judges scoring
 correctness, code quality, maintainability, completeness, and best practices on a 1-4
 Likert scale. Median results with Code Connect versus without:
 
@@ -350,52 +351,27 @@ the primitive tier specifically.
 
 ## The reliability data behind "rules lose to code"
 
-Before the ranked list, the actual numbers behind why prose loses, from a January 2026
-internal research document by a Meta team building a component system specifically for
-AI-generated code (`facebook/astryx`, which that document, written months before the
-public beta shipped in mid-2026, explicitly framed as an exploration rather than a
-finished product):
+Prose guidance (rules files, system prompts, comments) is optional to the model: nothing
+fails when it is ignored. Types, lint and build checks are not optional. Two published
+results make this concrete:
 
-| Strategy | Enforcement level | Reliability |
-|---|---|---|
-| Context docs / rules files | None, a suggestion | Low |
-| System prompt instructions | None | Low |
-| JSDoc / inline comments | None, competes with surrounding code as a signal | Low |
-| Schema-enforced structured output | API-level | High, but only for JSON, not JSX/TSX |
-| Typed component APIs | Compile-time | High, but reactive not preventive |
+- **Type-constrained decoding roughly halves compilation errors**
+  ([arxiv.org/abs/2504.09246](https://arxiv.org/abs/2504.09246)). Two caveats that matter:
+  the effect is on code that compiles, not code that is correct (functional correctness
+  moves only a few percent), and the paper studies constrained decoding, not user-authored
+  component API types. **Applying it to discriminated-union component props is reasoned
+  inference, not a published finding.** The inference is reasonable, because a type error
+  is a fast, mechanical signal an agent's own loop repairs, but label it as inference.
+- **LLMs pass all tests on the first attempt only 46-65% of the time**
+  ([arxiv.org/html/2412.14841v1](https://arxiv.org/html/2412.14841v1/)); models given an
+  error-feedback loop ("Reflexion") recover to **95-98%**.
 
-Their stated reason context injection fails: **"Context injection fails because it's
-optional. The AI can always ignore guidance."** Two further findings from the same
-document worth carrying:
-
-- **JSDoc and inline comments do not work.** "Not reliably read... Comments are one
-  signal among many (surrounding code, open tabs, cursor context)" with "no privileged
-  status." Their conclusion, stated as a resolved open question: **types beat comments,
-  because types are enforced and docs are ignored.** If you are tempted to document a
-  constraint in a comment, encode it in the type instead.
-- **A number often cited here, stated precisely.** Type-constrained *decoding* roughly
-  halves **compilation** errors ([arxiv.org/abs/2504.09246](https://arxiv.org/abs/2504.09246)).
-  Two caveats that matter: the effect is on code that compiles, not code that is correct
-  (functional correctness moves only a few percent), and the paper studies constrained
-  decoding, not user-authored component API types. **Applying it to discriminated-union
-  component props is reasoned inference, not a published finding.** The inference is
-  reasonable - a type error is a fast, mechanical signal an agent's own loop repairs - but
-  label it as inference, per the standard this file applies elsewhere.
-
-Also from the same source, on the failure mode this whole file exists to prevent:
-AI "optimizes for local correctness, not systemic soundness," generating arbitrary
-values like `mt-[13px]` instead of tokens, with "different prompts produc[ing] different
-class combinations for same intent." That is design-system drift stated precisely.
-
-On types specifically, grounded in real code-generation research rather than assumption:
-LLMs pass all tests on the **first attempt only 46-65%** of the time
-([arxiv.org/html/2412.14841v1](https://arxiv.org/html/2412.14841v1/)); models given an
-error-feedback loop ("Reflexion") recover to **95-98%**. The reframe this demands, used
-again below under the ranked enforcement list: **a type system is not there to make the
-agent get it right first try. It is there to turn a silent bug into an instant compile
-error the agent's own tool loop repairs automatically, often within the same turn.**
-That is a different, more honest claim than "types prevent mistakes." (Their specific
-finding on `llms.txt` gets its own full section further down.)
+The reframe this demands, used again below under the ranked enforcement list: **a type
+system is not there to make the agent get it right first try. It is there to turn a silent
+bug into an instant compile error the agent's own tool loop repairs automatically, often
+within the same turn.** That is a different, more honest claim than "types prevent
+mistakes." If you are tempted to document a constraint in a comment, encode it in the type
+instead (inference from the results above).
 
 ## Enforcement, ranked strongest to weakest
 
@@ -533,30 +509,14 @@ loop catches before review even starts.
 
 Razorpay's Blade ships `blade-mcp` for the same reason.
 
-## Whether `llms.txt` is worth publishing: real, current, skeptical evidence
+## Whether `llms.txt` is worth publishing
 
-Treat the common assumption that publishing an `llms.txt` automatically helps with real
-skepticism. A January 2026 internal research document from a Meta team building a
-component system for AI-generated code
-([github.com/facebook/astryx wiki](https://github.com/facebook/astryx/wiki/AI-and-Design-Systems))
-states plainly, after testing it directly: **"No AI system currently reads
-`llms.txt`."** Their own open-question log records the finding verbatim: "How do we
-measure 'design system adherence' in AI-generated code? Answered: No, no AI system
-currently reads llms.txt." Their broader finding on rules files generally, which
-confirms rather than contradicts the "rules lose to code" principle already in this
-skill's foundations: "Rules are suggestions, not constraints. AI can ignore them without
-consequence... Context window degradation. Performance deteriorates within
-conversations; rules 'forgotten.'"
-
-**Certainty: dated.** This is one team's finding from January 2026. Since then Atlassian,
-Supernova and the Agent Skills site all publish `llms.txt` and point agents at it, so the
-finding may be out of date; the recommendation below stands, its certainty does not.
-This is one team's finding at one point in time, not a permanent verdict on the
-standard, and it does not contradict the value of MCP servers and Code Connect, which
-are a fundamentally different mechanism (queryable and actionable, not a static file a
-model may or may not read). The safer read: **an MCP server or registry an agent can
-query and act on has real evidence behind it; a static `llms.txt` file, at best,
-supplements that and should not be relied on alone.**
+There is no published evidence that coding agents read `llms.txt` on their own, and none
+that it improves design-system adherence. Atlassian, Supernova and the Agent Skills site
+publish one and point agents at it, so it costs little to ship. **An MCP server or
+registry an agent can query and act on has measured evidence behind it (Figma's Code
+Connect evals above; Atlassian and Storybook in `agent-context.md`); a static `llms.txt` file, at best, supplements
+that and should not be relied on alone** (inference).
 
 ## Accessibility: agents make it worse by default, not better
 
@@ -665,8 +625,8 @@ experiences across platforms. I do see tremendous change in *how* we make and de
   investing hard to stay central by absorbing code; Curtis, independently, expects the
   field to drift away from the canvas as generative approaches mature. Both credible.
   Build so your source of truth does not depend on the answer.
-- **Whether `llms.txt` is worth publishing at all.** One real team's finding is that no
-  AI system reads it yet, and they chose not to ship one. Treat it as unproven rather
+- **Whether `llms.txt` is worth publishing at all.** No published evidence shows agents
+  reading it unprompted. Treat it as unproven rather
   than either recommended or worthless; an MCP server or registry an agent can actually
   query is the mechanism with real evidence behind it.
 - **How much of the design-to-code pipeline should be deterministic scripts (Curtis's

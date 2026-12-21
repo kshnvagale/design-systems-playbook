@@ -105,7 +105,7 @@ Start with these and extend deliberately. Unknown words fail lint.
 | Color primitives | Ordinal ramp step, `1`-`12` | The playbook's 12-step Radix ramps and purpose map (`color.md`) |
 | Dimension primitives | **The value itself** (`space.16` = 16px) | A 100-based scale does not self-describe: Polaris `space-400` is 1rem while Atlassian `space.100` is 0.5rem, so the same name means different pixels in two systems |
 | Semantic dimensions | T-shirt sizes within a role (`space.inset.md`) | Stable under retuning. Atlassian ships `space.gap.*` and `space.inset.*` over numeric primitives |
-| Semantic emphasis | Words (`subtle`, `strong`) | Atlassian runs seven steps (`subtlest`…`boldest`); start with three |
+| Semantic emphasis | Words (`subtle`, `strong`) | Atlassian runs seven steps: six words (`subtlest`…`boldest`) plus the unmarked default; start with three |
 | Type roles | `{role}.{size}` (`type.title.lg`) | An orthogonal grid lets an agent infer the set |
 
 **No fractional or underscore steps** (`size.0_5`, `spacing.1.5`): they collide when

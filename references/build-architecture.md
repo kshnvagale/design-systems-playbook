@@ -264,11 +264,8 @@ missing something real.
 
 ## On discovery files, honestly
 
-An independent architecture document reviewed for this skill reached the same conclusion
-`ai-agents.md` already holds about `llms.txt`: worth doing because it is cheap, not because
-it works, with the observation that the large majority of published `llms.txt` files are
-never actually read. Two sources arriving at that independently is worth one line of
-confidence. Publish it if you like; do not count on it. A registry or MCP the agent can
+`ai-agents.md` holds the position on `llms.txt`: worth doing because it is cheap, not
+because it is shown to work. Publish it if you like; do not count on it. A registry or MCP the agent can
 query is the mechanism with evidence behind it.
 
 ---

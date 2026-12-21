@@ -1,6 +1,6 @@
 # Handoff: Storybook, progress tracking, and the generated skill file
 
-What happens after the previews are approved and the foundation is chosen. For the
+What happens after the previews are approved and component building starts. For the
 preview and approval sequence, see `preview.md`.
 
 ## 1. Storybook implementation

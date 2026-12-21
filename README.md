@@ -63,13 +63,13 @@ carries the **complete** component inventory, because that is where completeness
 Two gates, not one: the system is approved before page templates are even discussed.
 
 ```
-discover -> inventory -> visual language -> tokens -> naming
+discover (platforms: web / iOS / Android / all) -> inventory -> visual language -> tokens -> naming
          -> PREVIEW 1: base system, complete inventory  -> GATE 1
          -> native in scope? first native batch, catalog app -> GATE 1b
          -> ask about templates, collect page list and real content
          -> PREVIEW 2: templates only                   -> GATE 2
-         -> ask: marketing in scope? which foundation?
-         -> React / SwiftUI / Compose -> enforcement -> Storybook or catalog app
+         -> ask: marketing in scope?
+         -> build from scratch: React / SwiftUI / Compose -> enforcement -> Storybook or catalog app
          -> recipes and golden screens -> generated skill
          -> ship -> held-out test
 ```
@@ -93,8 +93,12 @@ generated skill file so the system can be used without rediscovering it.
   worse than generating it, because a missing step gets improvised into existence.
 - **Three palettes, one foundation.** UI, categorical, and illustration optimize for
   different things and must not be merged.
-- **shadcn/ui is the default foundation**, with Astryx read as a spec rather than taken as a
-  dependency. Training-data familiarity dominates agent codegen quality.
+- **Platforms first, then build from scratch.** Discovery opens with web, iOS, Android or
+  all; that picks the guides. Components are built from scratch on every platform, with
+  no component library underneath.
+- **A fixed base set of 21 components.** Drawn from prevalence across published systems,
+  required on every platform with the same names, anatomy and states, so systems built with
+  the playbook do not drift.
 - **Gates prove discipline, never sufficiency.** Only building a real screen tells you the
   system is complete.
 - **Native chrome, brand in content.** On iOS and Android the OS now enforces Liquid Glass,
@@ -110,8 +114,8 @@ generated skill file so the system can be used without rediscovering it.
 ## Sources
 
 Primary sources throughout: Nathan Curtis / EightShapes, Brad Frost, Radix, Material 3, IBM
-Carbon, Shopify Polaris, Adobe Spectrum, GitHub Primer, Atlassian, Razorpay Blade, Meta
-Astryx, Indeed, W3C DTCG, WAI-ARIA APG, Figma's Code Connect evals, Sparkbox survey data,
+Carbon, Shopify Polaris, Adobe Spectrum, GitHub Primer, Atlassian, Razorpay Blade,
+Indeed, W3C DTCG, WAI-ARIA APG, Figma's Code Connect evals, Sparkbox survey data,
 Apple's Human Interface Guidelines and WWDC sessions, Android Developers and Material 3
 docs, AndroidX source, Uber Base, Coinbase CDS, Salesforce SLDS, and published
 practitioner postmortems. Contested points are flagged where experts genuinely

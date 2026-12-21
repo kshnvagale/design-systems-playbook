@@ -18,7 +18,7 @@ Use this table as the spine. The rest of the file justifies it.
 |---|---|---|---|
 | `tokens.json` (DTCG) compiled to CSS | Same source → generated `.xcassets` color catalog + generated Swift | Same source → generated Kotlin theme (`DsTheme`) | One source, three outputs, one command |
 | Light/dark via `[data-theme]` | Asset-catalog appearances (Any / Dark × High Contrast) | Generated color-scheme instances chosen in `DsTheme` | Brand and density go through the environment, not asset catalogs |
-| shadcn/ui on Radix / React Aria | System controls styled through style protocols (`ButtonStyle`) | Material 3 wrapped internally, or `compose-foundation` | The "headless primitive" on native is the system control plus its style hook |
+| Scratch-built components on Radix / React Aria (behavior only) | System controls styled through style protocols (`ButtonStyle`) | Material 3 wrapped internally, or `compose-foundation` | The "headless primitive" on native is the system control plus its style hook |
 | Five-file component shape | `Button.swift`, `Button.spec.md`, `ButtonPreviews.swift`, `ButtonSnapshotTests.swift`, `button.bindings.json` | `DsButton.kt`, `Button.spec.md`, `DsButtonPreviews.kt`, `DsButtonScreenshotTest.kt`, `button.bindings.json` | The spec and bindings files are platform-neutral and shared |
 | HTML preview, gate 1 | **Keep it** for look and feel. Add **gate 1b**: an installable catalog app | Same | Motion, haptics and touch can only be judged on a device |
 | Storybook, published URL | Catalog app + CI snapshot gallery | Showkase or a catalog app + CI snapshot report | No single equivalent. The agent-facing source becomes the registry |
@@ -231,7 +231,8 @@ The strongest web rule (registry-only imports) has a native form that cannot be 
   no test code, with Sentry Snapshots (beta since June 2026) as the PR visual-review gate.
 - **Android: Roborazzi** (JVM, no emulator, supports interactions; Telefónica's Mística runs
   it across brands × themes). Compose Preview Screenshot Testing is the long-term bet but
-  is still alpha; Paparazzi 2.0 is alpha. Revisit both.
+  is still alpha (0.0.1-alpha16, Sept 2026); Paparazzi 2.0 is alpha (2.0.0-alpha05.1).
+  Revisit both.
 - **Record on CI, never locally.** Use a small diff tolerance. Smoke subset per PR, full
   matrix nightly if slow.
 - **Accessibility:** Android `composeTestRule.enableAccessibilityChecks()` (Compose 1.8+)
@@ -272,8 +273,9 @@ build
 - **Code Connect is templates-only since 2.0 (Aug 2026).** The SwiftUI and Compose parsers
   are no longer maintained; `figma connect migrate` converts existing files. Pilot one
   component before committing, because template docs show web examples only.
-- **Plan check:** Professional allows one active framework; web + iOS + Android on one
-  component needs Organization or Enterprise. Ask in discovery.
+- **Plan check:** Professional allows one active library and one active framework (Figma
+  staff, Oct 2026), and cannot create Code Connect mappings through the MCP; web + iOS +
+  Android on one component needs Organization or Enterprise. Ask in discovery.
 - **The spec file stays platform-neutral**, with a "Platform notes" block per platform:
   system control wrapped, gesture, haptic, accessibility mapping, inset rule.
 
@@ -299,8 +301,10 @@ build
   release longer than on web, and breaking changes are batched.
 - **Measure coverage two ways.** Runtime (primary): a debug-build tool that walks the
   current screen's view tree and counts design-system vs other components, with an overlay
-  tinting them; Uber built this for Base on iOS and reports 3x faster development and 4x
-  fewer parity issues versus custom [single source, company blog, 2024]. On Compose, walk
+  tinting them. Uber's "Base Counter" does this on its Android and iOS rider apps (Base
+  components green, one-off custom components red), and Uber reports 3x faster development,
+  4x fewer visual parity issues and 50% less code than custom components [single source:
+  Uber blog, Sept 2024, "internal research" with no published method]. On Compose, walk
   the semantics tree using a design-system test tag [inference; no published tool].
   Static (secondary): lint counts per module (Gojek). **The v1 gate mirrors web**:
   instrumentation wired and returning a number on the catalog app.
@@ -337,7 +341,8 @@ unknown types (old app versions stay live), and generate client types from the s
 ## Items to re-verify
 
 - Style Dictionary Resolver support or an asset-catalog format after 5.8.
-- Compose Preview Screenshot Testing leaving alpha; Paparazzi 2.0 stable.
+- Compose Preview Screenshot Testing leaving alpha; Paparazzi 2.0 stable (both alpha as of
+  Dec 2026).
 - Code Connect template quality for SwiftUI and Compose snippets.
 - Whether Xcode itself reads `AGENTS.md` by name (the agents it hosts read their own files).
 - Figma native variable export conformance to DTCG 2025.10.
