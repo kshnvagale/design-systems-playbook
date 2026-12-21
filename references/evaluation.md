@@ -107,6 +107,37 @@ carrying visual classes** (`bg-`, `border-`, `rounded-`, `shadow-`, `ring-`), sp
 That split is what surfaces genuinely missing components. A 100% reuse score with three
 hand-built structural treatments means your system is missing three components.
 
+### Native and multi-platform additions
+
+Run the same protocol once per platform, from **one shared written brief** (content,
+states, data) plus the reference screenshot, three times each for web, SwiftUI and
+Compose. Add these metrics:
+
+| Metric | Target | What it counts |
+|---|---|---|
+| System leakage | **0** | `androidx.compose.material3.*` in feature code; SwiftUI controls (`Button`, `Toggle`, `Picker`, `TextField`, `List` styles) with no design-system style or wrapper |
+| Raw structural styling (native) | Near 0 | The native twin of `bg-`/`rounded-`: `Modifier.background`, `.border`, `.clip(RoundedCornerShape(…))`, `.shadow`; SwiftUI `.background(…)`, `.overlay(RoundedRectangle…)`, `.shadow(…)` in feature code. This is where missing components show up |
+| Recipe conformance | Pass | Required slots and states present; cardinality respected (`agent-context.md`) |
+| Previews render | Pass | Light, dark, and AX5 / 200% text |
+| Cross-platform consistency | Count mismatches | The three outputs use the same recipe, the same components by registry id and the same semantic tokens |
+| Iterations to green | Track | Render-and-verify loops the agent needed. A rising number means the docs or API are unclear |
+| Visual similarity to golden | Track, never gate | A perceptual diff for same-recipe screens |
+
+Add one **native-only surface type** to the briefs: a sheet or modal flow with a navigation
+bar, because navigation chrome is where models re-implement inline (MobileForge, 2026
+preprint).
+
+**Ablate the context layers** to learn which ones earn their place: run each brief with
+(a) the `AGENTS.md` router only, (b) plus the skill, (c) plus MCP components, (d) plus
+recipes and goldens, (e) plus the render-and-verify loop. Fifteen runs per brief. Keep the
+layers that move the numbers (Salesforce's practice).
+
+**LLM or VLM judges:** triage, never a gate. Agreement with humans is moderate and weakest
+on the aesthetic dimensions that define brand; use them pairwise against a golden with a
+fixed checklist, calibrated on human-labelled pairs first (`agent-context.md`). And never
+score the agent's rationale: about a quarter of stated design rationales were not
+implemented in one 2026 study (Design Theater, preprint). Score the artifact.
+
 ### Published harnesses worth copying
 
 You do not have to invent the harness shape. Two real ones exist:
@@ -264,7 +295,8 @@ If there is budget for only one thing, do this:
 
 1. Write the pass condition down before you start.
 2. Take one screenshot from a comparable product the system has never seen.
-3. Give a fresh agent only the skill file and the registry, and ask for the screen.
+3. Give a fresh agent only the skill and the registry, and ask for the screen (once per
+   platform if native is in scope).
 4. Score it yourself against the rubric: reuse rate, invented components, raw literals,
    raw structural markup, theme rendering.
 5. Put the result side by side with the reference and list every difference.

@@ -22,7 +22,8 @@ system decision, and it will not survive contact with a developer or an agent.
 ### Decisions to make
 
 **How many type roles?** Not how many sizes. A role is a named, complete text style with
-a purpose (`display`, `headline`, `title`, `body`, `bodyEmphasized`, `label`, `caption`).
+a purpose (`display`, `headline`, `title`, `body`, `label`, `code`, each in a few sizes:
+`type.body.md`, `type.title.lg`; grammar in `naming.md`).
 Most products need 8-12. Material 3 ships 15 base roles across five families, about 30 once the 2025 emphasized variants are counted. Fewer than 6 and
 designers will start overriding; more than about 15 and nobody can remember which is
 which.
@@ -54,9 +55,14 @@ Composite type tokens, one per role, bundling family, size, weight, line height,
 letter spacing. Not four separate atomic tokens a designer has to remember to combine.
 
 ```
-type.body            = { family, 14px, 400, 20px, 0 }
-type.bodyEmphasized  = { family, 14px, 600, 20px, 0 }
+type.body.md           = { family, 14px, 400, 20px, 0 }
+type.body.md-emphasis  = { family, 14px, 600, 20px, 0 }
 ```
+
+Role names follow the `type.{role}.{size}` grammar in `naming.md`. **On native, each role
+also maps to a platform text style** (iOS Dynamic Type, Android `sp`) instead of a fixed
+size, and iOS body is 17pt while Android body is 16sp by design; the map is in
+`native-design.md`.
 
 Plus a documented rule such as: *emphasis is carried by weight; secondary and tertiary
 text color express hierarchy, not importance; never recolor text to make it stand out.*
@@ -202,7 +208,9 @@ screen.
 Worth knowing: Material 3 Expressive (2025) replaced its easing-and-duration model with a
 **physics/spring system**, on the reasoning that springs handle gestures, interruptions,
 and retargeting more naturally than fixed curves. If your product is gesture-heavy or
-native, springs are worth evaluating over duration tokens.
+native, springs are worth evaluating over duration tokens. **On iOS and Android, springs
+are the default, not an option**: the shared spring tokens, the reduced-motion rule, and
+"don't animate what the OS animates" are in `native-design.md`.
 
 ### Decisions to make
 
@@ -323,7 +331,9 @@ resistance.
 Only relevant for native and mobile, and routinely forgotten until an engineer asks. If in
 scope, they are token categories like any other (a small set of named feedback events, not
 per-screen decisions). If out of scope, record that as an explicit decision rather than an
-oversight.
+oversight. For native apps, the haptic token set mapped to iOS feedback types and Compose
+`HapticFeedbackType`, and the rules (never double up on native controls, never on scroll),
+are in `native-design.md`.
 
 ---
 
@@ -437,3 +447,31 @@ it survives being handed to an agent.
 
 The test for any craft guidance you write: **could a developer or an agent implement this
 without asking a follow-up question?** If not, it is not finished.
+
+---
+
+## Compiling the visual language into checkable rules
+
+Agents read the philosophy and then do what their training prior says. A sentence only
+survives contact with an agent if it becomes rules with a named checker. **Every philosophy
+sentence from discovery compiles into `rules.json` entries, each with a stable ID, a check
+type and a fixture, or is explicitly marked `check: human` and goes to L2 review**
+(`evaluation.md`). Salesforce draws the same line: deterministic rules go to linters;
+layout, copy and missing states go to judgment.
+
+| Philosophy sentence (example) | Rule | Check |
+|---|---|---|
+| "One clear action per screen" | At most one primary button per screen file; destructive is never primary | AST lint (ESLint, SwiftSyntax, Android Lint) |
+| "Content first, chrome quiet" | Screen containers only from the layout primitive; no card inside a card; at most two surface elevations per screen | AST lint |
+| "Type does the hierarchy, not color" | At most four type roles per screen; exactly one title role; no brand color on body text | AST lint plus golden diff |
+| "Generous, regular rhythm" | No raw spacing; spacing tokens only inside layout primitives | Compile (API) plus lint |
+| "Motion confirms, never decorates" | Motion only through motion tokens; literal durations banned; every motion has a reduced variant | Lint |
+| Voice: "Plain, specific, never cute on errors" | Sentence-case button labels of at most three words; errors say what happened and what to do; a banned-words list | String-catalog lint (i18n JSON, `.xcstrings`, `strings.xml`) plus human |
+| Imagery: "Illustration only where the user waits or wins" | Illustration allowed only in empty, success and onboarding slots | Recipe slot schema |
+
+**Rhythm belongs in layout primitives, not in rules about spacing.** If screens are built
+from `Screen` → `Section` → `Stack` and the primitive owns the gap, nobody (human or agent)
+chooses a spacing value, so nobody chooses a wrong one. Density works the same way: set it
+once on the screen and let every component read it from the environment. This is the
+implementable answer to "density per surface". `agent-context.md` covers the recipe layer
+built on top.

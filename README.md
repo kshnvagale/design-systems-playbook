@@ -1,7 +1,8 @@
 # Design Systems Playbook
 
 An agent skill for designing and building design systems from scratch, for products at
-10,000+ users spanning B2B, B2C, and internal tools.
+10,000+ users spanning B2B, B2C, and internal tools. Web (React and TypeScript) by default,
+with dedicated guidance for native iOS (SwiftUI) and Android (Jetpack Compose) apps.
 
 Built for 2026 and beyond: AI agents write a meaningful share of UI code, designers work
 increasingly in code, and the design tool is a view onto the system rather than its
@@ -15,11 +16,11 @@ so cost scales with what you actually use:
 | Level | Loads | Cost |
 |---|---|---|
 | Metadata (name, description) | Always, in the system prompt | ~120 tokens |
-| `SKILL.md` | When the request matches | ~6,000 tokens |
+| `SKILL.md` | When the request matches | ~7,500 tokens |
 | A reference file | Only when routed to and read | 0 until opened |
 
-A typical task lands around 9-13k tokens. All the files at once is ~78k, which only happens
-on a full end-to-end build.
+A typical task lands around 10-15k tokens. All the files at once is ~118k, which only
+happens on a full end-to-end build across every platform.
 
 ## Map
 
@@ -30,14 +31,22 @@ on a full end-to-end build.
 2. DECIDE     tokens.md               tiers, dark mode, theming, pipeline
               color.md                hue count, ramp depth, the three-palette model
               visual-language.md      type, grid, icons, motion, delight, content
-              naming.md               token taxonomy, ARIA-aligned component names
+              naming.md               token grammar, per-platform spellings, agent metadata,
+                                      ARIA-aligned component names
+              token-bindings.md       how tokens attach to components, states, binding gates
               components.md           canonical inventory, build order, API design
               marketing-surfaces.md   landing pages, the brand/product seam
               mobile-web.md           scaling across viewports, touch, viewport units, inputs
+              native-design.md        iOS and Android: what the OS enforces, native chrome vs
+                                      brand, Dynamic Type, insets, adaptive layout, haptics
 
 3. BUILD      orchestration.md        fan out to subagents, verify on return
               build-architecture.md   file shape, layer boundaries, the verify gate
+              native-build.md         tokens to Swift/Kotlin, component APIs, catalog app,
+                                      snapshot tests, compiler-level enforcement, parity
               ai-agents.md            agent-consumable delivery and enforcement
+              agent-context.md        screens in your look on every platform: registry,
+                                      recipes, golden screens, MCP, render-and-compare loop
 
 4. DELIVER    preview.md              two previews, two approval gates
               handoff.md              Storybook, PROGRESS.md, generated skill file
@@ -56,10 +65,12 @@ Two gates, not one: the system is approved before page templates are even discus
 ```
 discover -> inventory -> visual language -> tokens -> naming
          -> PREVIEW 1: base system, complete inventory  -> GATE 1
+         -> native in scope? first native batch, catalog app -> GATE 1b
          -> ask about templates, collect page list and real content
          -> PREVIEW 2: templates only                   -> GATE 2
          -> ask: marketing in scope? which foundation?
-         -> React -> enforcement -> Storybook -> generated skill file
+         -> React / SwiftUI / Compose -> enforcement -> Storybook or catalog app
+         -> recipes and golden screens -> generated skill
          -> ship -> held-out test
 ```
 
@@ -86,18 +97,32 @@ generated skill file so the system can be used without rediscovering it.
   dependency. Training-data familiarity dominates agent codegen quality.
 - **Gates prove discipline, never sufficiency.** Only building a real screen tells you the
   system is complete.
+- **Native chrome, brand in content.** On iOS and Android the OS now enforces Liquid Glass,
+  edge-to-edge and adaptive layout. Bars, sheets and pickers stay native; the brand lives
+  in content components, type, illustration and copy.
+- **One token name, every platform's spelling.** Property-first names stored as segments,
+  modes never in the name, and one bindings file per component that generates the CSS,
+  Swift and Kotlin styling code.
+- **Agent-ready means recipes, not prose.** Components stop invented UI; recipes, golden
+  screens and rhythm built into layout primitives are what make an agent's screen look
+  like yours instead of default Material, SwiftUI or shadcn.
 
 ## Sources
 
 Primary sources throughout: Nathan Curtis / EightShapes, Brad Frost, Radix, Material 3, IBM
 Carbon, Shopify Polaris, Adobe Spectrum, GitHub Primer, Atlassian, Razorpay Blade, Meta
 Astryx, Indeed, W3C DTCG, WAI-ARIA APG, Figma's Code Connect evals, Sparkbox survey data,
-and published practitioner postmortems. Contested points are flagged where experts genuinely
+Apple's Human Interface Guidelines and WWDC sessions, Android Developers and Material 3
+docs, AndroidX source, Uber Base, Coinbase CDS, Salesforce SLDS, and published
+practitioner postmortems. Contested points are flagged where experts genuinely
 disagree, and single-study findings are labeled as such.
 
 ## Maintenance
 
-`references/ai-agents.md` is the most time-sensitive file. Its tooling claims, survey data,
+`references/ai-agents.md`, `agent-context.md` and the two native files are the most
+time-sensitive. The OS enforcement table in `native-design.md` changes every June (WWDC)
+and May (Google I/O); each native and agent file ends with an "Items to re-verify" list.
+`references/ai-agents.md` is the most time-sensitive web file. Its tooling claims, survey data,
 and product specifics should be re-verified periodically. The underlying principles
 (structured context beats raw context, coverage predicts output quality, registries beat
 prose) are more durable than any tool named in it.
@@ -105,6 +130,13 @@ prose) are more durable than any tool named in it.
 **Known weakness:** numbers that appear in more than one file drift when one is corrected.
 `color.md` is the single source for palette sizing and `components.md` for the inventory;
 other files should defer rather than restate. This has already caused one real failure.
+
+**`SKILL.md` is over its own budget.** `handoff.md` now tells generated skills to stay under
+the Agent Skills limit of 5,000 tokens; this playbook's own `SKILL.md` is about 7,500. The
+fast decision table is the place to trim.
+
+**Native guidance is research, not yet field-tested.** It was assembled from primary
+sources in December 2026 and has not been used on a real native build.
 
 **Not yet validated end to end on a full build.** Discovery has been cold-tested several
 times. The token-compilation and Storybook phases are where gaps are most likely to surface

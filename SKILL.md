@@ -1,6 +1,6 @@
 ---
 name: "design-systems-playbook"
-description: "Use when starting, planning, auditing, or reviewing a design system: token architecture, light/dark theming, color palettes, naming conventions, which components to build, governance, and how to make the system consumable and enforceable for AI coding agents. Scoped to React and TypeScript. Built for products at 10,000+ users spanning B2B, B2C, and internal tools. Read before proposing any design-system structure, and before advising a designer of any level."
+description: "Use when starting, planning, auditing, or reviewing a design system: token architecture, light/dark theming, color palettes, naming conventions, which components to build, governance, and how to make the system consumable and enforceable for AI coding agents. Web (React and TypeScript) by default; native iOS (SwiftUI) and Android (Jetpack Compose) through the native references. Built for products at 10,000+ users spanning B2B, B2C, and internal tools. Read before proposing any design-system structure, and before advising a designer of any level."
 ---
 
 # Design Systems Playbook
@@ -48,9 +48,12 @@ The artifact set, in build order:
 | **Approval** | An explicit yes on look, feel, motion, and completeness. | Recorded. **React work does not start before this.** |
 | **Components** | React components on headless primitives, uniform file shape per component, every interaction state, `registry.json` allowlist. | A screen can be built from them without inventing anything |
 | **Storybook** (`handoff.md`) | A story file per component: CSF3, `autodocs`, `argTypes` with controls on every prop, one story per variant and per state, `play` functions for interactions, theme switcher, a11y passing. Published to a URL. | Every component is explorable and interactive by someone who did not build it |
+| **Native catalog** (native only, `native-build.md`) | Previews per variant and state, an installable catalog app per platform, a CI snapshot gallery, a parity matrix. Gate 1b on the catalog app after the first native batch. | Every native component is explorable on a device by someone who did not build it |
+| **Bindings** (`token-bindings.md`) | One bindings file per component (part × property × variant × state → semantic token); CSS, Swift and Kotlin binding code generated from it. | Every component resolves on every platform; contrast passes through the mapping |
 | **Enforcement** | Lint rules (no raw values, registry-only imports). Off-scale utilities that fail to compile. CI wiring. A fixture test per rule. Automated a11y checks. | CI fails on a raw hex, and every rule has been observed to fire |
 | **Docs** | A page per component: anatomy, live example, props table, all states, a11y notes, content guidance, do/don't. | A new engineer can use a component without asking anyone |
-| **Generated skill file** (`handoff.md`) | **One file**, part generated (allowlist, tokens, scales, so it cannot drift) and part hand-written (philosophy, judgment calls). States the Storybook URL as source of truth and the never-invent rules. Also shipped as `AGENTS.md`. | Regenerating is one command, and a cold agent builds a compliant screen from it |
+| **Recipes** (`agent-context.md`) | Screen and section recipes as data (slots, rhythm, states, variations) plus golden renders per platform and theme, from the approved templates. | A cold agent builds a held-out screen by picking a recipe |
+| **Generated skill file** (`handoff.md`) | A `SKILL.md` entry plus generated `references/`, part generated from the registry (allowlist, tokens, scales, so it cannot drift) and part hand-written (philosophy, judgment calls). States the source of truth and the never-invent rules. A thin `AGENTS.md` router points at it. | Regenerating is one command, and a cold agent builds a compliant screen from it |
 | **Verification** | Held-out test result with an objective score. A gap inventory. Coverage baseline instrumented. | You know what your system is missing, in writing |
 | **Throughout** | **`PROGRESS.md`**, created once the inventory is settled and updated at every batch and gate. Orchestrator writes it; subagents report and it ticks after verifying. | A fresh session can resume from one file |
 
@@ -88,6 +91,11 @@ for components that do not exist.
 | `references/preview.md` | Two-gate flow: base-system preview, then page templates, and the approval questions |
 | `references/handoff.md` | Storybook definition of done, `PROGRESS.md`, the generated skill file |
 | `references/marketing-surfaces.md` | Landing pages, the brand/product seam, marketing components and token extensions |
+| `references/naming.md` (tokens) | Token grammar and vocabularies, per-platform spellings, agent metadata |
+| `references/token-bindings.md` | How tokens attach to components: bindings files, states, generated binding code, binding gates |
+| `references/native-design.md` | **Native iOS/Android design:** what the OS enforces, native chrome vs brand, type roles to text styles, targets, insets, adaptive layout, native inventory, haptics |
+| `references/native-build.md` | **Native iOS/Android build:** tokens to Swift/Kotlin, component APIs, catalog app and gate 1b, snapshot tests, compiler-level enforcement, parity |
+| `references/agent-context.md` | Agent-ready on every platform: the context package, recipes and golden screens, the MCP surface, the render-and-compare loop, steering native agents off system defaults |
 | `references/audit.md` | **Auditing an existing system.** Intake (ask for the repo), procedure, report template, migration |
 | `references/evaluation.md` | Whether the system works, and whether it is sufficient |
 
@@ -111,7 +119,8 @@ used any of it.
 **4. Enforcement beats documentation, and it is not optional once agents write code.** An
 agent inventing a component does not throw an error. It produces working, type-checking,
 correctly-rendering code that quietly is not your design system. If a rule exists only in
-prose, it does not exist. `ai-agents.md`
+prose, it does not exist. On native, prefer making the violation unresolvable (access
+control, module classpath) over linting for it. `ai-agents.md`, `native-build.md`
 
 **5. Gates prove discipline, never sufficiency.** Every automated check asks "did you use
 the system correctly." None asks "was the system enough." Only building a real screen and
@@ -166,18 +175,25 @@ fields" passes.
    (`marketing-surfaces.md`), and which foundation to build on. If marketing is in scope,
    it gets **HTML preview 3 and approval gate 3** of its own, on the extended scales.
    Two gates cover the product system; marketing is a third. Then proceed.
+7c. **If native iOS or Android is in scope:** choose the per-platform foundation, build a
+   first native batch of 3-5 atoms, ship the catalog app, and hold **gate 1b** on a device
+   (native feel, largest text size, motion, haptics). Repeat per batch. `native-build.md`,
+   `native-design.md`
 8. **Choose the foundation**, then build React components. Put three options to the user:
    from scratch on headless primitives, adopt and theme Astryx, or build on shadcn/ui.
    Only after the preview is approved. `preview.md`, `components.md`,
    `build-architecture.md`
 9. **Enforcement layer before generated screens.** Registry, lint, layer boundaries,
-   off-scale values that fail to compile. Generation before enforcement amplifies drift.
-10. **Storybook**, one story file per component, published to a URL.
+   off-scale values that fail to compile, binding gates. On native, access control and
+   module boundaries first. Generation before enforcement amplifies drift.
+10. **Storybook** (web), one story file per component, published to a URL. **Catalog app
+    and snapshot gallery** (native).
 11. **Generate the system's own skill file** so designers and agents can use it without
     rediscovering it. `handoff.md`
 12. **Ship, instrument coverage, iterate.**
 13. **Held-out test.** Fresh agent, screenshot from a *different* product, existing
-    components only. The deliverable is the inventory of what your system lacks.
+    components only, once per platform. The deliverable is the inventory of what your
+    system lacks.
 
 Dark mode is step 7 for authoring, but step 4 must assume it exists. Retrofitting onto
 components that consumed primitives means re-touching every state.
@@ -229,7 +245,7 @@ this table, apply that test to the row you touched.
 | Ask for component style refs? | **Yes, separately from moodboard.** "Send me buttons, inputs, cards you like." Illustration style is a different question. |
 | Storybook before or after approval? | After. Preview in one HTML file, get a yes, then build Storybook. |
 | Component done when? | It has a story per variant and per state, controls on every prop, a `play` function if interactive, and passes a11y. |
-| Where does the system live? | The published Storybook URL. Design tools and agents fetch from it and never re-invent. |
+| Where does the system live? | Web only: the published Storybook URL. Multi-platform: the registry plus code; Storybook and the catalog apps are views of it. `handoff.md` |
 | Use subagents? | **Yes, by default,** past ~6 components or ~8 files. Serial building is a failure mode, not a safe choice. |
 | Parallelize what? | Components, stories, research, audits, **and the HTML preview sections**. Never tokens, registry, or naming. |
 | Fan out one big file? | Yes. Orchestrator writes the shell, agents return **fragments**, orchestrator stitches. Agents never write the file. |
@@ -246,7 +262,13 @@ this table, apply that test to the row you touched.
 | Skeleton or spinner? | Skeleton when you know the shape, spinner when you know only the wait. A mismatched skeleton is worse than none. |
 | Define voice how? | Four or five traits phrased as tensions ("helpful but humble, not arrogant"), each with a Don't/Do table. Adjectives alone are useless. |
 | WCAG or APCA? | Ship WCAG 2.x. APCA is directional, not normative. |
-| Token separator? | Dot in the definition tree, kebab in CSS, camelCase in JS. |
+| Token separator? | Dot path is canonical; each platform's emitter owns casing. Rules and hazards in `naming.md`. |
+| Token name grammar? | Property-first semantic names. Grammar and vocabularies live in `naming.md`; do not restate them here. |
+| Mode, brand or density in a token name? | No. They are modes. Only a token that must not change with mode says `static`. |
+| Component tokens? | Default to binding records, not named component tokens. `token-bindings.md` |
+| State layers or per-state colors? | Concrete per-state colors in the source. Overlay opacities only as build-time inputs. `token-bindings.md` |
+| Hover on touch? | Pointer-only and never the only feedback. Every interactive component has a visible pressed state. |
+| Token descriptions? | Required on every semantic token; CI fails without one. Template in `naming.md`. |
 | Modal or Dialog? | `Dialog`. Matches the ARIA role. Modal is a behavior. |
 | Dropdown? | Not a pattern. Decide Listbox, Menu, or Combobox, then name it that. |
 | Chip or Badge? | Interactive with selected state = Chip. Passive metadata = Badge. Never ship both plus Tag plus Pill. |
@@ -258,14 +280,28 @@ this table, apply that test to the row you touched.
 | Figma or code as source of truth? | Code, or a platform-neutral spec. The design tool is a view onto it. |
 | Expose the system to an agent how? | Foundations always-on, components on-demand via registry/MCP. Never one alone. |
 | JSON or Markdown for docs? | JSON for the API contract, Markdown for narrative judgment. |
-| Custom token names or Tailwind-aligned? | Align at the primitive tier unless you have a reason not to. |
+| Custom token names or Tailwind-aligned? | Web only, and only if primitives are exposed as utilities; otherwise keep primitives unreachable and the 12-step names. Never align native names with `MaterialTheme`. `naming.md` |
 | Is `llms.txt` enough? | No. Use a registry or MCP the agent can query and act on. |
 | Stop agents shipping bad contrast? | Pair foreground/background tokens so an invalid combination cannot be expressed. |
 | px or rem? | Per token type. Ask: *should this scale when the user raises their default font size?* Yes is rem, no is px. The table lives in `tokens.md`. |
 | Full-height layout on mobile? | `svh` or `dvh`, never `100vh`. `mobile-web.md` |
 | Component layout on mobile? | Container queries by default, viewport queries for page-level only. `mobile-web.md` |
 | Does a component get bigger on desktop? | No. Layout changes across viewports; components mostly do not. `mobile-web.md` |
-| Touch target size? | A token, and separate hit area from visual size. Values in `mobile-web.md`. |
+| Touch target size? | A token, and separate hit area from visual size. Values in `mobile-web.md` (web) and `native-design.md` (native). |
+| Native bars, tab bars, sheets, alerts, pickers: custom or native? | **Native.** Brand goes in the content layer. A custom bar needs a written reason. `native-design.md` |
+| Same look on iOS and Android? | Same product, not same pixels. Share content components, type roles, color semantics, icon meanings; let chrome differ. |
+| Native type sizes? | Roles mapped to platform text styles, never fixed sizes. The map lives in `native-design.md`. |
+| Cap Dynamic Type or font scale? | Never on body or content text. |
+| Branch native layout on device type? | Never. Window size class on Android, size class and view size on iOS. |
+| Android component foundation? | Material 3 wrapped inside design-system components; never exposed, never Material 2. `native-build.md` |
+| Material 3 in feature modules? | Not on the classpath. The component module takes it as `implementation`. `native-build.md` |
+| SwiftUI controls: wrap or style? | Style through `ButtonStyle` and `ShapeStyle` extensions by default; wrap only when the anatomy differs. Record per component. |
+| Storybook for native? | No. Catalog app plus snapshot gallery; React Native keeps Storybook. `native-build.md` |
+| Haptics? | Semantic tokens mapped per platform; never doubled on native controls. `native-design.md` |
+| Generic-looking agent output? | Missing context, not model weakness. Components, recipes and golden screens before prose. `agent-context.md` |
+| Reference screenshot to an agent when? | As a verification target after composing from a recipe, not as the primary input. |
+| LLM judge for brand fidelity? | Triage only: pairwise against a golden, calibrated on human labels. `agent-context.md` |
+| Brand philosophy for agents? | Every sentence compiles to a rule with a checker, or is marked for human review. `visual-language.md` |
 
 ---
 
@@ -313,4 +349,11 @@ Each reference file has a Contested section. The ones that come up most:
   others invest heavily.
 - **Whether the design tool remains the system's home.** Open. Build so your source of
   truth does not depend on the answer.
-- **Live MCP fetch vs a compiled spec.** Compiled is more correct and more work.
+- **Live MCP fetch vs a compiled spec.** Generate both from one registry and most of the
+  trade-off disappears. `agent-context.md`
+- **Named component tokens vs binding records.** Material and Primer name them; Atlassian,
+  Spectrum and SLDS 2 avoid them. Resolve: binding records unless designers must override
+  per-component values in Figma.
+- **How far brand goes into native chrome.** Apple says not at all; many consumer apps
+  still draw custom tab bars. Resolve: native chrome, brand in content, exceptions written
+  down.

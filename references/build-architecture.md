@@ -5,7 +5,8 @@ architecture is in `tokens.md`, what to build is in `components.md`, agent-facin
 is in `ai-agents.md` and `preview.md`. This file is about the skeleton those hang on.
 
 Examples use React and TypeScript because they need to be concrete. The principles are
-stack-neutral.
+stack-neutral; the SwiftUI and Compose file shapes and verify command are in
+`native-build.md`.
 
 ---
 
@@ -19,8 +20,13 @@ components/ui/button/
 ├── button.spec.md      the decisions the API cannot express
 ├── button.test.tsx     one behavioral check: states and a11y
 ├── button.stories.tsx  one story per variant and state
+├── button.bindings.json part × property × variant × state → token (token-bindings.md)
 └── index.ts            re-export
 ```
+
+The spec and bindings files are platform-neutral. On a multi-platform system, iOS and
+Android implementations sit beside the same two files (`native-build.md`), and the binding
+code on every platform is generated from `button.bindings.json`.
 
 **Uniformity is the point, and it matters more with agents than it ever did with humans.**
 An agent learns the pattern once and applies it to component 40 exactly as it did to
@@ -53,14 +59,14 @@ Template:
 - variant: primary | secondary | tertiary | destructive
 - size:    sm | md | lg
 
-## Tokens (never hard-code)
-- background: action.primary.rest / .hover / .pressed
-- text:       content.on-primary
-- padding:    space.12 / space.16
-- radius:     radius.<your action radius>
+## Tokens (generated from button.bindings.json, never hand-edited)
+- container.background: color.background.accent / .hover / .pressed
+- label.color:          color.text.on-accent
+- padding-inline:       space.inset.md
+- radius:               radius.control
 
 ## States (all required)
-rest · hover · pressed · focus-visible · disabled · loading
+default · hover (pointer only) · pressed · focus-visible · disabled · loading
 
 ## Accessibility
 - Focus ring always visible, never removed.
@@ -129,7 +135,8 @@ them in a deliberate order and fails the build on the first non-zero exit.
 | # | Gate | Catches |
 |---|---|---|
 | 1 | build | the whole graph compiles |
-| 2 | token drift | committed generated output differs from a clean rebuild |
+| 2 | token drift | committed generated output differs from a clean rebuild, on every platform |
+| 2a | name and binding gates | token grammar, missing descriptions, unresolved or primitive bindings, missing pressed/disabled/focus, contrast through the mapping (`token-bindings.md`) |
 | 3 | hard-coded value audit | hex, rgb, arbitrary spacing in source |
 | 4 | boundary audit | a layer importing upward |
 | 5 | spec-existence audit | a shipped component with no spec file |

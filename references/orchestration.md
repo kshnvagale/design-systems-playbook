@@ -99,6 +99,12 @@ Subagents own bounded, non-overlapping implementation work and report back.**
 - **The token source.** One file, one writer. Parallel edits to it are a guaranteed
   conflict.
 - **The registry / allowlist.** Same reason.
+- **Bindings files, the parity matrix, and Figma code syntax.** Each is one shared source
+  that three platforms read.
+- **The shared spec for a multi-platform component.** Write `Button.spec.md` and
+  `button.bindings.json` *before* dispatching, then fan out by platform *and* component:
+  one agent owns the SwiftUI files for Button, another the Compose files. Neither edits
+  the spec.
 - **The design source file**, if one exists.
 - **The visual philosophy and any naming decision.** Five subagents naming things
   independently produces five vocabularies.
@@ -126,6 +132,8 @@ Rule of thumb: **if two agents could write the same file, only the orchestrator 
 | HTML preview **sections** | Yes | Agents return **fragments**, never write the file. Orchestrator writes the shell first, then stitches. See below. |
 | HTML preview **shell and stitch** | No | Token CSS, theme toggle, base classes, concatenation. Orchestrator only. |
 | Naming decisions | No | Consistency is the entire point |
+| Native implementations | Yes | One agent per component per platform, after the orchestrator has written the shared spec and bindings |
+| Previews and snapshot tests | Yes | Same ownership as the component they cover |
 
 ---
 

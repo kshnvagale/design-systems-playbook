@@ -349,6 +349,15 @@ Add one more, because this is the last cheap moment for it:
 Record the approval. It is the point at which the visual language and the scope both stop
 being negotiable and become a contract.
 
+**Native apps: the HTML preview stays gate 1, even for a native-only product.** It is the
+cheapest place to settle look, feel and completeness, and approvers can open it anywhere.
+Mark every component whose platform rendering will differ (`native` and
+`platform-variant` classes in `native-design.md`), and ask one more question here: *which
+of these should be native chrome rather than branded?* Native feel, motion, haptics and
+the largest text sizes cannot be judged in a browser, so they get **gate 1b on an
+installable catalog app** after the first native batch. Its questions and the catalog app
+itself are in `native-build.md`.
+
 ---
 
 ## 3a. Ask about page templates. Do not assume.
@@ -385,6 +394,12 @@ Different questions from gate 1. Ask these:
 3. Is anything missing from the flow, as opposed to missing from the system?
 4. Does it hold up with your real content lengths, not the placeholder ones?
 
+**Then turn approved templates into recipes.** An approved template that exists only as
+HTML never reaches an agent. Record each one as a recipe (slots, rhythm, density, required
+states, named variations) in the registry, and render its golden screen per platform and
+theme from code. That is what lets an agent build the *next* screen in the same look.
+Format in `agent-context.md`.
+
 **Why the ordering matters:** templates built after approval get built once. Templates
 built before it get rebuilt every time a component changes, which during a first build is
 constantly.
@@ -419,6 +434,11 @@ Only after both are answered does React work start.
 ---
 
 ## 4. Choose the foundation before writing React
+
+On native, the foundation is chosen per platform and the options differ: styled system
+controls in SwiftUI, Material 3 wrapped behind design-system composables in Compose, or a
+cross-platform framework. `native-build.md` has the table. The shadcn/Astryx choice below
+is web only.
 
 Put three options to the user. Do not pick silently. But do not present them as equally
 weighted either: **there is a default, and you should say so.**

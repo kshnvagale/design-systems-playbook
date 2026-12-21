@@ -256,6 +256,20 @@ A production palette needs, at minimum:
 - **B2C**: more room for brand expression in large surfaces (hero sections, marketing pages, imagery), but the same accessible-action-color discipline still applies to anything actually clickable.
 - **Internal tools**: bias toward the plainest, highest-contrast, most legible neutral-dominant palette. Internal tools are used for hours at a stretch by a captive, non-choosing audience - legibility and low eye strain beat brand personality every time.
 
+## Native apps
+
+The rules above hold on iOS and Android. What native adds, detailed in `native-design.md`:
+
+- **Four values per semantic color on iOS**: light, dark, and an increased-contrast
+  version of each (the four asset-catalog appearances). Android adds standard, medium and
+  high contrast schemes.
+- **Dynamic color (Material You) is off by default for a branded app.** If offered, it
+  touches neutrals only; brand and status colors never come from the wallpaper.
+- **Contrast is content-dependent under Liquid Glass**, so test controls over the busiest
+  content, not a flat background.
+- **The app icon is part of the palette work**: iOS dark, clear and tinted appearances and
+  an Android monochrome layer, which Android 16 QPR2 uses whether you supply one or not.
+
 ## Contested / where experts disagree
 
 - **12-step (Radix, purpose-mapped) vs 10-11 step (Tailwind/Carbon, general-purpose) ramps.** Not really a disagreement about correctness, more about whether you want a scale with baked-in usage guidance (Radix) or a blanker scale you map yourself (Tailwind). For a from-scratch 10k+ user build, the Radix step-purpose table is worth adopting regardless of exact step count chosen.

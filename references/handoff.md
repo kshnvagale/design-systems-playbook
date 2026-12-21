@@ -5,7 +5,10 @@ preview and approval sequence, see `preview.md`.
 
 ## 1. Storybook implementation
 
-Every component ships with a story file. A component without one is not done.
+Every component ships with a story file. A component without one is not done. This section
+is web (and React Native, whose Storybook v10 runs on device). SwiftUI and Compose use a
+catalog app and a snapshot gallery instead; their definition of done is at the end of
+section 3.
 
 ### Per-component definition of done
 
@@ -136,8 +139,15 @@ start is a plan, not a progress file.
 
 ## 3. The generated skill file
 
-When the system is built, generate **one skill file** so a designer or an agent can use it
-without rediscovering it. One file, not a folder.
+When the system is built, generate **one skill** so a designer or an agent can use it
+without rediscovering it: **one entry file (`SKILL.md`) plus a one-level `references/`
+folder**, in the Agent Skills format that Claude Code, Codex, Xcode 27 and Android Studio
+all read. The entry file carries the names; references carry per-platform detail. An
+earlier version of this playbook said "one file, not a folder". That conflicted with the
+Agent Skills specification and with Figma's own guidance ("multiple short guidelines files
+are better than a few large files"), and it does not scale to three platforms, because an
+agent editing SwiftUI should not load React props. The package layout, per-platform
+reference files and the registry it is generated from are in `agent-context.md`.
 
 ### The generation rule that matters
 
@@ -153,7 +163,9 @@ Regenerating must be a single command, run whenever a component or token changes
 
 ### Required contents
 
-1. **Where the system lives.** The published Storybook URL, stated as source of truth.
+1. **Where the system lives.** Web only: the published Storybook URL, stated as source of
+   truth. Multi-platform: the registry plus code; Storybook, the iOS catalog and the
+   Android catalog are views of it (`native-build.md`).
 2. **The hard rules** (below).
 3. **The component allowlist**: every component, import path, variants. Generated.
 4. **The token inventory**: semantic tokens by group, plus spacing, radius, type scales.
@@ -163,16 +175,24 @@ Regenerating must be a single command, run whenever a component or token changes
    type, where delight is allowed and where it is banned.
 7. **Known traps** specific to this codebase.
 8. **How to add something**, so a genuine gap becomes a contribution rather than an
-   improvisation.
+   improvisation (`report_gap`, or an entry in `GAPS.md`).
+9. **The recipes index and golden screen paths**, so an agent picks a recipe before it
+   composes (`agent-context.md`).
+10. **The workflow loop and the verify command per platform**: build, render the preview,
+    compare with the golden, verify, fix at most three times, report what remains.
+11. **What each component replaces** (system and library equivalents), per platform.
 
 ### The hard rules, stated verbatim
 
 Put these at the top, where a model reliably reads them:
 
 ```
-- The design system is published at <STORYBOOK_URL>. That is the source of truth.
-- Fetch component APIs, props, variants, and tokens FROM Storybook. Do not infer them
+- The design system is published at <STORYBOOK_URL> (web) / defined in registry/
+  (multi-platform). That is the source of truth.
+- Fetch component APIs, props, variants, and tokens FROM it. Do not infer them
   from screenshots, memory, or another project.
+- Build every screen from a recipe. Render it and compare with the recipe's golden
+  before you call it done.
 - Never invent a component. If it is not in the allowlist below, it does not exist.
 - Never invent a color, spacing value, radius, type size, or motion value. If it is not
   a token, it does not exist.
@@ -217,7 +237,10 @@ behind a tool call, the agent has to already suspect a component is there before
 and when it does not suspect, it invents. Names are cheap and they are the thing that
 prevents invention. APIs are expensive and only needed once a name is chosen.
 
-**Budget: keep the always-on file under roughly 5,000 tokens.** For a 73-component system
+**Budget: keep `SKILL.md` under 5,000 tokens and 500 lines**, the Agent Skills
+specification's own limits (metadata about 100 tokens; references loaded on demand, one
+level deep). Keep `AGENTS.md` as a router of about 150 lines (Codex caps combined
+`AGENTS.md` content at 32 KiB). For a 73-component system
 that is achievable: names and paths run about 1,500 tokens, semantic token names about 800,
 scales about 300, philosophy and judgment about 1,000. If you are over budget, cut prose
 and examples first, never the allowlist.
@@ -227,7 +250,18 @@ split the registry by layer and load the relevant one, not to move names behind 
 
 Push everything else behind the fetch.
 
-### Also ship it as `AGENTS.md`
+### Also ship an `AGENTS.md` router
 
-Symlink or copy the generated file to `AGENTS.md` at the repo root so coding agents pick it
-up automatically without configuration. Same content, conventional filename.
+Generate a thin `AGENTS.md` at the repo root that coding agents pick up without
+configuration: build and verify commands, the hard rules, and "load skill X". **Not a copy
+of the skill.** On a multi-platform system add one per platform package (`ios/`,
+`android/`, `web/`), with stricter local rules winning; Android Studio reads module-level
+files and Coinbase's CDS uses this pattern. The outline is in `agent-context.md`.
+
+### Native definition of done
+
+A native component is done when it has a preview per variant and state (plus dark and the
+largest text size), an entry in the catalog app, a snapshot in the gallery, accessibility
+checks passing in its tests, a spec and a bindings file, and a registry entry with its
+`platforms` block. The native equivalent of the Storybook DoD above; tools in
+`native-build.md`.
