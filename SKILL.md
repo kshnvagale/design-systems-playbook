@@ -179,8 +179,8 @@ fields" passes.
    first native batch of 3-5 atoms, ship the catalog app, and hold **gate 1b** on a device
    (native feel, largest text size, motion, haptics). Repeat per batch. `native-build.md`,
    `native-design.md`
-8. **Choose the foundation**, then build React components. Put three options to the user:
-   from scratch on headless primitives, adopt and theme Astryx, or build on shadcn/ui.
+8. **Choose the foundation**, then build React components. Put two options to the user:
+   build on shadcn/ui (the default) or from scratch on headless primitives.
    Only after the preview is approved. `preview.md`, `components.md`,
    `build-architecture.md`
 9. **Enforcement layer before generated screens.** Registry, lint, layer boundaries,
@@ -250,7 +250,7 @@ this table, apply that test to the row you touched.
 | Parallelize what? | Components, stories, research, audits, **and the HTML preview sections**. Never tokens, registry, or naming. |
 | Fan out one big file? | Yes. Orchestrator writes the shell, agents return **fragments**, orchestrator stitches. Agents never write the file. |
 | Generate a primitive with no semantic token pointing at it? | **Never.** Ask "which semantic token uses this?" for every primitive. No answer means it should not exist. |
-| Build on what? | **Default shadcn/ui.** Present three options with your recommendation stated, do not present them as equal. `preview.md` |
+| Build on what? | **Default shadcn/ui.** Present both options with your recommendation stated, do not present them as equal. `preview.md` |
 | What goes in the HTML preview? | Everything you **decided to include** after reviewing the inventory. Deferring in the React build order never means omitting from the preview. `preview.md` |
 | Which components must you review? | The canonical inventory in `components.md`, 73 items. It is a **review instrument**: include or exclude each with a reason. Not a build order. `components.md` |
 | Two agents, one file? | Never. If two could write it, only the orchestrator writes it. |

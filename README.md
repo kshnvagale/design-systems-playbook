@@ -93,8 +93,8 @@ generated skill file so the system can be used without rediscovering it.
   worse than generating it, because a missing step gets improvised into existence.
 - **Three palettes, one foundation.** UI, categorical, and illustration optimize for
   different things and must not be merged.
-- **shadcn/ui is the default foundation**, with Astryx read as a spec rather than taken as a
-  dependency. Training-data familiarity dominates agent codegen quality.
+- **shadcn/ui is the default foundation.** Training-data familiarity dominates agent codegen
+  quality.
 - **Gates prove discipline, never sufficiency.** Only building a real screen tells you the
   system is complete.
 - **Native chrome, brand in content.** On iOS and Android the OS now enforces Liquid Glass,
@@ -110,8 +110,8 @@ generated skill file so the system can be used without rediscovering it.
 ## Sources
 
 Primary sources throughout: Nathan Curtis / EightShapes, Brad Frost, Radix, Material 3, IBM
-Carbon, Shopify Polaris, Adobe Spectrum, GitHub Primer, Atlassian, Razorpay Blade, Meta
-Astryx, Indeed, W3C DTCG, WAI-ARIA APG, Figma's Code Connect evals, Sparkbox survey data,
+Carbon, Shopify Polaris, Adobe Spectrum, GitHub Primer, Atlassian, Razorpay Blade,
+Indeed, W3C DTCG, WAI-ARIA APG, Figma's Code Connect evals, Sparkbox survey data,
 Apple's Human Interface Guidelines and WWDC sessions, Android Developers and Material 3
 docs, AndroidX source, Uber Base, Coinbase CDS, Salesforce SLDS, and published
 practitioner postmortems. Contested points are flagged where experts genuinely

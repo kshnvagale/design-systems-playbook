@@ -169,24 +169,17 @@ restating it, so the list cannot drift.
 
 ### Where this comes from
 
-Derived from prevalence data above plus **Meta's Astryx**
-([astryx.atmeta.com/components](https://astryx.atmeta.com/components)), a real shipping
-system, now in public beta, with 150+ components (the public components index lists a
-browsable subset) across Action, Chat, Container, Content, Form Controls, Feedback and
-Status, Layout, Navigation, Overlay, Table and List, and Utility.
+Derived from the prevalence data above and reviewed against your interface inventory.
 
-Two transferable lessons from how Astryx is organized:
+Two indexes over the same components:
 
-**It categorizes by function, not composition.** Action, Overlay, Form Controls, Navigation.
-Atomic layers organize by composition instead. These are not in conflict and you want both:
-functional grouping for browsing and documentation, atomic layers for build order and
-dependency direction. Same components, two indexes.
+**Functional grouping** (Action, Overlay, Form Controls, Navigation) is for browsing and
+documentation. **Atomic layers** organize by composition and decide build order and
+dependency direction. They are not in conflict and you want both.
 
-**It ships a whole Chat cluster** (Chat Composer, Chat Message, Chat Tool Calls, Chat
-System Message) because Meta builds AI products. That is the clearest possible evidence for
-inventory-driven building: nothing generic would suggest those, and they exist because the
-real product needed them. A payments company ships an `Amount`. A health product ships a
-vitals display. **Your interface inventory decides scope. The canonical list decides that you noticed.**
+Domain components come from the product, not from any generic list: Razorpay ships an
+`Amount` because it is a payments company, and a health product ships a vitals display.
+**Your interface inventory decides scope. The canonical list decides that you noticed.**
 
 ### Inventory versus build order: do not confuse them
 

@@ -308,16 +308,14 @@ work as plain DOM and CSS before a framework abstraction hides a problem.
 The list above is a **review instrument**, not a build order. `components.md` is the single
 source and explains the review procedure. It is derived from two sources:
 
-**Meta's Astryx** and **component prevalence data** across published systems. `components.md`
-carries both, including Astryx's category list and the two transferable lessons about how it
-is organized. Do not restate them here; this file only needs the consequence.
+**Component prevalence data** across published systems (Component Gallery) and your own
+interface inventory. `components.md` carries both. Do not restate them here; this file only
+needs the consequence.
 
 The consequence for the preview: functional grouping is for browsing and docs, atomic layers
 are for build order and dependency direction, and the preview sections use the atomic layers.
-Astryx's own inventory is also the clearest evidence for inventory-driven building, since it
-ships a whole Chat cluster because Meta builds AI products. Review the canonical list item by
-item, record a reason for anything you exclude, and add domain components on top of whatever
-you include. A payments company ships an `Amount`; a health product ships a vitals display.
+Review the canonical list item by item, record a reason for anything you exclude, and add
+domain components on top of whatever you include. A payments company ships an `Amount`; a health product ships a vitals display.
 
 Add what your interface inventory found. **Subtracting is allowed and often correct** -
 review the list item by item and record one line for anything you exclude. See
@@ -418,7 +416,7 @@ have real consequences.
 > component set, so it changes what I build, and a yes adds a third preview and a third
 > gate before I am done.
 >
-> **2. What should I build the components on?** Three options, and I would recommend
+> **2. What should I build the components on?** Two options, and I would recommend
 > [X] for you because [reason from discovery]. Here are the tradeoffs.
 
 The first question may already be answered from discovery. Ask it again anyway if it was
@@ -437,43 +435,31 @@ Only after both are answered does React work start.
 
 On native, the foundation is chosen per platform and the options differ: styled system
 controls in SwiftUI, Material 3 wrapped behind design-system composables in Compose, or a
-cross-platform framework. `native-build.md` has the table. The shadcn/Astryx choice below
-is web only.
+cross-platform framework. `native-build.md` has the table. The choice below is web only.
 
-Put three options to the user. Do not pick silently. But do not present them as equally
+Put two options to the user. Do not pick silently. But do not present them as equally
 weighted either: **there is a default, and you should say so.**
 
-### The default: shadcn/ui as the base, Astryx as the reference
+### The default: shadcn/ui as the base
 
-For most teams building a design system in 2026, **build on shadcn/ui and use Astryx as a
-spec rather than a dependency.** Four reasons, in order of weight:
+For most teams building a design system in 2026, **build on shadcn/ui.** Three reasons, in
+order of weight:
 
 1. **Training data is the single biggest lever on agent codegen quality.** Models know
-   shadcn cold and can recall its component APIs without a lookup. Astryx shipped
-   recently and is in beta, so every one of its 150 component APIs has to be fetched from
-   docs or MCP on every generation. That is a real, recurring context cost. "Designed for
-   agents" is a claim about affordances; "the model already knows it" is a different and
-   currently stronger property.
-2. **You own the source from day one.** No beta dependency under your entire component
-   layer, no upstream API churn, no waiting on someone else's release. Astryx's `swizzle`
-   gets you there eventually; shadcn starts you there.
+   shadcn cold and can recall its component APIs without a lookup. A newer or less common
+   library has to be fetched from docs or MCP on every generation, which is a real,
+   recurring context cost.
+2. **You own the source from day one.** Components are copied into your repo, so there is no
+   upstream dependency under your entire component layer and no waiting on someone else's
+   release.
 3. **shadcn is the registry pattern this skill already recommends.** Copy-paste
    distribution, a `registry.json` an agent can query, components you can lint against an
    allowlist. Adopting it makes the agent-consumability work in `ai-agents.md` cheaper,
    not harder.
-4. **Adopting 150 components contradicts the first rule in this skill.** A design system
-   is downstream of *your* product. Taking Meta's inventory wholesale is the exact
-   opposite of building from your interface inventory, and most of those 150 will never
-   be used.
 
-**What to take from Astryx instead:** it is MIT, and its component inventory, API
-conventions, and design conventions (published in the repo wiki) are genuinely excellent
-and hard-won over eight years. Read them. Use the inventory as your completeness floor,
-which `components.md` already does. Steal the conventions. Do not take the dependency.
-
-**When Astryx-as-dependency is genuinely the right call:** a large team needing broad
-surface area fast, where the widgets are explicitly not the differentiator, beta risk is
-acceptable, and humans rather than agents write most of the code.
+**Do not adopt a large third-party component library wholesale.** A design system is
+downstream of *your* product; taking someone else's inventory is the opposite of building
+from your interface inventory, and most of it will never be used.
 
 **When from-scratch is right:** the system itself is the product or a real competitive
 asset, the visual language is distinctive enough that you would override most of a base
@@ -481,43 +467,11 @@ library anyway, or there are genuinely unusual interaction requirements.
 
 Recommend against the discovery answers, and say which one you are recommending and why.
 
-**The rule that survives all three:** the approved visual language does not change based on
+**The rule that survives both:** the approved visual language does not change based on
 this choice. Same tokens, same inventory, same philosophy. This decides what the components
 are built **on**, not what they **are**.
 
-### Option 1: From scratch on headless primitives
-
-Radix Primitives or React Aria underneath, your own styling layer on top.
-
-- **Best when** the system is a genuine differentiator, the visual language is distinctive,
-  or there are unusual interaction requirements.
-- **Cost:** highest. Every component is yours to build, test, and maintain.
-- **Upside:** you own everything and nothing fights you.
-
-### Option 2: Adopt Astryx and theme it
-
-Meta's open source design system ([github.com/facebook/astryx](https://github.com/facebook/astryx),
-MIT, currently in beta).
-
-- **150+ accessible components.** Grew inside Meta over eight years, powers 13,000+ apps
-  there.
-- **React 19+, authored with StyleX, but no styling lock-in for consumers.** Override with
-  `className` using Tailwind, CSS modules, or plain CSS.
-- **Install:** `@astryxdesign/core`, a theme such as `@astryxdesign/theme-neutral`, plus
-  `@stylexjs/stylex`. CLI is `@astryxdesign/cli`.
-- **Theming is CSS custom property overrides**, so you can make it unmistakably yours
-  without forking or wrapping component source. Seven ready-made themes ship as packages
-  (neutral, butter, chocolate, matcha, stone, gothic, y2k).
-- **`swizzle` ejects a component's full source** into your project when you need to own it,
-  so adopting is not a one-way door.
-- Explicitly designed so people and AI assistants build the same way from the same
-  reference.
-- **Best when** you want breadth fast, accessibility handled, and your differentiation is
-  in the product rather than the widgets.
-- **Cost:** you inherit their component API and conventions. Beta status is a real risk to
-  weigh.
-
-### Option 3: Build on shadcn/ui
+### Option 1: Build on shadcn/ui
 
 Copy-paste registry model on top of Radix.
 
@@ -529,19 +483,26 @@ Copy-paste registry model on top of Radix.
 - **Best when** the team already uses Tailwind, you want a fast start with total control,
   or agents write a large share of the code.
 
+### Option 2: From scratch on headless primitives
+
+Radix Primitives or React Aria underneath, your own styling layer on top.
+
+- **Best when** the system is a genuine differentiator, the visual language is distinctive,
+  or there are unusual interaction requirements.
+- **Cost:** highest. Every component is yours to build, test, and maintain.
+- **Upside:** you own everything and nothing fights you.
+
 ### Recommending one
 
 | Their situation | Recommend |
 |---|---|
-| **Default, most teams** | **Option 3**, with Astryx read as a reference |
-| Agents write a large share of the code | Option 3. Training-data familiarity dominates. |
-| Already a Tailwind shop | Option 3 |
-| The design system is itself the product or a competitive asset | Option 1 |
-| Distinctive visual language you would override most of a base library for | Option 1 |
-| Large team, broad surface fast, widgets not the differentiator, humans writing code | Option 2 |
-| Regulated context needing audited accessibility fast | Option 2 or 3, both ship tested a11y |
-| Multi-brand or white-label | Option 1 or 2, both theme cleanly through CSS custom properties |
-| Beta dependency is unacceptable | Not Option 2 |
+| **Default, most teams** | **Option 1** |
+| Agents write a large share of the code | Option 1. Training-data familiarity dominates. |
+| Already a Tailwind shop | Option 1 |
+| The design system is itself the product or a competitive asset | Option 2 |
+| Distinctive visual language you would override most of a base library for | Option 2 |
+| Regulated context needing audited accessibility fast | Either; both sit on Radix or React Aria, which implement WAI-ARIA keyboard and role patterns. Audit either way |
+| Multi-brand or white-label | Either; both theme through CSS custom properties |
 
 ---
 
