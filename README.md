@@ -49,7 +49,8 @@ happens on a full end-to-end build across every platform.
               agent-hooks.md          agent hooks: the verify checks at edit time, starter
                                       scripts, shipping hooks for several agents
 
-4. DELIVER    preview.md              two previews, two approval gates
+4. DELIVER    style-board.md          the Direction gate: a commentable style board
+              preview.md              staged gates: Foundations, Core, System, Templates
               handoff.md              Storybook, PROGRESS.md, generated skill file
 
 5. GOVERN     governance.md           team models, adoption, why systems die
@@ -59,16 +60,21 @@ happens on a full end-to-end build across every platform.
 
 ## The order that matters
 
-Discovery is not optional and comes first. The HTML preview comes **before** React and
-carries the **complete** component inventory, because that is where completeness is proven.
-Two gates, not one: the system is approved before page templates are even discussed.
+Discovery is not optional and comes first. Then the user approves the system in small
+steps, each gate named for what it judges, so a wrong colour is caught before anything is
+built on it. The preview comes **before** production code and grows to the **complete**
+component inventory, because that is where completeness is proven. The system is approved
+before page templates are even discussed.
 
 ```
-discover (platforms: web / iOS / Android / all) -> inventory -> visual language -> tokens -> naming
-         -> PREVIEW 1: base system, complete inventory  -> GATE 1
-         -> native in scope? first native batch, catalog app -> GATE 1b
+discover (platforms: web / iOS / Android / all; options for taste questions) -> inventory
+         -> style board: references and options, commented on  -> DIRECTION GATE
+         -> visual language -> tokens -> naming
+         -> preview, foundations section                       -> FOUNDATIONS GATE
+         -> key components live (native: catalog app starts)   -> CORE GATE + DEVICE CHECK
+         -> preview grows to the complete base system          -> SYSTEM GATE
          -> ask about templates, collect page list and real content
-         -> PREVIEW 2: templates only                   -> GATE 2
+         -> templates preview                                  -> TEMPLATES GATE
          -> build from scratch: React / SwiftUI / Compose -> enforcement -> Storybook or catalog app
          -> recipes and golden screens -> generated skill
          -> ship -> held-out test

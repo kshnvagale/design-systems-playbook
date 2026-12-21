@@ -7,6 +7,21 @@ If an answer would not change what you do, it is not on this list.
 Ask them in one batch, not one at a time. Offer the default so the user can say "yes,
 default" instead of writing an essay.
 
+## How to ask: options for taste, open questions for facts
+
+Two kinds of question, asked two ways:
+
+- **Taste** (look, feel, density, radius, separation, motion, personality, style): offer
+  **2 to 4 concrete options**, mark one as the default, and add "something else". People
+  react to options far more reliably than they describe what they want; picking takes
+  seconds, describing takes a paragraph that gets read wrong. Where the options are visual,
+  show them, and the style board is where that happens (`style-board.md`).
+- **Facts only the user knows** (who maintains it, legal requirements, the exact brand hex,
+  what cannot change, release cadence): ask openly, with the default you will assume. A
+  fixed list here pushes people into a wrong answer.
+
+Either way, the user can always reply "defaults are fine" and move on.
+
 ---
 
 There are two kinds of intake and you need both. **Part A** establishes constraints and
@@ -61,8 +76,8 @@ picks which guides apply.
 | All | Every guide above, plus `token-bindings.md` and `naming.md` for cross-platform names | One DTCG source compiled for all three, in one commit |
 
 Any two platforms follow the "All" row for tokens: one source, compiled for each.
-The HTML preview and its approval gates apply to every answer, because they judge the
-visual language, not the platform.
+The style board, the previews and their gates apply to every answer, because they judge the
+visual language, not the platform (`style-board.md`, `preview.md`).
 
 **If web is in scope, ask whether mobile web matters as a first-class target** (not just
 "responsive as an afterthought"). If most usage will be mobile browsers, container queries,
@@ -88,6 +103,9 @@ brackets). Each one changes the build, so none is optional:
   `native-design.md` explains why the cost of custom chrome rose in 2025-2026.]
 - *Tablets, foldables, iPad and resizable windows in scope?* [Yes. Play blocks updates from
   April 2027 for apps that do not adapt, and iOS 27 makes iPhone apps resizable.]
+- *Optimise for iPhone Duo, Apple's two-display foldable?* [Yes, if you ship on iOS. It
+  puts toolbars and tab bars on the side, adds a fold region and new layout containers, and
+  an app built with the iOS 27.1 SDK gets the vertical bars. `native-design.md`]
 - *Does the brand switch at runtime (white-label, multi-brand in one binary)?* [No. It
   decides asset catalogs vs code for iOS colors.]
 - *App release cadence?* [Weekly or biweekly train. It sets the design system's release and
@@ -194,7 +212,17 @@ red for declined). Those constrain your semantic palette before you start.
 
 ### 10. Show me what you want it to feel like
 
-Ask for artifacts, not adjectives:
+Ask for artifacts, not adjectives, and ask where they can come from:
+
+- *Do you have a Mobbin plan?* [Ask. Its MCP server, on paid plans, lets the agent pull
+  real app screens and flows onto the style board itself.]
+- *A Pinterest board, or screenshots you have saved?* [Ask. Share the board or the images.]
+- *Your current product?* [Screens of what exists, kept apart from the references.]
+
+These feed the **style board** (`style-board.md`), the Direction gate where the user
+comments on references and options on a shared canvas before any token exists. Questions
+10 to 12 below are what the board answers; if it runs, do not ask them a second time in
+chat.
 
 > Send me 2-3 products whose look and feel you want to be in the neighborhood of, and 1
 > you specifically do not want to look like. Screenshots or links are better than
@@ -462,8 +490,10 @@ Test each statement by asking: **could someone violate this?** If not, it is not
 
 - **Dark mode required, or nice to have?** Design the semantic layer for it regardless.
   Only the authoring effort is optional.
-- **Density modes needed?** Usually only enterprise/data-heavy products. Do not build
-  the axis speculatively.
+- **Density modes needed?** Offer the options: *one density* (default for most products),
+  *comfortable and compact* (the common pair in enterprise and data-heavy UI, `tokens.md`),
+  or *something else*. Show the same list or table at each density so the user sees what
+  changes: row height, control height, padding. Do not build the axis speculatively.
 - **Data visualization?** If yes, it needs a separate palette with its own constraints.
   Ask early; it is regularly forgotten and then improvised per chart.
 - **Internationalization / RTL?** Affects spacing token naming (logical vs physical
@@ -541,7 +571,8 @@ Before proceeding, write back a short statement the user can correct in one pass
 5. Who and what writes the UI code
 6. Fixed constraints you must design around
 7. **Primary color, and whether it passes as an interactive foreground**
-8. **The visual direction in one line, plus what you read from their references**
+8. **The visual direction in one line, plus what you read from their references**, and
+   which reference sources the style board will use (Mobbin, Pinterest, their own screens)
 9. **Brand assets received or missing**, logo explicitly, with any dark-background gap flagged
 10. **Component-level styling references received or missing**, and what you extracted from
     them (radius language, control sizing, border vs shadow, focus treatment)

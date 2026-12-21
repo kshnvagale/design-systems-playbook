@@ -230,7 +230,7 @@ recipe is a named screen or section template with:
 
 Primer (`list_patterns` / `get_pattern`), Razorpay Blade (pattern docs), Salesforce (85
 blueprints), Figma Make kits (`composition/`) and Indeed (four global recipes) all converged
-on this layer. **The playbook's gate 2 produces the visuals for it; recipes are what make
+on this layer. **The playbook's Templates gate produces the visuals for it, and the style board's expressive round its moments; recipes are what make
 those approved templates reach agents** (`preview.md`).
 
 ```json

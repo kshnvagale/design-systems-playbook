@@ -1,0 +1,149 @@
+# Style board: the Direction gate
+
+The first gate. Before a single token exists, the user and the agent agree on how the
+product should look and feel, by reacting to real screens and components on a shared
+canvas, not by describing them in chat.
+
+```
+discovery -> DIRECTION GATE (this file) -> Foundations gate -> Core gate -> System gate -> Templates gate
+```
+
+**Why it comes first.** Every later decision inherits from the visual direction: colour
+ramps, radius, type, density, separation, motion. If the direction is wrong, every gate
+after it is judging the wrong thing well. Settling it from two or three screenshots pasted
+into chat is the weakest step in the old flow, and it is the one that most often produces
+a correct, generic system.
+
+**Why a board and not questions.** People react to things far more reliably than they
+describe them. Picking one of three buttons takes seconds; describing a button takes a
+paragraph that gets read wrong. `discovery.md` already says this for component styling;
+the style board makes it the whole method for visual direction.
+
+---
+
+## The medium: one commentable artifact, on an infinite canvas
+
+The board is **one Claude artifact for the whole engagement**: a pannable, zoomable canvas
+where the agent posts references and options, and the user comments directly on the image
+or component they mean, with the artifact's built-in comment tool.
+
+- **One artifact, many rounds.** Each round is a new labelled section on the same canvas.
+  Earlier rounds stay visible, so both the user and the agent can look back at what was
+  picked and why.
+- **Comments are the input.** "Like this button", "too busy", "this radius, that colour".
+  A comment pinned to an image is unambiguous in a way a chat message about "the third one"
+  is not. The agent reads the comment threads, replies in them, and posts the next round.
+- **The agent summarises each round on the canvas** as a short note: what it read from the
+  comments, as decisions ("pill buttons, filled primary, borderless inputs on a tinted
+  surface"). The user confirms or corrects the note. Nothing moves on unconfirmed.
+- **Keep a portable copy.** Export the final board as a self-contained HTML file into the
+  system's repo (`design/style-board.html`) with the decisions note, so people outside
+  Claude can open it and the record outlives the conversation.
+
+Where artifacts are not available, build the same canvas as a single HTML file and collect
+feedback in chat, referring to each option by its label. The method matters more than the
+tool.
+
+## Sources: ask in discovery which ones they have
+
+| Source | How the agent uses it | Notes |
+|---|---|---|
+| **Mobbin** | Through Mobbin's MCP server, the agent searches real app screens and flows by pattern ("onboarding", "paywall", "settings") and platform | Paid plans only, in beta. The library holds 621,500+ screens and 142,200+ flows from shipped apps. Ask whether they have a plan and connect it before the board starts. |
+| **Pinterest** | The user shares a board or pins; the agent places them on the canvas | Assume no programmatic access. Good for mood, illustration and expressive moments; weaker for dense product UI. |
+| **Their own product** | Screens of what exists today, placed in a separate "what is" lane | Evidence, not aspiration. Never mix it with the reference lanes (`discovery.md`, question 10). |
+| **Agent-made options** | When there are no references for a round, the agent renders 3 or 4 concrete treatments itself | Always possible, so a missing reference never blocks a round. |
+
+**References are for direction only.** Screens from other products are internal mood
+material. Never ship them, trace them, or copy their assets or copy into the system.
+
+## The rounds
+
+Six rounds, in this order. Each shows **3 or 4 options side by side**, each labelled with a
+letter and one line saying what it decides. One option is always the safe default. Where it
+helps, add one example of what to avoid: people find the negative easier to name.
+
+| Round | Shows | Decides |
+|---|---|---|
+| 1. **Whole screens** | Full screens from 3-4 distinct directions | Overall direction: density, how loud the brand is, what the hero of a screen is, neutral temperature |
+| 2. **Actions and inputs** | Button, icon button, text field, select, checkbox and radio, switch, segmented control | Radius language, filled or outlined, control height, focus treatment, border or fill on inputs |
+| 3. **Content** | Card, list row, badge and chip, avatar, alert or banner, toast, empty state | Separation (border, shadow or background step), content density, status colour use |
+| 4. **Overlays and navigation** | Dialog, bottom sheet, menu, top bar, tab bar, tabs | Elevation, scrim, native chrome or branded (`native-design.md`) |
+| 5. **Feedback and data** | Progress, skeleton, amount or number display, stepper | Numeric type, loading style, how data is emphasised |
+| 6. **Expressive moments** | Success states, intros and onboarding, celebrations, story-driven arcs, moments that take a full or partial screen | Where the brand may be loud, the expressive motion personality, illustration style |
+
+That is about 25 components, grouped so each round is judgeable in one sitting. One
+component at a time is too slow; everything at once is too much to judge. Components not on
+the board follow from the foundations and from these.
+
+**On native, show iOS and Android options separately wherever the chrome differs** (round 4
+especially). Native chrome stays native; the board decides the content layer
+(`native-design.md`).
+
+### After a round is approved, show it live
+
+As soon as the user approves a round, the agent builds **that round's components in the
+chosen style, on the same canvas, next to the references**: fully interactive, with rest,
+pressed, focus, disabled, error and loading states, in light and dark. This is the moment
+a pick stops being a picture and becomes something to press.
+
+Label these **sketches, not the system.** They are built before tokens exist and are
+thrown away. Their job is to confirm the pick; the Core gate rebuilds them properly on the
+approved tokens.
+
+### The expressive round
+
+Round 6 settles what the rest of the board cannot: the moments where the product is allowed
+to have personality. Typical candidates are first-run and onboarding, success and
+completion, celebrations and milestones, and story-driven sequences that take over the
+screen for a moment. Show each as a short, running motion sketch, not a still.
+
+Hold it to the delight budget from discovery (`discovery.md`, question 14): never on an
+error, a decline, a destructive confirmation, or anything about money, health or legal
+standing going wrong. What survives becomes the **expressive motion tokens** and a small set
+of **moment recipes** (`agent-context.md`), so an agent builds the next success screen in the
+same voice instead of inventing one.
+
+## What the gate produces
+
+The Direction gate passes when the user approves the decisions note. It records:
+
+1. **The visual philosophy**: three to five falsifiable sentences (`discovery.md`, "Write the
+   visual philosophy down"). The board is now the evidence behind each sentence.
+2. **A decisions table**: radius language, density, separation, neutral temperature, brand
+   colour role, type direction, control sizing, focus treatment, motion personality,
+   expressive budget. One line each, with the option picked and the round it came from.
+3. **The approved picks**, linked to their place on the board.
+4. **What was rejected and why.** Rejections are as useful to a later agent as approvals.
+
+Save it as `design/direction.md` in the system's repo, beside the exported board, and tick
+it in `PROGRESS.md`. The Foundations gate turns this into tokens.
+
+## Rules
+
+- **Never more than 4 options in a round.** More becomes browsing, not deciding.
+- **Every option says what it decides**, in one line under it.
+- **No round starts until the previous one is confirmed.** Later rounds build on earlier
+  picks.
+- **Two iterations per round, then decide.** If two rounds of comments have not converged,
+  the agent proposes one option and asks for a yes or a named change.
+- **Keep the canvas honest**: label references with their source and agent-made options as
+  agent-made.
+
+## Failure modes
+
+- Running the board as a slideshow in chat. Comments lose their target and the record is
+  gone when the conversation ends.
+- Showing only whole screens. "I like this app" never decided a button radius; that is why
+  rounds 2 to 5 exist.
+- Using marketing pages or Dribbble shots as references for a dense product UI without
+  saying so. Ask which surface each reference represents (`discovery.md`, question 10a).
+- Treating the live sketches as the system. They skip tokens; the Core gate exists to
+  rebuild them properly.
+- Skipping the expressive round, then improvising every success screen later.
+
+## Sources
+
+- Mobbin, "Mobbin Launches MCP Server, Giving AI Tools 621,500 Real App Screens to
+  Reference", Business Wire, May 2026:
+  https://www.businesswire.com/news/home/20260511053592/en/Mobbin-Launches-MCP-Server-Giving-AI-Tools-621500-Real-App-Screens-to-Reference
+- Mobbin, "How to use Mobbin MCP": https://mobbin.com/blog/how-to-use-mobbin-mcp
