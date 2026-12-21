@@ -364,10 +364,10 @@ accessibility.
   architecture works.
 - **Base UI, Ark UI, Headless UI** - same category, different API shapes. Evaluate on
   bundle size and ergonomics for your stack.
-- **shadcn/ui's copy-paste registry model** is a distribution strategy worth understanding
-  even if you do not adopt shadcn: component source is copied into your repo via CLI
-  rather than installed as an npm dependency, so your team owns and can edit it from day
-  one. Trades easy upstream updates for full ownership.
+- **Do not build on a styled component library** (shadcn/ui, MUI, Chakra or similar). The
+  playbook builds every component from scratch; headless primitives supply behavior only.
+  The copy-paste registry idea is still worth taking: publish your own components through
+  a `registry.json` an agent can query (`ai-agents.md`).
 
 **Recommendation:** build tier-1 and tier-2 components as thin styled wrappers around a
 headless library. Spend your engineering effort on the visual/token layer and the

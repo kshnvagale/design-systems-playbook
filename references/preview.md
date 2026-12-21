@@ -12,7 +12,7 @@ foundations + tokens
   -> ASK: are marketing surfaces in scope? (see section 3b)
   -> PREVIEW 3: marketing surfaces, only if they are in scope
   -> APPROVAL GATE 3: are the surfaces right?
-  -> foundation choice -> React -> Storybook -> generated skill file
+  -> build from scratch per platform -> Storybook / catalog app -> generated skill file
 ```
 
 **Two gates for the product system, plus a third only if marketing surfaces are in
@@ -406,105 +406,58 @@ constantly.
 
 ## 3b. After gate 2: ask before writing any React
 
-Gate 2 passing does not mean "start building." There are two more questions, and both
-have real consequences.
+Gate 2 passing does not mean "start building." There is one more question, and it has
+real consequences.
 
-> Templates approved. Two things before I write any React:
+> Templates approved. One thing before I write any component code:
 >
-> **1. Do you want marketing surfaces too** (landing page, pricing, blog index), or is
+> **Do you want marketing surfaces too** (landing page, pricing, blog index), or is
 > this product only? Marketing needs an extended type and spacing scale and its own
 > component set, so it changes what I build, and a yes adds a third preview and a third
 > gate before I am done.
->
-> **2. What should I build the components on?** Two options, and I would recommend
-> [X] for you because [reason from discovery]. Here are the tradeoffs.
 
-The first question may already be answered from discovery. Ask it again anyway if it was
-vague, because "we'll need a website at some point" and "the marketing site is in scope"
-are different projects. See `marketing-surfaces.md`.
+It may already be answered from discovery. Ask it again anyway if it was vague, because
+"we'll need a website at some point" and "the marketing site is in scope" are different
+projects. See `marketing-surfaces.md`.
 
-The second is the foundation choice below. **Do not pick it silently.** It determines what
-the team maintains for years, and the tradeoffs are legible enough that the user should get
-to weigh in.
-
-Only after both are answered does React work start.
+Which platforms to build for was settled in discovery (web, iOS, Android, or all). If it
+has changed since, re-confirm it now, because it decides which build guides apply.
 
 ---
 
-## 4. Choose the foundation before writing React
+## 4. Build from scratch, per platform
 
-On native, the foundation is chosen per platform and the options differ: styled system
-controls in SwiftUI, Material 3 wrapped behind design-system composables in Compose, or a
-cross-platform framework. `native-build.md` has the table. The choice below is web only.
+There is no foundation choice. **Every component is built from scratch, on every platform
+in scope, with no component library underneath** (no shadcn/ui, MUI, Chakra, or a
+third-party design system to theme). What the platform scope from discovery decides is
+which guides apply:
 
-Put two options to the user. Do not pick silently. But do not present them as equally
-weighted either: **there is a default, and you should say so.**
+| Scope | Build | Guides |
+|---|---|---|
+| Web | React components from scratch | `components.md`, `build-architecture.md`, `mobile-web.md` |
+| iOS | SwiftUI components that style the system controls | `native-design.md`, `native-build.md` |
+| Android | Compose components on `compose-foundation`, Material 3 only inside wrappers where it buys real behavior | `native-design.md`, `native-build.md` |
+| All | All three, from one DTCG token source compiled per platform, one registry, one spec per component | All of the above, plus `token-bindings.md` and `naming.md` |
 
-### The default: shadcn/ui as the base
+**From scratch does not mean re-implementing accessibility behavior.** On web, unstyled
+primitives (React Aria or Radix) may sit underneath for focus management, keyboard
+interaction and ARIA wiring, because those are where hand-built components most often
+ship broken (`components.md`). They render no styles and impose no visual opinion; every
+token, variant, prop and line of CSS is yours. On native the equivalent plumbing is the
+system control itself (`native-build.md`).
 
-For most teams building a design system in 2026, **build on shadcn/ui.** Three reasons, in
-order of weight:
+**What it costs, stated honestly.** Models know shadcn's APIs from training data, so a
+from-scratch system gives up that free familiarity: an agent has to look your components
+up instead of recalling them. The playbook pays that back on purpose with the registry,
+the generated skill file, prefixed names and lint (`ai-agents.md`, `agent-context.md`).
+In exchange you own the whole layer from day one, nothing upstream can change it, and the
+components start from your interface inventory rather than someone else's.
 
-1. **Training data is the single biggest lever on agent codegen quality.** Models know
-   shadcn cold and can recall its component APIs without a lookup. A newer or less common
-   library has to be fetched from docs or MCP on every generation, which is a real,
-   recurring context cost.
-2. **You own the source from day one.** Components are copied into your repo, so there is no
-   upstream dependency under your entire component layer and no waiting on someone else's
-   release.
-3. **shadcn is the registry pattern this skill already recommends.** Copy-paste
-   distribution, a `registry.json` an agent can query, components you can lint against an
-   allowlist. Adopting it makes the agent-consumability work in `ai-agents.md` cheaper,
-   not harder.
-
-**Do not adopt a large third-party component library wholesale.** A design system is
-downstream of *your* product; taking someone else's inventory is the opposite of building
-from your interface inventory, and most of it will never be used.
-
-**When from-scratch is right:** the system itself is the product or a real competitive
-asset, the visual language is distinctive enough that you would override most of a base
-library anyway, or there are genuinely unusual interaction requirements.
-
-Recommend against the discovery answers, and say which one you are recommending and why.
-
-**The rule that survives both:** the approved visual language does not change based on
-this choice. Same tokens, same inventory, same philosophy. This decides what the components
-are built **on**, not what they **are**.
-
-### Option 1: Build on shadcn/ui
-
-Copy-paste registry model on top of Radix.
-
-- Component source is copied into your repo via CLI, so you own and can edit everything
-  from day one.
-- Enormous ecosystem familiarity, and **models are heavily trained on it**, which
-  materially helps agent codegen.
-- Trades easy upstream updates for full ownership.
-- **Best when** the team already uses Tailwind, you want a fast start with total control,
-  or agents write a large share of the code.
-
-### Option 2: From scratch on headless primitives
-
-Radix Primitives or React Aria underneath, your own styling layer on top.
-
-- **Best when** the system is a genuine differentiator, the visual language is distinctive,
-  or there are unusual interaction requirements.
-- **Cost:** highest. Every component is yours to build, test, and maintain.
-- **Upside:** you own everything and nothing fights you.
-
-### Recommending one
-
-| Their situation | Recommend |
-|---|---|
-| **Default, most teams** | **Option 1** |
-| Agents write a large share of the code | Option 1. Training-data familiarity dominates. |
-| Already a Tailwind shop | Option 1 |
-| The design system is itself the product or a competitive asset | Option 2 |
-| Distinctive visual language you would override most of a base library for | Option 2 |
-| Regulated context needing audited accessibility fast | Either; both sit on Radix or React Aria, which implement WAI-ARIA keyboard and role patterns. Audit either way |
-| Multi-brand or white-label | Either; both theme through CSS custom properties |
+**The rule that survives every platform:** the approved visual language does not change
+with the platform. Same tokens, same inventory, same philosophy. Platform decides how a
+component is built, not what it is.
 
 ---
 
-Once both gates have passed and the foundation is chosen, continue in `handoff.md`:
+Once the gates have passed, continue in `handoff.md`:
 Storybook, the progress file, and the generated skill file.

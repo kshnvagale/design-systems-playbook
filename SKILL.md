@@ -153,7 +153,9 @@ fields" passes.
 
 ## Order of operations
 
-1. **Discovery.** Context, constraints, who maintains it, who writes the code.
+1. **Discovery.** In the first batch, ask **which platforms: web, iOS, Android, or all.**
+   The answer decides which references apply and whether tokens need a platform-neutral
+   source (`discovery.md`). Then context, constraints, who maintains it, who writes the code.
 2. **Interface inventory** of the live product, cross-disciplinary, time-boxed.
 3. **Visual language.** Type roles and scale, grid and breakpoints, density per surface,
    icon grid and stroke, motion intent, voice. Do this *with* tokens, not after.
@@ -171,18 +173,18 @@ fields" passes.
 7a. **Ask whether they want page templates, and collect input.** Page list, screenshots,
    references, real content. The answer may be no. Then **HTML preview 2** and
    **approval gate 2**. A template may never introduce a new component. `preview.md`
-7b. **After gate 2, ask two things before any React:** are marketing surfaces in scope
-   (`marketing-surfaces.md`), and which foundation to build on. If marketing is in scope,
+7b. **After gate 2, ask before any component code:** are marketing surfaces in scope
+   (`marketing-surfaces.md`)? If marketing is in scope,
    it gets **HTML preview 3 and approval gate 3** of its own, on the extended scales.
    Two gates cover the product system; marketing is a third. Then proceed.
-7c. **If native iOS or Android is in scope:** choose the per-platform foundation, build a
-   first native batch of 3-5 atoms, ship the catalog app, and hold **gate 1b** on a device
+7c. **If iOS or Android is in scope:** build a first native batch of 3-5 atoms, ship the
+   catalog app, and hold **gate 1b** on a device
    (native feel, largest text size, motion, haptics). Repeat per batch. `native-build.md`,
    `native-design.md`
-8. **Choose the foundation**, then build React components. Put two options to the user:
-   build on shadcn/ui (the default) or from scratch on headless primitives.
-   Only after the preview is approved. `preview.md`, `components.md`,
-   `build-architecture.md`
+8. **Build the components from scratch**, for each platform in scope, only after the
+   preview is approved. No component library underneath. On web, unstyled accessibility
+   primitives (React Aria or Radix) may supply behavior only; every line of styling and
+   API is yours. `preview.md`, `components.md`, `build-architecture.md`
 9. **Enforcement layer before generated screens.** Registry, lint, layer boundaries,
    off-scale values that fail to compile, binding gates. On native, access control and
    module boundaries first. Generation before enforcement amplifies drift.
@@ -238,7 +240,7 @@ this table, apply that test to the row you touched.
 | Marketing site in scope? | Ask in discovery. Shared primitives, **extended** type and spacing scales, separate component set. `marketing-surfaces.md` |
 | Product type scale for a landing page? | **No.** Product tops out ~40px; marketing needs display roles above that. Extend the scale, never fork it. |
 | Build page templates? | **Ask after gate 1.** Collect page list, screenshots, real content. The answer may be no. |
-| What comes after gate 2? | **Ask two things:** marketing surfaces in scope, and which foundation to build on. Marketing in scope adds a third preview and gate. `marketing-surfaces.md`, `preview.md` |
+| What comes after gate 2? | **Ask:** are marketing surfaces in scope? A yes adds a third preview and gate. `marketing-surfaces.md`, `preview.md` |
 | Track progress how? | `PROGRESS.md` with a checkbox per inventory item. **Orchestrator ticks it, subagents never write to it.** |
 | When do marketing tokens get built? | **With the primitives, in the token phase.** Marketing *components* come later, after the product system is approved. |
 | Marketing components merged with product? | **No.** Separate package importing a shared core. One Button, one icon set, separate organisms. |
@@ -250,7 +252,8 @@ this table, apply that test to the row you touched.
 | Parallelize what? | Components, stories, research, audits, **and the HTML preview sections**. Never tokens, registry, or naming. |
 | Fan out one big file? | Yes. Orchestrator writes the shell, agents return **fragments**, orchestrator stitches. Agents never write the file. |
 | Generate a primitive with no semantic token pointing at it? | **Never.** Ask "which semantic token uses this?" for every primitive. No answer means it should not exist. |
-| Build on what? | **Default shadcn/ui.** Present both options with your recommendation stated, do not present them as equal. `preview.md` |
+| Which platforms? | **Ask first in discovery: web, iOS, Android, or all.** It decides which references load. "All" means one token source compiled for every platform. `discovery.md` |
+| Build on what? | **From scratch.** No component library (shadcn/ui, MUI or similar). On web, React Aria or Radix for behavior only. On native, style the system controls. `preview.md` |
 | What goes in the HTML preview? | Everything you **decided to include** after reviewing the inventory. Deferring in the React build order never means omitting from the preview. `preview.md` |
 | Which components must you review? | The canonical inventory in `components.md`, 73 items. It is a **review instrument**: include or exclude each with a reason. Not a build order. `components.md` |
 | Two agents, one file? | Never. If two could write it, only the orchestrator writes it. |

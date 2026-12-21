@@ -63,13 +63,13 @@ carries the **complete** component inventory, because that is where completeness
 Two gates, not one: the system is approved before page templates are even discussed.
 
 ```
-discover -> inventory -> visual language -> tokens -> naming
+discover (platforms: web / iOS / Android / all) -> inventory -> visual language -> tokens -> naming
          -> PREVIEW 1: base system, complete inventory  -> GATE 1
          -> native in scope? first native batch, catalog app -> GATE 1b
          -> ask about templates, collect page list and real content
          -> PREVIEW 2: templates only                   -> GATE 2
-         -> ask: marketing in scope? which foundation?
-         -> React / SwiftUI / Compose -> enforcement -> Storybook or catalog app
+         -> ask: marketing in scope?
+         -> build from scratch: React / SwiftUI / Compose -> enforcement -> Storybook or catalog app
          -> recipes and golden screens -> generated skill
          -> ship -> held-out test
 ```
@@ -93,8 +93,9 @@ generated skill file so the system can be used without rediscovering it.
   worse than generating it, because a missing step gets improvised into existence.
 - **Three palettes, one foundation.** UI, categorical, and illustration optimize for
   different things and must not be merged.
-- **shadcn/ui is the default foundation.** Training-data familiarity dominates agent codegen
-  quality.
+- **Platforms first, then build from scratch.** Discovery opens with web, iOS, Android or
+  all; that picks the guides. Components are built from scratch on every platform, with
+  no component library underneath.
 - **Gates prove discipline, never sufficiency.** Only building a real screen tells you the
   system is complete.
 - **Native chrome, brand in content.** On iOS and Android the OS now enforces Liquid Glass,

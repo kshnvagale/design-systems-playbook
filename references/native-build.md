@@ -18,7 +18,7 @@ Use this table as the spine. The rest of the file justifies it.
 |---|---|---|---|
 | `tokens.json` (DTCG) compiled to CSS | Same source → generated `.xcassets` color catalog + generated Swift | Same source → generated Kotlin theme (`DsTheme`) | One source, three outputs, one command |
 | Light/dark via `[data-theme]` | Asset-catalog appearances (Any / Dark × High Contrast) | Generated color-scheme instances chosen in `DsTheme` | Brand and density go through the environment, not asset catalogs |
-| shadcn/ui on Radix / React Aria | System controls styled through style protocols (`ButtonStyle`) | Material 3 wrapped internally, or `compose-foundation` | The "headless primitive" on native is the system control plus its style hook |
+| Scratch-built components on Radix / React Aria (behavior only) | System controls styled through style protocols (`ButtonStyle`) | Material 3 wrapped internally, or `compose-foundation` | The "headless primitive" on native is the system control plus its style hook |
 | Five-file component shape | `Button.swift`, `Button.spec.md`, `ButtonPreviews.swift`, `ButtonSnapshotTests.swift`, `button.bindings.json` | `DsButton.kt`, `Button.spec.md`, `DsButtonPreviews.kt`, `DsButtonScreenshotTest.kt`, `button.bindings.json` | The spec and bindings files are platform-neutral and shared |
 | HTML preview, gate 1 | **Keep it** for look and feel. Add **gate 1b**: an installable catalog app | Same | Motion, haptics and touch can only be judged on a device |
 | Storybook, published URL | Catalog app + CI snapshot gallery | Showkase or a catalog app + CI snapshot report | No single equivalent. The agent-facing source becomes the registry |
