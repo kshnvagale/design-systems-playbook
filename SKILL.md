@@ -107,6 +107,8 @@ Read the file for the decision in front of you. Do not preload all of them.
 
 **1. A design system is downstream of the product.** Never start from another system's
 component list. Start with an inventory of real screens. Copy architecture, not catalogs.
+The one fixed list is the **base set** of 21 components in `components.md`, drawn from
+prevalence across published systems and required everywhere so systems do not drift.
 
 **2. A design system is a product, not a project.** Vision, roadmap, release process,
 support channel, success metric. Without those it stalls the moment its founding team
@@ -255,7 +257,8 @@ this table, apply that test to the row you touched.
 | Which platforms? | **Ask first in discovery: web, iOS, Android, or all.** It decides which references load. "All" means one token source compiled for every platform. `discovery.md` |
 | Build on what? | **From scratch.** No component library (shadcn/ui, MUI or similar). On web, React Aria or Radix for behavior only. On native, style the system controls. `preview.md` |
 | What goes in the HTML preview? | Everything you **decided to include** after reviewing the inventory. Deferring in the React build order never means omitting from the preview. `preview.md` |
-| Which components must you review? | The canonical inventory in `components.md`, 73 items. It is a **review instrument**: include or exclude each with a reason. Not a build order. `components.md` |
+| Which components are required? | **The base set: 21 components** (`components.md`), with the same name, anatomy, variants and states on web, iOS and Android. Never excluded, only "not applicable" where the table says so. |
+| Which components must you review? | The rest of the canonical inventory in `components.md`, 73 items. It is a **review instrument**: include or exclude each with a reason. Not a build order. `components.md` |
 | Two agents, one file? | Never. If two could write it, only the orchestrator writes it. |
 | Trust a subagent's report? | No. List the files, check `git status`, re-run the gates, spot-read one file in full. |
 | Batch size? | 3-5. Expect partial failure and make every task independently retryable. |

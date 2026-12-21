@@ -96,6 +96,9 @@ generated skill file so the system can be used without rediscovering it.
 - **Platforms first, then build from scratch.** Discovery opens with web, iOS, Android or
   all; that picks the guides. Components are built from scratch on every platform, with
   no component library underneath.
+- **A fixed base set of 21 components.** Drawn from prevalence across published systems,
+  required on every platform with the same names, anatomy and states, so systems built with
+  the playbook do not drift.
 - **Gates prove discipline, never sufficiency.** Only building a real screen tells you the
   system is complete.
 - **Native chrome, brand in content.** On iOS and Android the OS now enforces Liquid Glass,

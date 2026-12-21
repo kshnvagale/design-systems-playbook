@@ -245,7 +245,9 @@ content controls everywhere; native controls keep their own metrics.
 - **Text fields:** build on the system field and restyle the container, not the input, so
   autofill, keyboard types, IME, secure entry and accessibility keep working.
 
-**The native inventory against the web canonical inventory** (`components.md`). The
+**The native inventory against the web canonical inventory** (`components.md`). The 21
+components of the base set are required on every platform; `components.md` gives each
+one's class per OS. The
 classes come from the section above; review every row as you review the web inventory.
 
 | Class | Components |
