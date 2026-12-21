@@ -279,6 +279,10 @@ Non-negotiable, and cheap:
 - Do the gates still pass: typecheck, lint, token check, registry check?
 - Spot-read one returned file in full rather than trusting the summary.
 
+Make the mechanical part automatic: a `SubagentStop` hook can run the gates when each
+subagent returns, and a `SessionStart` hook can print `PROGRESS.md` state after a resume or
+compaction (`agent-hooks.md`). The spot-read stays yours.
+
 Fix drift immediately. A wrong component that ships into the registry becomes precedent,
 and the next batch will copy it.
 

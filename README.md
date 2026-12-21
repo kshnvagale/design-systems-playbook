@@ -47,6 +47,8 @@ happens on a full end-to-end build across every platform.
               ai-agents.md            agent-consumable delivery and enforcement
               agent-context.md        screens in your look on every platform: registry,
                                       recipes, golden screens, MCP, render-and-compare loop
+              agent-hooks.md          agent hooks: the verify checks at edit time, starter
+                                      scripts, shipping hooks for several agents
 
 4. DELIVER    preview.md              two previews, two approval gates
               handoff.md              Storybook, PROGRESS.md, generated skill file

@@ -298,7 +298,8 @@ Blade, shadcn and Storybook are web), so a native team builds its own. Six to ei
 - **MCP is never the only path.** The same data is generated into files, so CI agents and
   agents without MCP configured behave the same.
 - **Instructions marked mandatory are still optional.** Salesforce documents agents
-  skipping a "mandatory" linter. Only CI or a hook makes a step mandatory.
+  skipping a "mandatory" linter. Only CI or a hook makes a step mandatory; `agent-hooks.md`
+  shows how to make `validate` run after every agent edit.
 
 ---
 

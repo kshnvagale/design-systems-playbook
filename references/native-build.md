@@ -261,6 +261,11 @@ build
 
 **Fixture-test every gate.** A gate that has never failed proves nothing.
 
+**Run the lint step per file while agents work.** A `PostToolUse` hook can run SwiftLint
+on a changed `.swift` file and the design-system lint on a changed `.kt` module, so the
+agent fixes a raw `Color(red:` in the same turn. Keep preview rendering and snapshots for
+the Stop hook or CI; they are too slow per edit (`agent-hooks.md`).
+
 ---
 
 ## Figma for a multi-platform system
