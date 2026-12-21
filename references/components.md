@@ -366,6 +366,9 @@ and is the single most common way shared libraries bloat.
 
   All three are clear individually and overwhelming collectively, and all three push the
   component toward rigid structure.
+- **Option values name intent, never a look.** `emphasis="subtle"`, not `contrast="low"`;
+  `tone="critical"`, not `variant="red"`. A look-word option breaks at the next rebrand; it
+  is the main reason Razorpay's brand refresh broke 18 components (`naming.md`, `rebrand.md`).
 - **Controlled and uncontrolled both.** An uncontrolled default with an optional
   controlled override (`value` / `onChange`) is the React-ecosystem convention and avoids
   forcing every consumer into state management for simple cases.
@@ -444,7 +447,8 @@ Every multi-product system studied converges on the same shape: **one shared pri
 plus semantic token layer, one shared component layer, and product-specific composition
 one level up.** Product teams assemble screens from shared components; they do not fork
 the components. Brand differentiation lives in which values the semantic tokens resolve
-to, not in duplicated component code.
+to, not in duplicated component code. The same shape makes a rebrand a token change rather than a rebuild, provided
+the rules in `rebrand.md` hold.
 
 ## Precedent: what to take from which system
 

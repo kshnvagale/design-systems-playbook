@@ -230,6 +230,11 @@ way to avoid combinatorial explosion, per zeroheight's token guide and confirmed
 own architecture. A brand-mode swap should only ever remap which primitives the semantic
 aliases point to, never invent new semantic names per brand.
 
+**A rebrand is the same move over time.** The new brand is a new value set for the brand
+context, generated from a new `foundations.params.json`, shipped beside the old one and
+switched by flag, never a rename of the semantic layer. What tokens can and cannot carry,
+and the rollout, are in `rebrand.md`.
+
 Razorpay's Blade did exactly this for its Payment and Banking brand themes across light and
 dark, then collapsed onto **Figma Variables specifically to kill combinatorial mode
 explosion**. Before variables, multiple modes times multiple themes times every component

@@ -62,6 +62,8 @@ happens on a full end-to-end build across every platform.
 
 7. MAINTAIN   maintenance.md          after launch: migrations with every breaking change,
                                       visual versioning, lifecycle, drift, support rotation
+              rebrand.md              change the brand without rebuilding components:
+                                      the four rules, the second-brand test, rollout
 ```
 
 ## The order that matters
