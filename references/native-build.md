@@ -20,7 +20,7 @@ Use this table as the spine. The rest of the file justifies it.
 | Light/dark via `[data-theme]` | Asset-catalog appearances (Any / Dark × High Contrast) | Generated color-scheme instances chosen in `DsTheme` | Brand and density go through the environment, not asset catalogs |
 | Scratch-built components on Radix / React Aria (behavior only) | System controls styled through style protocols (`ButtonStyle`) | Material 3 wrapped internally, or `compose-foundation` | The "headless primitive" on native is the system control plus its style hook |
 | Five-file component shape | `Button.swift`, `Button.spec.md`, `ButtonPreviews.swift`, `ButtonSnapshotTests.swift`, `button.bindings.json` | `DsButton.kt`, `Button.spec.md`, `DsButtonPreviews.kt`, `DsButtonScreenshotTest.kt`, `button.bindings.json` | The spec and bindings files are platform-neutral and shared |
-| HTML preview, gate 1 | **Keep it** for look and feel. Add **gate 1b**: an installable catalog app | Same | Motion, haptics and touch can only be judged on a device |
+| Staged HTML previews and gates | **Keep them** for look, feel and completeness. Add the **Device check**: an installable catalog app from the Core gate on | Same | Motion, haptics and touch can only be judged on a device |
 | Storybook, published URL | Catalog app + CI snapshot gallery | Showkase or a catalog app + CI snapshot report | No single equivalent. The agent-facing source becomes the registry |
 | Storybook `play` functions | XCUITest flows over the catalog app | Compose UI tests per component | |
 | `registry.json` + ESLint import rule | **Access control**: primitives `internal`/`package`, only semantic API `public` | **Module boundaries**: Material on `implementation`, Kotlin `internal` | Native is *stronger*: the compiler can make an off-system import impossible |
@@ -158,17 +158,23 @@ products often go code-only.
 
 ---
 
-## Preview, catalog and the native gate
+## Preview, catalog and the Device check
 
-1. **Keep HTML preview 1 and gate 1 for look and feel** (`preview.md`). It is
-   platform-neutral and approvers can open it anywhere. Mark every component whose platform
-   rendering will differ (native or platform-variant class).
-2. **Add gate 1b after the first native batch (3-5 atoms):** an installable **catalog app**
-   per platform (TestFlight; Play internal track or Firebase App Distribution) covering
-   every built component, variant and state, with toggles for theme (light, dark, high
-   contrast), text size up to AX5 / 200%, RTL and reduced motion. Approval questions: does
-   it feel native, does it match the approved HTML, does it hold at the largest text size,
-   are motion and haptics right. Repeat the review per batch, not once.
+1. **Keep the staged previews and gates for look, feel and completeness** (`style-board.md`,
+   `preview.md`): Direction, Foundations, Core, System, Templates. They are
+   platform-neutral and approvers can open them anywhere. Mark every component whose
+   platform rendering will differ (native or platform-variant class).
+2. **Start the catalog app at the Core gate, not after the full system.** Build the Core
+   gate's components as the first native batch and ship an installable **catalog app** per
+   platform (TestFlight; Play internal track or Firebase App Distribution) covering every
+   built component, variant and state, with toggles for theme (light, dark, high contrast),
+   text size up to AX5 / 200%, RTL and reduced motion. Then hold the **Device check**:
+   does it feel native, does it match the approved preview, does it hold at the largest
+   text size, are motion and haptics right. Repeat it after every native batch, not once.
+   The app grows with each batch, so people touch real components from the Core gate on
+   instead of waiting until after templates.
+   If iPhone Duo is in scope, run the check in the iPhone Duo simulator too, folded and
+   open (`native-design.md`).
 3. **Previews are mandatory and are the unit everything hangs off.** iOS `#Preview` per
    variant × state, plus dark and the largest accessibility size. Android `@Preview` with
    `@PreviewWrapper` (Compose 1.11+) so every preview renders in `DsTheme`, and

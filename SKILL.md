@@ -31,8 +31,11 @@ cross-platform, or regulated is a guess wearing the costume of expertise.
 
 If the user has not given you that context, ask. One batch of questions, with your
 proposed defaults attached so they can reply "defaults are fine." `discovery.md` has the
-eight architecture questions plus a visual-direction set, roughly 18 in one batch, the defaults to assume when you
-get no answer, and the things you should decide yourself rather than ask about.
+eight architecture questions plus a visual-direction set, roughly 18 in one batch (ten more
+when iOS or Android is in scope), the defaults to assume when you get no answer, and the
+things you should decide yourself rather than ask about. **Taste questions get 2 to 4
+options with a default; facts get open questions.** Visual direction is then settled on a
+commentable style board, not in chat (`style-board.md`).
 
 ---
 
@@ -46,13 +49,15 @@ The artifact set, in build order:
 
 | Phase | Artifacts | Done when |
 |---|---|---|
-| **Discovery** | Written context summary, corrected by the user. Visual philosophy in 3-5 falsifiable sentences. Stated assumptions. | The user has confirmed or corrected it, explicitly |
-| **Foundations** | `tokens.json` (DTCG). A **deterministic build script** compiling it to CSS custom properties and any platform outputs. Color ramps, type roles, spacing, radius, motion, elevation. Contrast audit across every token pairing in every theme. | Contrast audit passes; no component references a raw value |
-| **Preview** | **One self-contained HTML file with the COMPLETE inventory**, sectioned by atomic layer, fully interactive, motion running, every variant and state, theme toggle, real content, the company logo, plus one composed screen as a sanity check. | Every component that will exist is visible and judgeable |
-| **Approval** | An explicit yes on look, feel, motion, and completeness. | Recorded. **React work does not start before this.** |
+| **Discovery** | Written context summary, corrected by the user. Stated assumptions. Which reference sources the style board will use. | The user has confirmed or corrected it, explicitly |
+| **Direction** (`style-board.md`) | A style board: one commentable artifact canvas of references and options in six rounds (screens, actions and inputs, content, overlays and navigation, feedback and data, expressive moments), with live sketches after each approved round. Visual philosophy in 3-5 falsifiable sentences and a decisions table in `design/direction.md`. | **Direction gate** passed |
+| **Foundations** | `tokens.json` (DTCG). A **deterministic build script** compiling it to CSS custom properties and any platform outputs. Color ramps, type roles, spacing, radius, motion, elevation. Contrast audit across every token pairing in every theme. Rendered as the first section of the preview. | Contrast audit passes; **Foundations gate** passed |
+| **Core** | The key components from the style board, built on the tokens in the preview, every variant and state. On native, the first batch and the catalog app. | **Core gate** passed; first **Device check** on native |
+| **Preview** (`preview.md`) | **One self-contained HTML file that grows to the COMPLETE inventory**, published as a commentable artifact, sectioned by atomic layer, fully interactive, motion running, every variant and state, theme toggle, real content, the company logo, plus one composed screen as a sanity check. | Every component that will exist is visible and judgeable |
+| **Approval** | **System gate**: an explicit yes on look, feel, motion, and completeness. | Recorded. **Full component build does not start before this.** |
 | **Components** | React components on headless primitives, uniform file shape per component, every interaction state, `registry.json` allowlist. | A screen can be built from them without inventing anything |
 | **Storybook** (`handoff.md`) | A story file per component: CSF3, `autodocs`, `argTypes` with controls on every prop, one story per variant and per state, `play` functions for interactions, theme switcher, a11y passing. Published to a URL. | Every component is explorable and interactive by someone who did not build it |
-| **Native catalog** (native only, `native-build.md`) | Previews per variant and state, an installable catalog app per platform, a CI snapshot gallery, a parity matrix. Gate 1b on the catalog app after the first native batch. | Every native component is explorable on a device by someone who did not build it |
+| **Native catalog** (native only, `native-build.md`) | Previews per variant and state, an installable catalog app per platform from the Core gate on, a CI snapshot gallery, a parity matrix. A **Device check** on the catalog app after every native batch. | Every native component is explorable on a device by someone who did not build it |
 | **Bindings** (`token-bindings.md`) | One bindings file per component (part × property × variant × state → semantic token); CSS, Swift and Kotlin binding code generated from it. | Every component resolves on every platform; contrast passes through the mapping |
 | **Enforcement** | Lint rules (no raw values, registry-only imports). Off-scale utilities that fail to compile. CI wiring. A fixture test per rule. Automated a11y checks. Agent hooks and a git pre-commit that run the same checks at edit time (`agent-hooks.md`). | CI fails on a raw hex, and every rule and hook has been observed to fire |
 | **Docs** | A page per component: anatomy, live example, props table, all states, a11y notes, content guidance, do/don't. | A new engineer can use a component without asking anyone |
@@ -92,12 +97,13 @@ for components that do not exist.
 | `references/governance.md` | Team models, contribution, adoption, why systems die |
 | `references/ai-agents.md` | Agent-consumable delivery, enforcement, specs-as-data, Figma's real position |
 | `references/orchestration.md` | Running the build with subagents: what to parallelize, ownership, verification |
-| `references/preview.md` | Two-gate flow: base-system preview, then page templates, and the approval questions |
+| `references/style-board.md` | **The Direction gate:** the commentable style board, reference sources (Mobbin MCP, Pinterest), the six rounds, live sketches, expressive moments |
+| `references/preview.md` | The staged gates (Direction, Foundations, Core, System, Templates, Device check), the growing preview, and each gate's questions |
 | `references/handoff.md` | Storybook definition of done, `PROGRESS.md`, the generated skill file |
 | `references/naming.md` (tokens) | Token grammar and vocabularies, per-platform spellings, agent metadata |
 | `references/token-bindings.md` | How tokens attach to components: bindings files, states, generated binding code, binding gates |
 | `references/native-design.md` | **Native iOS/Android design:** what the OS enforces, native chrome vs brand, type roles to text styles, targets, insets, adaptive layout, native inventory, haptics |
-| `references/native-build.md` | **Native iOS/Android build:** tokens to Swift/Kotlin, component APIs, catalog app and gate 1b, snapshot tests, compiler-level enforcement, parity |
+| `references/native-build.md` | **Native iOS/Android build:** tokens to Swift/Kotlin, component APIs, catalog app and the Device check, snapshot tests, compiler-level enforcement, parity |
 | `references/agent-hooks.md` | Agent hooks: running the verify checks before and after each agent edit and before it finishes, starter scripts, shipping hooks for several agents |
 | `references/agent-context.md` | Agent-ready on every platform: the context package, recipes and golden screens, the MCP surface, the render-and-compare loop, steering native agents off system defaults |
 | `references/audit.md` | **Auditing an existing system.** Intake (ask for the repo), procedure, report template, migration |
@@ -161,30 +167,36 @@ fields" passes.
 
 1. **Discovery.** In the first batch, ask **which platforms: web, iOS, Android, or all.**
    The answer decides which references apply and whether tokens need a platform-neutral
-   source (`discovery.md`). Then context, constraints, who maintains it, who writes the code.
+   source (`discovery.md`). Then context, constraints, who maintains it, who writes the code,
+   and which reference sources they have (Mobbin, Pinterest, their own screens). Taste
+   questions come with options; facts are asked openly.
 2. **Interface inventory** of the live product, cross-disciplinary, time-boxed.
-3. **Visual language.** Type roles and scale, grid and breakpoints, density per surface,
-   icon grid and stroke, motion intent, voice. Do this *with* tokens, not after.
-4. **Semantic tokens first, then generate only the primitives they point at.** Light mode
+3. **Direction gate: the style board.** One commentable artifact canvas, six rounds of
+   references and options, live sketches of each approved round, and an expressive-moments
+   round. Ends in the visual philosophy and a decisions table. `style-board.md`
+4. **Visual language.** Type roles and scale, grid and breakpoints, density per surface,
+   icon grid and stroke, motion intent, voice, all from the approved direction. Do this
+   *with* tokens, not after. `visual-language.md`
+5. **Semantic tokens first, then generate only the primitives they point at.** Light mode
    first. **Read `color.md` before generating any ramp.** It is the single source for
    palette sizing: 60-85 *colour* primitives, plus non-colour scales budgeted separately in
-   `tokens.md`. Count hues, not total primitives.
-5. **Lock naming.** Renaming after adoption is a breaking change.
-6. **Dark mode as a second authored value set**, never an inversion. Needed before the
-   preview, because the preview must ship a working theme toggle.
-7. **HTML preview 1: the base system only** (foundations, atoms, molecules, organisms,
-   layout primitives). **No page templates.** Fully interactive with motion running.
-   **Then approval gate 1.** This is where completeness is proven. If a component is not
-   in the HTML, it will be forgotten. `preview.md`
-7a. **Ask whether they want page templates, and collect input.** Page list, screenshots,
-   references, real content. The answer may be no. Then **HTML preview 2** and
-   **approval gate 2**. A template may never introduce a new component. `preview.md`
-7b. **If iOS or Android is in scope:** build a first native batch of 3-5 atoms, ship the
-   catalog app, and hold **gate 1b** on a device
-   (native feel, largest text size, motion, haptics). Repeat per batch. `native-build.md`,
-   `native-design.md`
+   `tokens.md`. Count hues, not total primitives. **Dark mode as a second authored value
+   set**, never an inversion. **Lock naming**: renaming after adoption is a breaking change.
+6. **Foundations gate.** The foundations rendered as the first section of the preview,
+   options shown where a choice is still open. `preview.md`
+7. **Core gate.** The key components from the style board, built properly on the tokens,
+   every variant and state. **If iOS or Android is in scope**, build them as the first
+   native batch, ship the catalog app, and hold the first **Device check** on a phone;
+   repeat the check after every native batch. `preview.md`, `native-build.md`
+7a. **System gate.** The preview grows to the complete base system (foundations, atoms,
+   molecules, organisms, layout primitives, one composed screen). **No page templates.**
+   This is where completeness is proven. If a component is not in the preview, it will be
+   forgotten. `preview.md`
+7b. **Ask whether they want page templates, and collect input.** Page list, screenshots,
+   references, real content. The answer may be no. Then the templates preview and the
+   **Templates gate**. A template may never introduce a new component. `preview.md`
 8. **Build the components from scratch**, for each platform in scope, only after the
-   preview is approved. No component library underneath. On web, unstyled accessibility
+   System gate. No component library underneath. On web, unstyled accessibility
    primitives (React Aria or Radix) may supply behavior only; every line of styling and
    API is yours. `preview.md`, `components.md`, `build-architecture.md`
 9. **Enforcement layer before generated screens.** Registry, lint, layer boundaries,
@@ -199,7 +211,8 @@ fields" passes.
     components only, once per platform. The deliverable is the inventory of what your
     system lacks.
 
-Dark mode is step 7 for authoring, but step 4 must assume it exists. Retrofitting onto
+Dark mode is authored in step 5 and judged at the Foundations gate; the semantic layer must
+assume it exists from the start. Retrofitting onto
 components that consumed primitives means re-touching every state.
 
 ---
@@ -239,10 +252,16 @@ this table, apply that test to the row you touched.
 | Where can delight go? | Onboarding, empty states, success, micro-feedback. **Never** on an error, decline, or destructive confirm. |
 | Adding a microinteraction? | Name the uncertainty it resolves for the user. If you cannot, it is decoration. Feedback weight matches stakes. |
 | Ask for the logo? | **Always, explicitly.** SVG, all lockups, and a dark-background version. A one-color logo breaks in dark mode. |
-| Build page templates? | **Ask after gate 1.** Collect page list, screenshots, real content. The answer may be no. |
+| Build page templates? | **Ask after the System gate.** Collect page list, screenshots, real content. The answer may be no. |
+| How many approval gates? | **Five, named for what they judge:** Direction, Foundations, Core, System, Templates. Plus a Device check on native after every batch. Never number them. `preview.md` |
+| Settle the visual direction how? | **A style board**: one commentable artifact canvas of references and options, in rounds. Not screenshots in chat. `style-board.md` |
+| Ask taste questions how? | **2 to 4 options, one marked default, plus "something else".** Facts only the user knows get open questions. `discovery.md` |
+| Reference sources? | Ask in discovery: Mobbin (its MCP server, paid plans), Pinterest, their own screens. Agent-made options when there are none. |
+| When does the native catalog app start? | **At the Core gate**, with the first batch. Not after the full system. `native-build.md` |
+| Optimise for iPhone Duo? | Ask in the native batch; yes if you ship on iOS. Side bars, reserved regions, two widths. `native-design.md` |
 | Track progress how? | `PROGRESS.md` with a checkbox per inventory item. **Orchestrator ticks it, subagents never write to it.** |
 | Ask for component style refs? | **Yes, separately from moodboard.** "Send me buttons, inputs, cards you like." Illustration style is a different question. |
-| Storybook before or after approval? | After. Preview in one HTML file, get a yes, then build Storybook. |
+| Storybook before or after approval? | After the System gate. Preview in one HTML file, get a yes, then build Storybook. |
 | Component done when? | It has a story per variant and per state, controls on every prop, a `play` function if interactive, and passes a11y. |
 | Where does the system live? | Web only: the published Storybook URL. Multi-platform: the registry plus code; Storybook and the catalog apps are views of it. `handoff.md` |
 | Use subagents? | **Yes, by default,** past ~6 components or ~8 files. Serial building is a failure mode, not a safe choice. |
@@ -308,6 +327,9 @@ this table, apply that test to the row you touched.
 
 ## Failure modes
 
+- Settling the visual direction from two screenshots in chat, then discovering at the
+  last gate that the neutral is too warm and the radius is wrong. Use the style board and
+  the staged gates.
 - Building 60 components nobody adopts, copied from a library instead of derived from an
   inventory.
 - Retrofitting dark mode onto components that hard-coded primitives.

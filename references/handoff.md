@@ -70,24 +70,32 @@ Every item from the canonical inventory becomes a checkbox, grouped by phase and
 ```markdown
 # ShiftCart Design System - Build Progress
 
-Updated: 2026-08-27 | Phase: components | Gate 1: passed | Gate 2: passed
+Updated: 2026-08-27 | Phase: components | Direction, Foundations, Core, System, Templates: passed
 
-## Phase 1: Foundations
+## Phase 1: Direction
 - [x] Discovery summary approved
-- [x] Visual philosophy written (5 statements)
+- [x] Style board: 6 rounds, decisions note confirmed
+- [x] Visual philosophy written (5 statements), design/direction.md
+- [x] DIRECTION GATE APPROVED 2026-08-19
+
+## Phase 2: Foundations
 - [x] Color: 72 primitives, 62 semantic
 - [x] Type: 11 roles
 - [x] Spacing, radius, elevation, motion
 - [x] Contrast audit: 0 failures across both themes
-
-## Phase 2: Preview 1 (base system)
 - [x] Shell: tokens, theme toggle, base classes
 - [x] Foundations section
+- [x] FOUNDATIONS GATE APPROVED 2026-08-21
+
+## Phase 3: Core and System previews
+- [x] Core components (13/13), reference section for the fan-out
+- [x] CORE GATE APPROVED 2026-08-22
 - [x] Atoms (24/24)
 - [x] Molecules (27/27)
 - [x] Organisms (16/16)
 - [x] Layout primitives (6/6)
-- [x] GATE 1 APPROVED 2026-08-26
+- [x] SYSTEM GATE APPROVED 2026-08-26
+- [x] TEMPLATES GATE APPROVED 2026-08-27
 
 ## Phase 4: React components
 ### Atoms (18/24)

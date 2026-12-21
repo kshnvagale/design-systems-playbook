@@ -1,31 +1,59 @@
-# Delivery: preview, approval, Storybook, and the generated skill file
+# Delivery: the staged gates, the previews, and approval
 
-The order is deliberate and non-negotiable:
+The order is deliberate. Each gate judges one new thing, so feedback stays small and cheap
+to act on:
 
 ```
-foundations + tokens
-  -> PREVIEW 1: the base system (no page templates)
-  -> APPROVAL GATE 1: is the system right?
+discovery (discovery.md)
+  -> DIRECTION GATE    style board: references and options, commented on    style-board.md
+  -> FOUNDATIONS GATE  tokens rendered: colour, type, spacing, radius, motion
+  -> CORE GATE         the key components, live, on the approved tokens
+  -> SYSTEM GATE       the complete base system, every component
   -> ASK: do you want page templates? which ones? collect input
-  -> PREVIEW 2: page templates, built only from approved components
-  -> APPROVAL GATE 2: are the templates right?
+  -> TEMPLATES GATE    page templates, built only from approved components
   -> build from scratch per platform -> Storybook / catalog app -> generated skill file
+
+  DEVICE CHECK (native only): on the catalog app, from the Core gate on, after every native batch
 ```
 
-**Two gates, not one.** Page templates are a separate concern from the system itself. A team that ran
-this with a single gate got templates built in the same pass as the system, before anyone
-had said which pages they wanted or supplied a single screenshot.
+**Gates are named for what they judge**, never numbered. A number says nothing about what
+was approved, and breaks the moment a gate is added in between. "We passed Foundations" is
+a sentence anyone on the team understands.
 
-**The HTML comes before React, and it contains everything.** Two separate reasons, and
-both matter:
+**Why staged, not one big gate.** One gate at the end of the base system asked a reviewer
+to judge colour, type, density, radius, motion, seventy components and their names at once.
+Everything was built before anyone could say the neutral was too warm, so a single
+correction rippled through every component. Staging follows the playbook's own rule, ship a
+small real slice first: a wrong colour is caught at Foundations, before anything is built
+on it.
 
-1. **Completeness.** The HTML is where you prove nothing is missing. Components get
-   silently omitted when the inventory only exists in someone's head. If it is not in the
-   HTML, it will be forgotten.
+**Templates still get their own gate.** Page templates are a separate concern from the
+system itself. A team that ran this with a single gate got templates built in the same pass
+as the system, before anyone had said which pages they wanted or supplied a single
+screenshot.
+
+**The previews come before React or native code, and the last one contains everything.**
+Two reasons, and both matter:
+
+1. **Completeness.** The System gate preview is where you prove nothing is missing.
+   Components get silently omitted when the inventory only exists in someone's head. If it
+   is not in the preview, it will be forgotten.
 2. **Cost of rejection.** Storybook is config, addons, a build pipeline, and a story file
-   per component. React components are typed, tested, and registered. Doing either before
-   anyone agrees the system looks right means rebuilding it. One HTML file is cheap to
-   produce and cheap to throw away.
+   per component. Production components are typed, tested, and registered. Doing either
+   before anyone agrees the system looks right means rebuilding it. One preview file is
+   cheap to produce and cheap to throw away.
+
+### One preview that grows, as a commentable artifact
+
+The Foundations, Core and System previews are **one file that grows**: the same shell, with
+foundations first, the core components added at the Core gate, and the full inventory at
+the System gate. Nothing is rebuilt between gates; each gate adds a layer.
+
+**Publish it as a Claude artifact** so the reviewer comments on the exact swatch, specimen
+or state they mean, and the agent reads the comment threads, fixes, and republishes. That
+is far more precise than feedback in chat. Keep the same self-contained HTML file in the
+system's repo (`design/preview.html`) so it opens anywhere without Claude. Where artifacts
+are not available, the HTML file alone is the preview.
 
 ---
 
@@ -33,9 +61,9 @@ both matter:
 
 ### What it is
 
-**One self-contained `.html` file** a stakeholder opens by double-clicking. No server, no
-install, no framework on their machine. It is simultaneously the approval artifact and the
-completeness check.
+**One self-contained `.html` file** a stakeholder opens by double-clicking, or opens as an
+artifact and comments on. No server, no install, no framework on their machine. At the
+System gate it is simultaneously the approval artifact and the completeness check.
 
 ### Structure: label every section by atomic layer
 
@@ -87,8 +115,8 @@ Exactly one realistic assembled screen, as a **sanity check on the system**, not
 template deliverable. Components in isolation always look fine; one composed screen is
 where slot collisions, density mistakes, and genuinely missing components become visible.
 
-**Page templates are not part of preview 1.** They come after gate 1, with their own
-input and their own gate. See below.
+**Page templates are not part of this preview.** They come after the System gate, with
+their own input and their own gate. See below.
 
 ### The tier-3 exemption trap, closed explicitly
 
@@ -190,7 +218,7 @@ state name. An unlabeled grid of buttons is decoration; a labeled one is documen
   accessibility bug in a generated preview, and it survives into React if you do not catch
   it here.
 - **Reviewable at a phone width.** Include a viewport toggle, and let the left nav collapse
-  below the smallest breakpoint, so mobile layout gets judged at gate 1 rather than
+  below the smallest breakpoint, so mobile layout gets judged at the System gate rather than
   discovered after React exists. See `mobile-web.md`.
 - **The company logo in place**, in the header and wherever the brand actually appears. A
   system reviewed without it gets judged as a generic kit rather than as their product.
@@ -318,42 +346,109 @@ reasons.
 
 ---
 
-## 3. Approval gate 1: the base system
+## 3. The gates, in order
 
-Present the preview and ask for a decision, not for vague feedback:
+Every gate asks for a decision, not vague feedback. Where a question is about taste, offer
+2 to 4 concrete options with one marked as the default, plus "something else"
+(`discovery.md`). Fix what the answers say, re-present, and record the approval in
+`PROGRESS.md` before moving on.
 
-1. Does this feel like your product? If not, which part: color, type, density, radius, or
-   motion?
-2. Is the motion personality right: too flat, too much, or about right?
-3. **Is anything missing from the inventory, or too thin to carry your real content?**
-4. Anything here you would not use?
+### Direction gate: the style board
 
-**Only after explicit approval does React work begin.** If the answer is "close, but the
-density is wrong," fix it in the HTML and re-present. Iterating one HTML file is cheap.
-Iterating 70 React components is not.
+References and options on a commentable canvas, in six rounds, ending in the visual
+philosophy and a decisions table. Everything about it lives in `style-board.md`. Nothing in
+this file starts until it has passed.
 
-Add one more, because this is the last cheap moment for it:
+### Foundations gate: the tokens, rendered
 
-5. **Are the component names right?** Renaming after React exists is a breaking change
+**Shows:** the FOUNDATIONS section of the preview only. Colour ramps and semantic swatches
+in both themes, the contrast audit result for every text and interactive pairing, type
+roles set in real content (including numbers, if the product shows money or data), spacing,
+radius and border scales, elevation in both themes, motion samples running on the real
+tokens, the icon grid and a sample of the set, the focus ring. Show each foundation applied
+to one plain sample surface so it is judged in use, not as a chart.
+
+**Where a choice is still open, show it as options** on the same page: two neutral
+temperatures, two radius sets, standard versus expressive easing. The reviewer picks; the
+other is deleted.
+
+**Ask:**
+
+1. Do the colours, type and spacing feel like the direction you approved? If not, which:
+   colour, type, density, radius, or motion?
+2. Does the brand colour work as interactive text and icons, or only as a fill? (Show the
+   contrast result next to it.)
+3. Is dark mode right, as its own authored theme?
+4. Is the motion right: too flat, too much, or about right?
+5. Does the type hold up with your real content, at the largest sizes users set?
+
+**Locks:** token values and the token names that components will consume. Changing a value
+after this gate is still cheap; changing a name is not (`naming.md`).
+
+### Core gate: the key components, live
+
+**Shows:** the components picked on the style board (rounds 2 to 5), now built properly on
+the approved tokens in the preview shell, with every variant and state, interactive, in
+both themes. These are usually the base-set atoms and molecules everything else reuses:
+button, icon button, text field, select, checkbox, radio, switch, card, list row, badge,
+alert, dialog, tabs. Add one small composed fragment (a form, a list) so they are seen
+together.
+
+**On native, the catalog app starts here** (`native-build.md`). Build these components as
+the first native batch, ship the catalog app to a test track, and hold the first **Device
+check** on a phone. Nobody should wait until the full system to touch a real component.
+
+**Ask:**
+
+1. Do these match what you picked on the style board?
+2. Are any states missing or wrong: pressed, focus, disabled, error, loading?
+3. Are the component names right?
+4. Native: do they feel native on the device, at the largest text size?
+
+**Locks:** the component shape every later component copies: anatomy, variant and state
+naming, how tokens bind (`token-bindings.md`). This is the reference section the fan-out
+builds against (section 1, "shell, then one reference section").
+
+### System gate: the complete base system
+
+**Shows:** the whole preview as specified in section 1: every component that will exist,
+every variant and state, one composed screen, the logo, theme toggle, phone-width view.
+
+Ask:
+
+1. Does this feel like your product, now that it is all together?
+2. **Is anything missing from the inventory, or too thin to carry your real content?**
+3. Anything here you would not use?
+4. **Are the component names right?** Renaming after code exists is a breaking change
    touching every consumer. Here it is a find and replace.
+
+**Only after explicit approval does full component build begin.** If the answer is "close,
+but the density is wrong," fix it in the preview and re-present. Iterating one file is
+cheap. Iterating 70 components on three platforms is not.
 
 Record the approval. It is the point at which the visual language and the scope both stop
 being negotiable and become a contract.
 
-**Native apps: the HTML preview stays gate 1, even for a native-only product.** It is the
-cheapest place to settle look, feel and completeness, and approvers can open it anywhere.
-Mark every component whose platform rendering will differ (`native` and
-`platform-variant` classes in `native-design.md`), and ask one more question here: *which
-of these should be native chrome rather than branded?* Native feel, motion, haptics and
-the largest text sizes cannot be judged in a browser, so they get **gate 1b on an
-installable catalog app** after the first native batch. Its questions and the catalog app
-itself are in `native-build.md`.
+**Native apps: the HTML preview stays the place to judge completeness, even for a
+native-only product.** It is the cheapest place to settle look, feel and scope, and
+approvers can open it anywhere. Mark every component whose platform rendering will differ
+(`native` and `platform-variant` classes in `native-design.md`), and ask one more question
+here: *which of these should be native chrome rather than branded?* Native feel, motion,
+haptics and the largest text sizes cannot be judged in a browser; that is what the Device
+check on the catalog app is for (`native-build.md`).
+
+### Device check (native only)
+
+Not a single gate but a check that repeats: on the installable catalog app, after the Core
+gate's native batch and after every native batch from then on. Its questions are in
+`native-build.md`: does it feel native, does it match the approved preview, does it hold at
+the largest text size, are motion and haptics right.
 
 ---
 
-## 3a. Ask about page templates. Do not assume.
+## 4. Ask about page templates. Do not assume.
 
-Once gate 1 passes, **ask**. Do not start building pages.
+Once the System gate passes, **ask**. Do not start building pages.
 
 > The base system is approved. Do you want me to build page templates on top of it?
 >
@@ -366,9 +461,10 @@ Once gate 1 passes, **ask**. Do not start building pages.
 themselves. Building templates nobody asked for is exactly the failure this split exists to
 prevent.
 
-### Preview 2: templates only
+### The templates preview
 
-Built strictly from approved components, in the same two-pane shell, same fan-out method.
+Built strictly from approved components, in the same shell, same fan-out method, published
+the same way so each page can be commented on.
 
 **The hard rule: a template may not introduce a new component.** If a page needs something
 the system does not have, that is a system gap to report and add deliberately, then
@@ -376,9 +472,13 @@ regenerate. It is not license to invent inside a template. This is the reuse-ove
 rule applied one layer up, and it is the rule most likely to be broken under deadline,
 because a template feels like a one-off.
 
-### Approval gate 2: the templates
+**If iPhone Duo or other large and foldable windows are in scope** (`discovery.md`), show
+each template at the compact and the expanded width, and on iPhone Duo with the controls on
+the side (`native-design.md`).
 
-Different questions from gate 1. Ask these:
+### Templates gate
+
+Different questions from the System gate. Ask these:
 
 1. Does this page do its job? What is the one action you want a user to take here?
 2. Is the content hierarchy right? Is the most important thing the most prominent thing?
@@ -388,8 +488,9 @@ Different questions from gate 1. Ask these:
 **Then turn approved templates into recipes.** An approved template that exists only as
 HTML never reaches an agent. Record each one as a recipe (slots, rhythm, density, required
 states, named variations) in the registry, and render its golden screen per platform and
-theme from code. That is what lets an agent build the *next* screen in the same look.
-Format in `agent-context.md`.
+theme from code. That is what lets an agent build the *next* screen in the same look. The
+expressive moments approved on the style board become recipes the same way. Format in
+`agent-context.md`.
 
 **Why the ordering matters:** templates built after approval get built once. Templates
 built before it get rebuilt every time a component changes, which during a first build is
@@ -397,16 +498,16 @@ constantly.
 
 ---
 
-## 3b. After gate 2: re-confirm platforms before writing any component code
+## 4a. After the Templates gate: re-confirm platforms before the full build
 
-Gate 2 passing does not mean "start building" on a stale scope.
+Passing the Templates gate does not mean "start building" on a stale scope.
 
 Which platforms to build for was settled in discovery (web, iOS, Android, or all). If it
 has changed since, re-confirm it now, because it decides which build guides apply.
 
 ---
 
-## 4. Build from scratch, per platform
+## 5. Build from scratch, per platform
 
 There is no foundation choice. **Every component is built from scratch, on every platform
 in scope, with no component library underneath** (no shadcn/ui, MUI, Chakra, or a

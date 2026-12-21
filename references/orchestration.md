@@ -65,7 +65,7 @@ components.
 | 7 | Layout primitives and the one composed screen |
 | **Orchestrator** | The shell, the stitch, verification |
 
-**React component batch** (after approval). Copy the shape.
+**React component batch** (after the System gate). Copy the shape.
 
 | Agent | Owns exclusively | Returns |
 |---|---|---|
@@ -108,7 +108,8 @@ Subagents own bounded, non-overlapping implementation work and report back.**
 - **The design source file**, if one exists.
 - **The visual philosophy and any naming decision.** Five subagents naming things
   independently produces five vocabularies.
-- **The approval gate.** Never let a subagent decide the preview is good enough.
+- **Every approval gate.** Never let a subagent decide the style board or a preview is
+  good enough, and never let one answer the user's comments on them.
 - **Reconciliation.** When returns conflict, the orchestrator resolves.
 - **`PROGRESS.md`.** One file every agent in a batch would otherwise touch at once.
   Concurrent read-modify-write on markdown loses updates silently. Agents report, the
@@ -179,13 +180,18 @@ generated index. Own the skeleton centrally, fan out the contents, stitch centra
 ```
 Discovery            orchestrator only, with the user
 Inventory            orchestrator, or 2-3 agents on different surfaces
+Style board          orchestrator builds and reads comments; subagents may gather references
+Direction gate       orchestrator with the user
 Visual language      orchestrator decides, subagents may research
 Tokens               orchestrator authors, one writer
 Naming               orchestrator locks it before any component exists
-Preview 1            FAN OUT by section, orchestrator writes shell and stitches
-Gate 1               orchestrator with the user
-Preview 2            FAN OUT, templates only, if the user wants them
-Gate 2               orchestrator with the user
+Foundations gate     orchestrator with the user
+Core components      orchestrator builds them: they are the reference section
+Core gate            orchestrator with the user (Device check on native)
+System preview       FAN OUT by section, orchestrator writes shell and stitches
+System gate          orchestrator with the user
+Templates preview    FAN OUT, templates only, if the user wants them
+Templates gate       orchestrator with the user
 Enforcement          orchestrator wires it, before any generation
 Components           FAN OUT, 3-5 agents, exclusive file ownership
 Stories              FAN OUT, same ownership map

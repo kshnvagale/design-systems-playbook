@@ -215,6 +215,47 @@ content controls everywhere; native controls keep their own metrics.
   `mobile-web.md`. Name breakpoint tokens after the Android window size classes
   (`breakpoint.compact` … `breakpoint.xlarge`) so all three platforms share a vocabulary.
 
+### iPhone Duo: Apple's two-display foldable
+
+Ask in discovery whether to optimise for it (`discovery.md`). Apple's own guidance says an
+app that uses standard system components and supports resizing "automatically adapts to the
+device's poses with little adjustment required", so most of the work is the adaptive rules
+above, done properly. What is specific to it, and what the design system has to own:
+
+- **Two displays, one app.** A compact-width layout for the outer display and a
+  regular-width layout for the inner one cover every pose. Do not design per pose and do not
+  reinvent the screen when it resizes: let the same layout expand, and show one more level
+  of hierarchy on the inner display where it helps (Mail shows list and message side by
+  side when open, one or the other when closed).
+- **Bars move to the side.** On the outer display, and on the inner display in landscape,
+  toolbars, tab bars and navigation controls sit vertically on one edge; the inner display
+  in portrait keeps horizontal bars. System bars do this for you, which is one more reason
+  for native chrome. Layouts must handle the asymmetric content area through safe areas,
+  not fixed padding.
+- **Reserved regions.** The outer camera, the inner camera when active, and the fold when
+  the device is partly open. Alerts, menus, sheets and split views move for them
+  automatically. Custom components use `ReservedRegion` (SwiftUI) or
+  `UIView.ReservedRegion` (UIKit) to keep important content off the fold. In grids,
+  prefer an even number of columns so content divides cleanly at the fold.
+- **Arrangement views.** `ArrangementView` (SwiftUI) and `UIArrangementViewController`
+  (UIKit) hold a primary and a secondary view and arrange them as a split or an overlay by
+  size, orientation and reserved regions. Recipes that place two panes side by side or one
+  over another should map to them; keep navigation containers outside them.
+- **Toolbar items need a title and a symbol**, a visibility priority, and grouping through
+  `ToolbarItemGroup` rather than fixed spacing, because items overflow when the bar is on
+  the side. Keep text-only buttons to a minimum: they stay in a horizontal bar.
+- **Small moves when folding.** Shift only what must move to stay visible and tappable;
+  controls that jump around are hard to find again.
+
+For the design system this means: breakpoint and layout tokens cover both widths, recipes
+declare their compact and expanded arrangement, templates are reviewed at both sizes, and
+the catalog app is checked in the iPhone Duo simulator (Xcode 27.1) at every Device check.
+Apps built with the iOS 27.1 SDK get the vertical bars, so check content adapts before
+shipping a build on it.
+
+Sources: Apple HIG, *Designing for iPhone Duo* (new 9 Sept 2026); Apple, *Three steps to
+make your app shine on iPhone Duo* (developer.apple.com/iphone-duo/prepare).
+
 ---
 
 ## Navigation and the native inventory
@@ -439,4 +480,7 @@ Apple's "maximum font size for the system" wording for the Larger Text label. Ca
 12. Dynamic color applied to brand and status colors, so a user's wallpaper repaints the
     primary action and the error state.
 13. Design reviewed only in the HTML preview, so nobody judged native chrome, motion or
-    haptics before engineering built them. `native-build.md` adds a native gate for this.
+    haptics before engineering built them. `native-build.md` adds the Device check for this,
+    from the Core gate on.
+14. On iPhone Duo, custom top or bottom bars that ignore the side placement, or grids with
+    an odd column count that split a card at the fold.
