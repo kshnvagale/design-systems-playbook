@@ -207,7 +207,7 @@ a company serving 10 million businesses across ~13 products:
 - **NPS surveys plus focus group discussions**, segmented by business unit and by stack
   (React / React Native / Svelte), covering flexibility-vs-restriction, design-to-code
   mapping, onboarding friction, and comparisons to alternative libraries.
-- **Marketing the system internally.** They name "Platform teams don't take additional
+- **Promoting the system internally.** They name "Platform teams don't take additional
   efforts to market the design system well" as one of six root causes of poor adoption,
   and treat release announcements as a real, recurring, deliberately catchy activity.
 - **Branding and merchandise** for the system itself, plus rewards and recognition for
@@ -282,7 +282,7 @@ accounts:
    you expect?"
 4. **Absorbing product-specific components** because one team asked loudly, which
    complicates support and irritates every other team.
-5. **No internal marketing**, so teams simply never learn a component exists.
+5. **No internal promotion**, so teams simply never learn a component exists.
 6. **No support channel**, so early friction becomes "I'll just build my own."
 7. **Design and code drifting apart.** Curtis, asked what breaks first at scale:
    "Probably the divergence of code and design assets and docs across disciplines."

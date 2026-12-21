@@ -25,9 +25,9 @@ this?*
 
 | Answer | What it changes |
 |---|---|
-| Single B2C app | Lean component set, marketing surfaces matter, motion and personality budget |
+| Single B2C app | Lean component set, onboarding and conversion flows matter, motion and personality budget |
 | Single B2B/admin | Data table, filters, bulk actions, dense forms, every async state, keyboard nav |
-| Internal tools | Speed over polish, admin CRUD patterns, skip marketing tier entirely |
+| Internal tools | Speed over polish, admin CRUD patterns |
 | Mix of two or more | Shared core plus per-product composition. Not three systems, not one pretending they are identical |
 
 Red flag: "all three, and they must look identical." They should share tokens and
@@ -147,7 +147,7 @@ model's fight with its own training prior.
 
 ### 8. What already exists that you are not allowed to change?
 
-Ask: *Locked brand colors? A mandated font? An existing marketing site? A component
+Ask: *Locked brand colors? A mandated font? An existing website or app? A component
 library already in the codebase?*
 
 Most systems are constrained before they start. The common one: a brand color that fails
@@ -177,7 +177,7 @@ attached to a mockup.
 The standard resolution when it fails, which you should offer in the same breath so it
 does not read as a rejection of their brand:
 
-- Keep the literal brand hue for large fills, logos, illustration, and marketing surfaces.
+- Keep the literal brand hue for large fills, logos, illustration, and brand moments.
 - Derive the accessible interactive color for text, icons, and links from the same hue
   family. It is a darker step, and for blues and greens usually a more saturated one, but
   for yellows and limes the accessible step is lower in chroma, not higher.
@@ -198,7 +198,7 @@ Ask for artifacts, not adjectives:
 
 > Send me 2-3 products whose look and feel you want to be in the neighborhood of, and 1
 > you specifically do not want to look like. Screenshots or links are better than
-> descriptions. If you have a moodboard, brand guidelines, a marketing site, or existing
+> descriptions. If you have a moodboard, brand guidelines, a website, or existing
 > app screens, send those too.
 
 "Modern and clean" means nothing and everyone says it. A screenshot resolves in seconds
@@ -248,9 +248,9 @@ Ask this, verbatim:
 | Icon size relative to its label | Icon size scale, tied to type roles |
 | Spacing between stacked form fields | Form density |
 
-**The recurring trap:** people send beautiful marketing pages as references for a dense
-internal tool. Marketing and product surfaces follow different rules. Ask which surface
-each reference represents, and if they only sent marketing pages for a product build, say
+**The recurring trap:** people send beautiful landing pages as references for a dense
+internal tool. Landing pages and product screens follow different rules. Ask which surface
+each reference represents, and if they only sent landing pages for a product build, say
 so and ask for product screens too.
 
 **If they have no references**, do not ask them to describe it. Show two or three concrete
@@ -382,13 +382,13 @@ direction, brand guidelines PDF?*
 Then the visual questions: *Do you have an illustration style or library? Photography,
 illustration, 3D, or abstract? Is there an existing brand expression you must match?*
 
-This matters because empty states, onboarding, error pages, and marketing surfaces all
+This matters because empty states, onboarding, and error pages all
 need it, and if it is undecided each team invents their own. It is one of the fastest ways
 a product starts looking like several products.
 
 Also worth asking explicitly: **where is the brand allowed to be loud, and where should it
 be invisible?** Most good products are visually quiet in the working surfaces and
-expressive at the edges (onboarding, empty states, marketing, celebration). Getting that
+expressive at the edges (onboarding, empty states, celebration). Getting that
 boundary stated saves a lot of argument later.
 
 ### 16. Depth: borders or shadows?
@@ -413,7 +413,7 @@ asks. If out of scope, say so explicitly so it is a decision rather than an over
 
 Ask: *Is there a brand typeface? Is it licensed for web and app use?*
 
-Brand typefaces are frequently custom or licensed for print and marketing only, and
+Brand typefaces are frequently custom or licensed for print only, and
 cannot legally ship in a product. Establish this in discovery, not after a type scale is
 built on it. Have a substitute direction ready (a well-matched open-source face) and
 confirm the fallback explicitly rather than silently substituting.

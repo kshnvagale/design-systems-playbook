@@ -9,19 +9,12 @@ foundations + tokens
   -> ASK: do you want page templates? which ones? collect input
   -> PREVIEW 2: page templates, built only from approved components
   -> APPROVAL GATE 2: are the templates right?
-  -> ASK: are marketing surfaces in scope? (see section 3b)
-  -> PREVIEW 3: marketing surfaces, only if they are in scope
-  -> APPROVAL GATE 3: are the surfaces right?
   -> build from scratch per platform -> Storybook / catalog app -> generated skill file
 ```
 
-**Two gates for the product system, plus a third only if marketing surfaces are in
-scope.** Page templates are a separate concern from the system itself. A team that ran
+**Two gates, not one.** Page templates are a separate concern from the system itself. A team that ran
 this with a single gate got templates built in the same pass as the system, before anyone
-had said which pages they wanted or supplied a single screenshot. Marketing surfaces are a
-third concern again, with their own preview and their own gate when they are in scope, and
-skipped entirely when they are not. See `marketing-surfaces.md` for what preview 3
-contains, and section 3b below for the question that decides whether it happens.
+had said which pages they wanted or supplied a single screenshot.
 
 **The HTML comes before React, and it contains everything.** Two separate reasons, and
 both matter:
@@ -404,21 +397,9 @@ constantly.
 
 ---
 
-## 3b. After gate 2: ask before writing any React
+## 3b. After gate 2: re-confirm platforms before writing any component code
 
-Gate 2 passing does not mean "start building." There is one more question, and it has
-real consequences.
-
-> Templates approved. One thing before I write any component code:
->
-> **Do you want marketing surfaces too** (landing page, pricing, blog index), or is
-> this product only? Marketing needs an extended type and spacing scale and its own
-> component set, so it changes what I build, and a yes adds a third preview and a third
-> gate before I am done.
-
-It may already be answered from discovery. Ask it again anyway if it was vague, because
-"we'll need a website at some point" and "the marketing site is in scope" are different
-projects. See `marketing-surfaces.md`.
+Gate 2 passing does not mean "start building" on a stale scope.
 
 Which platforms to build for was settled in discovery (web, iOS, Android, or all). If it
 has changed since, re-confirm it now, because it decides which build guides apply.

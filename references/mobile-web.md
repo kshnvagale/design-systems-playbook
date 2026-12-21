@@ -228,8 +228,7 @@ consequences for the design system specifically:
 
 - **Image components must ship responsive sources** (`srcset`/`sizes`, or a Next.js/framework
   image component) by default, not as an opt-in. A hero image with no responsive sourcing
-  is a guaranteed LCP regression, and heroes are already flagged as the common LCP culprit in
-  `marketing-surfaces.md`.
+  is a guaranteed LCP regression, and a large hero image is usually the LCP element.
 - **INP (Interaction to Next Paint) suffers on low-end Android** specifically. Heavy
   client-side logic in an interactive component (a Combobox filtering a large list on every
   keystroke) should debounce and virtualize by default in the component itself, not be left
@@ -276,7 +275,7 @@ above, since a headless browser will not reproduce it.
 
 - **Fluid body text.** Fixed `rem` body text is simpler and already user-scalable through
   the default font-size setting. Scaling it slightly with the viewport is defensible for
-  editorial and marketing surfaces. Pick deliberately per surface type.
+  editorial and long-form reading surfaces. Pick deliberately per surface type.
 
 ## Common failure modes
 

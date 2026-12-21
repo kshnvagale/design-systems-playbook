@@ -432,7 +432,7 @@ comment.** A loose interface invites hallucination:
 // FRAGILE: allows invalid prop combinations
 interface CardProps {
   title: string;
-  variant?: "informational" | "interactive" | "marketing";
+  variant?: "informational" | "interactive" | "promo";
   href?: string;
   onClick?: () => void;
   badgeText?: string; // valid on some variants, meaningless on others
@@ -446,7 +446,7 @@ compiler becomes the reviewer:
 type CardProps =
   | { variant: "informational"; title: string; badgeText?: string }
   | { variant: "interactive"; title: string; href: string; onClick?: never }
-  | { variant: "marketing"; title: string; badgeText: string };
+  | { variant: "promo"; title: string; badgeText: string };
 ```
 
 **Enforcement should be reactive, not preventive** (the 46-65% first-try / 95-98%

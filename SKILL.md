@@ -15,6 +15,10 @@ and do not propose a build. The routing table below is the index.
 `references/audit.md`. It has its own intake, a reduced discovery scope, and a report
 template. An audit is a valid terminal deliverable, not a prelude to a rebuild.
 
+**Marketing sites and landing pages are out of scope.** This playbook covers product UI.
+If a team later builds a marketing site on the system, it imports the same tokens and
+components and adds its own scale steps on top; it never redefines a token the product uses.
+
 ```
 1. DISCOVER  ->  establish context you cannot observe      references/discovery.md
 2. DECIDE    ->  make the calls, using the tables below    references/*.md
@@ -90,7 +94,6 @@ for components that do not exist.
 | `references/orchestration.md` | Running the build with subagents: what to parallelize, ownership, verification |
 | `references/preview.md` | Two-gate flow: base-system preview, then page templates, and the approval questions |
 | `references/handoff.md` | Storybook definition of done, `PROGRESS.md`, the generated skill file |
-| `references/marketing-surfaces.md` | Landing pages, the brand/product seam, marketing components and token extensions |
 | `references/naming.md` (tokens) | Token grammar and vocabularies, per-platform spellings, agent metadata |
 | `references/token-bindings.md` | How tokens attach to components: bindings files, states, generated binding code, binding gates |
 | `references/native-design.md` | **Native iOS/Android design:** what the OS enforces, native chrome vs brand, type roles to text styles, targets, insets, adaptive layout, native inventory, haptics |
@@ -176,11 +179,7 @@ fields" passes.
 7a. **Ask whether they want page templates, and collect input.** Page list, screenshots,
    references, real content. The answer may be no. Then **HTML preview 2** and
    **approval gate 2**. A template may never introduce a new component. `preview.md`
-7b. **After gate 2, ask before any component code:** are marketing surfaces in scope
-   (`marketing-surfaces.md`)? If marketing is in scope,
-   it gets **HTML preview 3 and approval gate 3** of its own, on the extended scales.
-   Two gates cover the product system; marketing is a third. Then proceed.
-7c. **If iOS or Android is in scope:** build a first native batch of 3-5 atoms, ship the
+7b. **If iOS or Android is in scope:** build a first native batch of 3-5 atoms, ship the
    catalog app, and hold **gate 1b** on a device
    (native feel, largest text size, motion, haptics). Repeat per batch. `native-build.md`,
    `native-design.md`
@@ -240,13 +239,8 @@ this table, apply that test to the row you touched.
 | Where can delight go? | Onboarding, empty states, success, micro-feedback. **Never** on an error, decline, or destructive confirm. |
 | Adding a microinteraction? | Name the uncertainty it resolves for the user. If you cannot, it is decoration. Feedback weight matches stakes. |
 | Ask for the logo? | **Always, explicitly.** SVG, all lockups, and a dark-background version. A one-color logo breaks in dark mode. |
-| Marketing site in scope? | Ask in discovery. Shared primitives, **extended** type and spacing scales, separate component set. `marketing-surfaces.md` |
-| Product type scale for a landing page? | **No.** Product tops out ~40px; marketing needs display roles above that. Extend the scale, never fork it. |
 | Build page templates? | **Ask after gate 1.** Collect page list, screenshots, real content. The answer may be no. |
-| What comes after gate 2? | **Ask:** are marketing surfaces in scope? A yes adds a third preview and gate. `marketing-surfaces.md`, `preview.md` |
 | Track progress how? | `PROGRESS.md` with a checkbox per inventory item. **Orchestrator ticks it, subagents never write to it.** |
-| When do marketing tokens get built? | **With the primitives, in the token phase.** Marketing *components* come later, after the product system is approved. |
-| Marketing components merged with product? | **No.** Separate package importing a shared core. One Button, one icon set, separate organisms. |
 | Ask for component style refs? | **Yes, separately from moodboard.** "Send me buttons, inputs, cards you like." Illustration style is a different question. |
 | Storybook before or after approval? | After. Preview in one HTML file, get a yes, then build Storybook. |
 | Component done when? | It has a story per variant and per state, controls on every prop, a `play` function if interactive, and passes a11y. |
@@ -327,8 +321,6 @@ this table, apply that test to the row you touched.
   steps, and ask which semantic token points at each primitive.
 - **Building page templates before the base system is approved.** They get rebuilt every
   time a component changes, and nobody asked which pages they wanted.
-- **Using the product type and spacing scales for a landing page**, producing a marketing
-  page that reads like an admin screen.
 - **Asking only for illustration references and calling that visual direction.** Component
   styling is a separate ask, and most of the system is components.
 - Building the UI palette and the data-viz palette as one thing.
