@@ -3,52 +3,52 @@
     "$type": "color",
     "background": {
       "canvas": {
-        "$value": "{color.neutral.12}"
+        "$value": "{color.neutral-dark.1}"
       },
       "surface": {
-        "$value": "{color.neutral.10}"
+        "$value": "{color.neutral-dark.2}"
       },
       "accent": {
         "$root": {
-          "$value": "{color.blue.7}"
+          "$value": "{color.brand-dark.9}"
         },
         "hover": {
-          "$value": "{color.blue.8}"
+          "$value": "{color.brand-dark.10}"
         },
         "pressed": {
-          "$value": "{color.blue.8}"
+          "$value": "{color.brand-dark.8}"
         }
       },
       "disabled": {
-        "$value": "{color.neutral.10}"
+        "$value": "{color.neutral-dark.3}"
       }
     },
     "text": {
       "default": {
-        "$value": "{color.neutral.1}"
+        "$value": "{color.neutral-dark.12}"
       },
       "muted": {
-        "$value": "{color.neutral.6}"
+        "$value": "{color.neutral-dark.11}"
       },
       "on-accent": {
-        "$value": "{color.neutral.12}"
+        "$value": "{color.brand-dark.on-9}"
       },
       "danger": {
         "$value": "{color.red.8}"
       },
       "disabled": {
-        "$value": "{color.neutral.9}"
+        "$value": "{color.neutral-dark.9}"
       }
     },
     "border": {
       "default": {
-        "$value": "{color.neutral.11}"
+        "$value": "{color.neutral-dark.6}"
       },
       "accent": {
-        "$value": "{color.blue.7}"
+        "$value": "{color.brand-dark.9}"
       },
       "focus": {
-        "$value": "{color.blue.7}"
+        "$value": "{color.brand-dark.9}"
       }
     }
   }

@@ -1,0 +1,14 @@
+{
+  "$description": "Keyboard script for Button, from the WAI-ARIA APG Button pattern (https://www.w3.org/WAI/ARIA/apg/patterns/button/): Enter and Space activate; a disabled button is skipped by Tab; focus is visible. Run by a11y/check-a11y.mjs against preview/button.html.",
+  "component": "button",
+  "page": "preview/button.html",
+  "pattern": "button",
+  "steps": [
+    { "press": "Tab", "expect": { "focused": "#before" } },
+    { "press": "Tab", "expect": { "focused": "#primary", "focusVisible": true } },
+    { "press": "Enter", "expect": { "activated": "#primary" } },
+    { "press": " ", "expect": { "activated": "#primary" } },
+    { "press": "Tab", "expect": { "focused": "#after" } },
+    { "press": "Shift+Tab", "expect": { "focused": "#primary" } }
+  ]
+}

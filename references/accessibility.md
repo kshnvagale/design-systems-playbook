@@ -58,6 +58,15 @@ Every interactive component gets a Playwright test file that drives the keyboard
 These run in `verify` with the other tests. An agent adding a component writes them from the
 spec table, so they are part of the definition of done in `handoff.md`.
 
+**Runnable in `starter/`.** `a11y/check-a11y.mjs` runs layers 2 and 3 together: axe-core with
+the WCAG 2.0, 2.1 and 2.2 A and AA rules, then the component's keyboard script, in every
+shipped theme. The script is data, `specs/<id>.keyboard.json`, one step per key press with
+what must hold after it (focus, activation, a visible ring), so an agent writes it from the
+spec's keyboard table instead of writing test code. The example Button's script follows the
+[APG Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/). Its tests prove each
+check fails: a label that loses contrast in dark only, a `div` posing as a button, a removed
+focus ring. Composite widgets (tabs, menus, listboxes) add arrow-key and Escape steps the same way.
+
 ---
 
 ## Layer 4: the assistive technology matrix

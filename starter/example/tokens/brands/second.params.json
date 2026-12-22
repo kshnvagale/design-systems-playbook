@@ -1,0 +1,8 @@
+{
+  "$description": "Throwaway second brand for the second-brand test (rebrand.md). Deliberately unlike the real one: another hue family, a serif, square corners, borders and shadows. Gated in CI, never shipped.",
+  "brand": { "seed": "#b4410f" },
+  "neutral": { "hue": 60, "chroma": 0.012 },
+  "type": { "family": ["Source Serif 4", "Georgia", "serif"], "base": 16, "ratio": 1.25 },
+  "radius": 0,
+  "depth": { "border": 1, "shadow": "soft" }
+}
