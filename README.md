@@ -8,6 +8,17 @@ Built for 2026 and beyond: AI agents write a meaningful share of UI code, design
 increasingly in code, and the design tool is a view onto the system rather than its
 database.
 
+## Install
+
+- **claude.ai, the desktop app and Cowork:** run `node tools/package-skill.mjs`, then upload
+  `dist/design-systems-playbook.skill` under Customize > Skills. If the picker accepts only
+  `.zip`, rename the file; it is a zip.
+- **Claude Code:** clone this repository to `~/.claude/skills/design-systems-playbook`, and
+  `git pull` there to update. To use it in one project only, clone it into that project's
+  `.claude/skills/` instead.
+
+An uploaded copy does not update itself: package and upload again after a change.
+
 ## How it loads
 
 `SKILL.md` is the entry point. It routes to `references/` on demand rather than preloading,

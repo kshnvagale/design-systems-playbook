@@ -12,6 +12,10 @@ npm run a11y      # axe-core and the keyboard scripts on Button and Dialog, ever
 npm run mcp       # the example's MCP server on stdio
 ```
 
+If you got this folder from an installed skill, copy it out first, then run
+`npm run skill:build` once before `verify`: the packaged skill leaves out the generated
+`example/agents/`, because an uploaded skill may contain only one `SKILL.md`.
+
 ## What is here
 
 | Tool | Command | Reference it implements |

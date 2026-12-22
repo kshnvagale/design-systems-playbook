@@ -20,6 +20,8 @@ jobs:
           cache-dependency-path: starter/package-lock.json
       - name: Playbook self-check (links, routing, stated sizes)
         run: node tools/check-playbook.mjs
+      - name: Package the skill (upload limits, one SKILL.md)
+        run: node tools/package-skill.mjs
       - name: Starter install
         working-directory: starter
         run: npm ci
