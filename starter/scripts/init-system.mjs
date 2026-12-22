@@ -2,9 +2,12 @@
 // Set up a design-system repo that passes its own checks from the first commit.
 //
 //   node <starter>/scripts/init-system.mjs <target-dir> --name "Acme" --package @acme/ui [--skill acme-ui]
+//       [--platforms web,ios,android] [--android-package com.acme.ds.tokens]
 //
 // Copies the tools and the example system to the repo root, writes package.json with commands that
 // point at the root, and adds CLAUDE.md, PROGRESS.md, eslint.config.js and a GitHub Actions workflow.
+// --platforms limits the generated token files (default: all three). Change it later in
+// registry/registry.json `system.platforms`, then run tokens:build.
 // Never overwrites: if any file it would write exists, it lists them and writes nothing.
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync, copyFileSync } from 'node:fs';
@@ -14,15 +17,19 @@ import { fileURLToPath } from 'node:url';
 
 const starter = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TOOLS = ['scripts', 'a11y', 'mcp', 'schemas', 'eslint-plugin', 'codemods', 'coverage'];
-const SYSTEM = ['tokens', 'specs', 'preview', 'registry', 'skill', 'build'];
+const SYSTEM = ['tokens', 'specs', 'preview', 'registry', 'skill'];
 
 const [target, ...rest] = process.argv.slice(2);
 const opts = {};
 for (let i = 0; i < rest.length; i += 2) opts[rest[i].replace(/^--/, '')] = rest[i + 1];
 const { name, package: pkg } = opts;
+const platforms = (opts.platforms ?? 'web,ios,android').split(',');
+const androidPackage = opts['android-package'];
+const platformsOk = platforms.every((p) => ['web', 'ios', 'android'].includes(p));
+const androidOk = !('android-package' in opts) || (platforms.includes('android') && /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(androidPackage ?? ''));
 const skill = opts.skill ?? pkg?.replace(/^@/, '').replace('/', '-');
-if (!target || target.startsWith('--') || !name || !/^@[a-z0-9-]+\/[a-z0-9-]+$/.test(pkg ?? '') || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(skill)) {
-  console.error('usage: init-system.mjs <target-dir> --name "Acme" --package @acme/ui [--skill acme-ui]');
+if (!target || target.startsWith('--') || !name || !/^@[a-z0-9-]+\/[a-z0-9-]+$/.test(pkg ?? '') || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(skill) || !platformsOk || !androidOk) {
+  console.error('usage: init-system.mjs <target-dir> --name "Acme" --package @acme/ui [--skill acme-ui] [--platforms web,ios,android] [--android-package com.acme.ds.tokens]');
   process.exit(2);
 }
 
@@ -40,7 +47,8 @@ plan.set('.github/workflows/verify.yml', { text: template('verify.yml') });
 plan.set('src/components/.gitkeep', { text: '' });
 
 const registry = JSON.parse(readFileSync(join(starter, 'example/registry/registry.json'), 'utf8').replaceAll('@brand/ui', pkg));
-Object.assign(registry.system, { name, skill });
+Object.assign(registry.system, { name, skill, platforms, ...(androidPackage ? { androidPackage } : {}) });
+// build/ is generated for the chosen platforms below, not copied.
 plan.set('registry/registry.json', { text: JSON.stringify(registry, null, 2) + '\n' });
 
 const resolver = JSON.parse(readFileSync(join(starter, 'example/tokens/design-system.resolver.json'), 'utf8'));
@@ -72,7 +80,7 @@ plan.set('package.json', {
 });
 
 const generated = ['AGENTS.md', `.agents/skills/${skill}`, `.claude/skills/${skill}`];
-const taken = [...plan.keys(), ...generated].filter((p) => existsSync(join(target, p)));
+const taken = [...plan.keys(), 'build', ...generated].filter((p) => existsSync(join(target, p)));
 if (taken.length) {
   console.error(`nothing written: these already exist in ${target}\n  ` + taken.join('\n  '));
   process.exit(1);
@@ -85,5 +93,7 @@ for (const [rel, f] of plan) {
 const ignore = join(target, '.gitignore');
 const lines = existsSync(ignore) ? readFileSync(ignore, 'utf8') : '';
 if (!/^\/?node_modules\/?$/m.test(lines)) writeFileSync(ignore, `${lines}${lines && !lines.endsWith('\n') ? '\n' : ''}node_modules/\n`);
+execFileSync('node', ['scripts/build-tokens.mjs', '.'], { cwd: target, stdio: 'inherit' });
 execFileSync('node', ['scripts/generate-skill.mjs', '.', '--repo'], { cwd: target, stdio: 'inherit' });
 console.log(`${name} is set up in ${target}. Next: npm install, npm run verify, then commit everything, package-lock.json included.`);
+if (platforms.includes('android') && !androidPackage) console.log('The Android token files use the placeholder package com.brand.ds.tokens. Set system.androidPackage in registry/registry.json, then run npm run tokens:build.');

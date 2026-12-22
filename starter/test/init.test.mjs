@@ -48,3 +48,26 @@ test('init never overwrites, and writes nothing when it refuses', () => {
   rmSync(d, { recursive: true });
   assert.equal(init(fresh(), '--name', 'Acme').status, 2);
 });
+
+test('--platforms web writes no native token files, and a platform can be added later', () => {
+  const d = fresh();
+  assert.equal(init(d, ...ACME, '--platforms', 'web').status, 0);
+  assert.deepEqual(readdirSync(join(d, 'build')).sort(), ['resolved', 'web']);
+  const tokens = (...a) => spawnSync('node', ['scripts/build-tokens.mjs', '.', ...a], { cwd: d, encoding: 'utf8' });
+  assert.equal(tokens('--check').status, 0);
+  editJson(join(d, 'registry/registry.json'), (o) => { Object.assign(o.system, { platforms: ['web', 'android'], androidPackage: 'com.acme.ds.tokens' }); });
+  assert.match(tokens('--check').stderr, /missing android\//);
+  assert.equal(tokens().status, 0);
+  assert.match(readFileSync(join(d, 'build/android/DsTokens.kt'), 'utf8'), /^package com\.acme\.ds\.tokens$/m);
+  editJson(join(d, 'registry/registry.json'), (o) => { o.system.platforms = ['web']; });
+  assert.match(tokens('--check').stderr, /orphan android\//);
+  tokens();
+  assert.ok(!existsSync(join(d, 'build/android')), 'a dropped platform is deleted');
+  assert.equal(tokens('--check').status, 0);
+});
+
+test('init rejects an unknown platform and a bad Android package', () => {
+  assert.equal(init(fresh(), ...ACME, '--platforms', 'web,windows').status, 2);
+  assert.equal(init(fresh(), ...ACME, '--android-package', 'Acme').status, 2);
+  assert.equal(init(fresh(), ...ACME, '--platforms', 'web', '--android-package', 'com.acme.ds').status, 2);
+});

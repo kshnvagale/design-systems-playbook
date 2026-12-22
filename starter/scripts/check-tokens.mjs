@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 // Token gates (token-bindings.md N1-N3, plus the foundations contrast audit).
 //
-//   node scripts/check-tokens.mjs <system-dir>
+//   node scripts/check-tokens.mjs <system-dir> [--show-disabled]
 //
 // N1  name grammar: closed vocabularies, lowercase, one hyphen-joined word per segment, depth cap
 // N2  every semantic token has a $description
 // N3  every $deprecated token names a replacement that exists
 // A1  every alias resolves, no cycles; semantic tokens alias, never hold raw values
 // A2  every primitive is used by at least one semantic token ("which semantic token uses this?")
-// C1  contrast in every context: text 4.5:1 and icon/border-focus 3:1 against the surfaces they sit on
+// C1  contrast in every context: text 4.5:1 and icon/border-focus 3:1 against the surfaces they sit on;
+//     disabled is exempt in WCAG 1.4.3, so it is counted, and listed with --show-disabled
 //
 // Vocabularies are naming.md's starting set. Extend them in <system-dir>/tokens/vocabulary.json
 // ({ "property": [...], "role": [...] }) rather than editing this file.
@@ -135,8 +136,8 @@ export function checkTokens(dir) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const dir = process.argv[2];
   const { errors, warnings } = checkTokens(dir);
-  for (const w of warnings) console.warn('warn  ' + w);
+  if (process.argv.includes('--show-disabled')) for (const w of warnings) console.warn('info  ' + w);
   for (const e of errors) console.error('error ' + e);
   if (errors.length) process.exit(1);
-  console.log(`token gates ok (${warnings.length} warnings)`);
+  console.log(`token gates ok (${warnings.length} disabled pairs below the ratio, exempt in WCAG 1.4.3; --show-disabled lists them)`);
 }

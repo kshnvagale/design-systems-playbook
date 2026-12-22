@@ -77,7 +77,7 @@ says so with `"brand": "fixed"` and a reason, or the second-brand gate fails it.
 ## Setting up a real repo
 
 ```
-node <path-to>/starter/scripts/init-system.mjs <repo> --name "Acme" --package @acme/ui
+node <path-to>/starter/scripts/init-system.mjs <repo> --name "Acme" --package @acme/ui --platforms web
 cd <repo> && npm install && npm run verify
 ```
 
@@ -87,9 +87,15 @@ root, the example system to replace, npm scripts pointing at the root, `PROGRESS
 `eslint.config.js` and `.github/workflows/verify.yml`. If any of those files exists it lists them
 and writes nothing. Commit `package-lock.json`; the workflow installs from it.
 
+`--platforms` picks which token files are generated: `web`, `ios`, `android`, comma-separated, all
+three if left out. Pass `--android-package com.acme.ds.tokens` with Android. To change either
+later, edit `system.platforms` or `system.androidPackage` in `registry/registry.json` and run
+`npm run tokens:build`; it also deletes the output of a platform you drop.
+
 Then:
 
-1. Make the `verify` job a required check on the main branch.
+1. Make the `verify` job a required check on the main branch. On a private repo this needs a
+   paid GitHub plan (`projects.md`, "Setup, once").
 2. Components go in `src/components/<id>/`, one folder per registry id. For native, add
    `--native <dir>` to the `progress:check` script.
 3. Add types and tests to `verify` when the first component lands (`build-architecture.md`).

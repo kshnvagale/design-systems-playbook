@@ -32,8 +32,9 @@ that machine's settings, hooks included, but starts without the project's memory
 
 ## Setup, once
 
-1. Create a repo for the design system, install the Claude GitHub App on it, and add only that
-   repo to the project.
+1. Create a repo for the design system with a README, so it has a main branch. An empty repo
+   cannot take a pull request; if yours is empty, push a README to main first. Then
+   install the Claude GitHub App on it, and add only that repo to the project.
 2. Commit the playbook into it, so every thread uses the same version. Write the version in
    the commit message. Do not also upload it to the account, or there are two copies to keep in
    step:
@@ -44,15 +45,24 @@ that machine's settings, hooks included, but starts without the project's memory
    ```
 3. Set up the repo, then install, verify and commit everything:
    ```bash
-   node .claude/skills/design-systems-playbook/starter/scripts/init-system.mjs . --name "Acme" --package @acme/ui
+   node .claude/skills/design-systems-playbook/starter/scripts/init-system.mjs . --name "Acme" --package @acme/ui --platforms web
    npm install && npm run verify
    ```
    It adds the tools, the example system, `CLAUDE.md`, `PROGRESS.md` and a GitHub Actions
-   workflow (`starter/README.md`). It never overwrites a file.
-4. On GitHub, make the `verify` check required on the main branch, then open a pull request
-   with a raw hex in `src/` and watch it fail. A gate nobody has seen fail proves nothing.
-5. Paste the project instructions below into Project settings.
-6. Connect the reference sources the style board will use (`style-board.md`) to the claude.ai
+   workflow (`starter/README.md`). It never overwrites a file. `--platforms` takes `web`, `ios`
+   and `android`, comma-separated; leave it out for all three. With Android, add
+   `--android-package com.acme.ds.tokens`.
+4. Open the setup pull request and prove the check works in that same pull request: push a
+   commit with a raw hex in a file in `src/`, see `verify` fail, then push a commit that removes
+   it and see `verify` pass. A gate nobody has seen fail proves nothing.
+5. Merge it, then make the `verify` check required on the main branch in the repo's GitHub
+   settings. GitHub offers this on public repos on every plan, and on private repos only on a
+   paid plan
+   ([protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)).
+   Without it, a red check does not stop a merge: whoever merges looks for the green check.
+6. Paste the project instructions below into Project settings. Do this before the first thread if
+   threads are doing the setup.
+7. Connect the reference sources the style board will use (`style-board.md`) to the claude.ai
    account. Threads get connectors from there.
 
 ### Project instructions to paste
@@ -62,8 +72,10 @@ This project builds our design system in the repo <owner/repo>, following the
 design-systems-playbook skill in .claude/skills/. Read its references/projects.md first.
 
 Start of every thread
-- Read PROGRESS.md and design/direction.md on main before doing anything.
-- If the gate your task depends on is not passed in PROGRESS.md on main, stop and say so.
+- Read PROGRESS.md and design/direction.md on main before doing anything. The setup pull request
+  creates the first and the Direction gate creates the second. Until then, carry on without them.
+- Setup and discovery depend on no gate. For any other task, if the gate it depends on
+  is not passed in PROGRESS.md on main, stop and say so.
 
 Who writes what
 - One lead thread per phase. Only the lead edits tokens, the registry, bindings, specs,
@@ -149,7 +161,8 @@ In cloud threads it does nothing, silently. What replaces it:
 
 - **`npm run verify`** in every thread, because the project instructions say so. This is
   advice, and a thread can skip it.
-- **The same command in GitHub Actions**, required to merge. This is the gate.
+- **The same command in GitHub Actions**, required to merge. This is the gate. On a private repo
+  without a paid GitHub plan it cannot be required, so the person checks it is green first.
 - **`scripts/check-progress.mjs`**, which fails a pull request that contains component code
   before its gate has passed. In CI it reads the approvals from the main branch, so one change
   cannot approve a gate and use it. It cannot tell who typed `passed`, which is why the person
