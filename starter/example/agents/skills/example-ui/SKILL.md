@@ -57,7 +57,7 @@ Every component that exists. Nothing else does.
 
 | Component | Layer | Status | Variants | Use for |
 |---|---|---|---|---|
-| button | atom | stable | variant: primary; size: md | Triggers an action that changes state. Not for navigation. |
+| button | atom | beta | variant: primary; size: md | Triggers an action that changes state. Not for navigation. |
 | dialog | organism | beta |  | Interrupts the user to confirm or collect one decision before they continue. |
 
 ## Semantic tokens

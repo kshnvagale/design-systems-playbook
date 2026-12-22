@@ -23,7 +23,12 @@ test('a new repo passes its own gates from the first run', () => {
     assert.ok(scripts.verify.includes(s), `${s} is not in verify`);
   }
   for (const f of ['AGENTS.md', '.agents/skills/acme-ui/SKILL.md', '.claude/skills/acme-ui/SKILL.md', '.github/workflows/verify.yml']) assert.ok(existsSync(join(d, f)), f);
-  assert.ok(!readFileSync(join(d, 'registry/registry.json'), 'utf8').includes('@brand/'));
+  const registry = readFileSync(join(d, 'registry/registry.json'), 'utf8');
+  assert.ok(!registry.includes('@brand/'));
+  for (const c of JSON.parse(registry).components) {
+    assert.equal(c.status, 'beta', `${c.id} starts with a status nobody approved`);
+    assert.deepEqual(c.a11y.tested, [], `${c.id} starts with accessibility passes nobody ran`);
+  }
 });
 
 test('--repo --check fails on a stale skill copy and on a CLAUDE.md that does not import AGENTS.md', () => {
