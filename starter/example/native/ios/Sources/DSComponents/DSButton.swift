@@ -30,8 +30,10 @@ public struct DSButtonStyle: ButtonStyle {
             .font(t.font)
             .foregroundStyle(t.labelColor)
             .padding(.horizontal, t.paddingInline)
+            .padding(.vertical, t.paddingBlock)
             .frame(minHeight: t.minHeight)
             .background(shape.fill(t.background))
+            .background { DSShadowLayers(t.shadows, in: shape) }
             .overlay(shape.strokeBorder(t.borderColor, lineWidth: t.borderWidth))
             .overlay {
                 if let ring = t.focusRing {
@@ -41,11 +43,14 @@ public struct DSButtonStyle: ButtonStyle {
             // The hit area is space around the button, never a taller button (skill trap).
             .frame(minWidth: t.hitArea, minHeight: t.hitArea)
             .contentShape(Rectangle())
+            // Fades of colour only, so they stay on under Reduce Motion.
+            .animation(t.motion, value: state)
     }
 
     private struct Resolved {
         let font: Font, labelColor: Color, background: Color, borderColor: Color
-        let radius: CGFloat, borderWidth: CGFloat, paddingInline: CGFloat, minHeight: CGFloat, hitArea: CGFloat
+        let radius: CGFloat, borderWidth: CGFloat, paddingInline: CGFloat, paddingBlock: CGFloat, minHeight: CGFloat, hitArea: CGFloat
+        let shadows: [DSShadow], motion: Animation
         let focusRing: (color: Color, width: CGFloat)?
 
         init(variant v: DSButtonVariant, size s: DSButtonSize, state st: DSButtonState) {
@@ -56,6 +61,9 @@ public struct DSButtonStyle: ButtonStyle {
             radius = DSButtonTokens.containerRadius(variant: v, size: s, state: st)
             borderWidth = DSButtonTokens.containerBorderWidth(variant: v, size: s, state: st)
             paddingInline = DSButtonTokens.containerPaddingInline(variant: v, size: s, state: st)
+            paddingBlock = DSButtonTokens.containerPaddingBlock(variant: v, size: s, state: st)
+            shadows = DSButtonTokens.containerElevation(variant: v, size: s, state: st)
+            motion = DSButtonTokens.containerMotion(variant: v, size: s, state: st)
             minHeight = DSButtonTokens.containerMinHeight(variant: v, size: s, state: st)
             hitArea = DSButtonTokens.containerMinHitArea(variant: v, size: s, state: st)
             if let c = DSButtonTokens.focusRingColor(variant: v, size: s, state: st),

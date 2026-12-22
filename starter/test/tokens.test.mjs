@@ -51,8 +51,14 @@ test('A1 fails a semantic token holding a raw value, and an unresolved alias', (
 });
 
 test('A2 fails a primitive no semantic token uses', () => {
-  const d = fixture((d) => editJson(join(d, 'tokens', 'primitives.json'), (o) => { o.color.red['3'] = { $value: '#ffdcd8' }; }));
-  assert.ok(has(checkTokens(d).errors, 'A2 color.red.3'));
+  const d = fixture((d) => editJson(join(d, 'tokens', 'primitives.json'), (o) => {
+    o.color.red['3'] = { $value: '#ffdcd8' };
+    o.color.teal = { 3: { $value: '#ccf5ee' } };
+    o.space['20'] = { $value: { value: 20, unit: 'px' } };
+  }));
+  const { errors } = checkTokens(d);
+  assert.ok(has(errors, 'A2 color.teal.3') && has(errors, 'A2 space.20'));
+  assert.ok(!has(errors, 'A2 color.red.3'), 'a ramp in use may keep its other steps');
 });
 
 test('C1 fails a text pair under 4.5:1, in dark only', () => {
@@ -76,4 +82,30 @@ test('primitives never reach the web output', () => {
   assert.ok(!css.includes('--ds-color-brand-') && !css.includes('--ds-color-neutral-'));
   assert.ok(css.includes('--ds-space-inset-md: 0.75rem'), 'spacing compiles to rem');
   assert.ok(css.includes('--ds-radius-control: 8px'), 'radius stays px');
+});
+
+test('A1 checks the value a token has on one platform', () => {
+  const at = (v) => checkTokens(fixture((d) => editJson(sem(d), (o) => { o.size.target.min.$extensions['org.design-systems-playbook'].platforms = v; }))).errors;
+  assert.ok(at({ android: '{size.49}' }).some((e) => e.startsWith('A1 size.target.min') && e.includes('{size.49}')));
+  assert.ok(at({ android: { value: 48, unit: 'px' } }).some((e) => e.includes('is raw')));
+  assert.ok(at({ windows: '{size.48}' }).some((e) => e.includes('"windows"')));
+});
+
+test('C1 does not hold on-accent text against a pale accent fill', () => {
+  const d = fixture((d) => {
+    editJson(sem(d), (o) => { o.color.background.accent.subtle = { $value: '{color.neutral.3}', $description: 'Pale accent fill. Carries accent text.' }; });
+  });
+  assert.deepEqual(checkTokens(d).errors.filter((e) => e.startsWith('C1')), []);
+});
+
+test('the designer tool gets its token files, once one is chosen', () => {
+  const at = (tool) => build(fixture((d) => editJson(join(d, 'registry', 'registry.json'), (o) => { if (tool) o.system.designTool = tool; })));
+  assert.ok(!Object.keys(at()).some((f) => /^(figma|elyx)\//.test(f)));
+  const figma = JSON.parse(at('figma')['figma/default-dark.json']);
+  assert.equal(figma.color['background/canvas'].$value.hex, '#121212');
+  assert.equal(figma.type['label/md/font-family'].$value, 'Inter');
+  const elyx = at('elyx');
+  assert.match(elyx['elyx/tokens/colors.elyx'], /import "\.\/colors\.dark\.elyx" as dark[\s\S]*@variants\(dark\.colors-dark\)\nexport colors = tokens \{/);
+  assert.match(elyx['elyx/tokens/lengths.android.elyx'], /@context\(platform=android\)[\s\S]*target-min: 48px/);
+  assert.throws(() => at('sketch'), /designTool/);
 });

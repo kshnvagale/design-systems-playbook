@@ -23,7 +23,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
-import { loadTokens, contextsOf, contextLabel, resolve, hexOf, readJson } from './lib/tokens.mjs';
+import { loadTokens, contextsOf, contextLabel, resolve, hexOf, readJson, flatFor, platformValues } from './lib/tokens.mjs';
 
 export const HARD_RULES = (where) => `- The design system is defined in \`${where}\`. That is the source of truth.
 - Fetch component APIs, props, variants, and tokens FROM it. Do not infer them from screenshots, memory, or another project.
@@ -39,6 +39,9 @@ const fmt = (type, v) => {
   if (type === 'dimension') return typeof v === 'object' ? `${v.value}${v.unit}` : String(v);
   if (type === 'shadow') return Array.isArray(v) && !v.length ? 'none' : 'shadow';
   if (type === 'typography') return `${(Array.isArray(v.fontFamily) ? v.fontFamily[0] : v.fontFamily)} ${fmt('dimension', v.fontSize)}/${v.lineHeight} ${v.fontWeight}`;
+  if (type === 'transition') return [v.duration, v.timingFunction, v.delay].filter(Boolean).map((x) => (Array.isArray(x) ? fmt('cubicBezier', x) : fmt('duration', x))).join(' ');
+  if (type === 'duration') return typeof v === 'object' ? `${v.value}${v.unit}` : String(v);
+  if (type === 'cubicBezier') return `cubic-bezier(${v.join(', ')})`;
   return typeof v === 'object' ? JSON.stringify(v) : String(v);
 };
 
@@ -112,6 +115,8 @@ export function generateSkill(dir) {
   const byCtx = combos.map((sel) => loadTokens(dir, sel));
   let t = `${GEN}\n\n# Token values\n\nValues per shipped context, for checking a render. Code uses the name, never the value.\n\n| Token | Type | ${labels.join(' | ')} |\n|---|---|${labels.map(() => '---|').join('')}\n`;
   for (const n of semantic) t += `| \`${n}\` | ${flat[n].$type} | ${byCtx.map((f) => md(fmt(f[n].$type, resolve(f, n)))).join(' | ')} |\n`;
+  const own = semantic.flatMap((n) => Object.keys(platformValues(flat[n])).sort().map((p) => `| \`${n}\` | ${p} | ${md(fmt(flat[n].$type, resolve(flatFor(flat, p), n)))} |\n`));
+  if (own.length) t += `\n## Different on one platform\n\nThe name is the same; the generated code already carries the right value.\n\n| Token | Platform | Value |\n|---|---|---|\n${own.join('')}`;
   files[`${base}/references/tokens.md`] = t;
 
   // ---- AGENTS.md: the router

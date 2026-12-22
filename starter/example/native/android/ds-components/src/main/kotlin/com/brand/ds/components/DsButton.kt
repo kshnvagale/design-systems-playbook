@@ -1,5 +1,6 @@
 package com.brand.ds.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.brand.ds.components.support.dsShadow
 import com.brand.ds.tokens.DsButtonSize
 import com.brand.ds.tokens.DsButtonState
 import com.brand.ds.tokens.DsButtonTokens
@@ -59,8 +61,16 @@ fun DsButton(
     val colors = DsTheme.colors
     val t = DsButtonTokens
     val shape = RoundedCornerShape(t.containerRadius(variant, size, state))
+    // Fades of colour only, so they stay on when the user removes animations.
+    val motion = t.containerMotion(variant, size, state)
+    val background by animateColorAsState(t.containerBackground(colors, variant, size, state), motion.spec(), label = "background")
+    val labelColor by animateColorAsState(t.labelColor(colors, variant, size, state), motion.spec(), label = "label")
     val ringColor = t.focusRingColor(colors, variant, size, state)
     val ringWidth = t.focusRingBorderWidth(variant, size, state)
+
+    // Compose draws a 0.dp border as a hairline, so no width means no border.
+    val borderWidth = t.containerBorderWidth(variant, size, state)
+    val border = if (borderWidth > 0.dp) Modifier.border(borderWidth, t.containerBorderColor(colors, variant, size, state), shape) else Modifier
 
     // The hit area is space around the button, never a taller button.
     Box(
@@ -76,14 +86,15 @@ fun DsButton(
         }
         Box(
             modifier = ring
+                .dsShadow(t.containerElevation(colors, variant, size, state), shape)
                 .clip(shape)
-                .background(t.containerBackground(colors, variant, size, state), shape)
-                .border(t.containerBorderWidth(variant, size, state), t.containerBorderColor(colors, variant, size, state), shape)
+                .background(background, shape)
+                .then(border)
                 .defaultMinSize(minHeight = t.containerMinHeight(variant, size, state))
-                .padding(horizontal = t.containerPaddingInline(variant, size, state)),
+                .padding(horizontal = t.containerPaddingInline(variant, size, state), vertical = t.containerPaddingBlock(variant, size, state)),
             contentAlignment = Alignment.Center,
         ) {
-            BasicText(text = text, style = t.labelTypography(variant, size, state).copy(color = t.labelColor(colors, variant, size, state)))
+            BasicText(text = text, style = t.labelTypography(variant, size, state).copy(color = labelColor))
         }
     }
 }

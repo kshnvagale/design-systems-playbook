@@ -2,7 +2,8 @@
   "component": "button",
   "version": "1.0.0",
   "web": {
-    "base": { "display": "inline-flex", "align-items": "center", "justify-content": "center", "cursor": "pointer" }
+    "base": { "display": "inline-flex", "align-items": "center", "justify-content": "center", "cursor": "pointer" },
+    "hitArea": true
   },
   "options": {
     "variant": { "values": ["primary"], "default": "primary" },
@@ -30,6 +31,8 @@
     { "part": "container", "property": "border-color", "when": { "variant": "primary" }, "token": "color.border.accent" },
     { "part": "container", "property": "elevation", "token": "elevation.shadow.control" },
     { "part": "container", "property": "padding-inline", "when": { "size": "md" }, "token": "space.inset.md" },
+    { "part": "container", "property": "padding-block", "when": { "size": "md" }, "token": "space.inset.sm" },
+    { "part": "container", "property": "motion", "token": "motion.control.fade" },
     { "part": "container", "property": "min-height", "when": { "size": "md" }, "token": "size.control.md" },
     { "part": "container", "property": "min-hit-area", "token": "size.target.min" },
     { "part": "focus-ring", "property": "color", "state": "focus", "token": "color.border.focus" },

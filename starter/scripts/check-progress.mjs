@@ -9,13 +9,17 @@
 // G3  gates pass in order: Direction, Foundations, Core, System, Templates
 // G4  no component code before its gate: core components need Core on web and Foundations on
 //     native (the first native batch is what the Core gate judges); every other one needs System
+// G5  when the registry names a design tool (system.designTool), each ticked component under Build
+//     says "design: yes" or "design: no" (handoff.md). "no" passes, because the design version is
+//     made after the code merges, and is counted in the summary so it is not forgotten
 //
 // With --base, G4 reads the approvals from PROGRESS.md at that ref, so a pull request cannot
 // approve a gate and use the approval in the same change. No PROGRESS.md there means nothing is
 // approved. What this cannot know is who typed "passed": the person approves by merging that change.
 //
 // --web expects one folder per component, named by registry id (default src/components).
-// --native expects files named after the component, such as DSButton.swift or DsButton.kt.
+// --native expects files named after the component, such as DSButton.swift or DsButton.kt. Code that
+// several components share goes in a folder called support, which is not read as a component.
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -56,12 +60,28 @@ export function checkGates({ gates }) {
   return errors;
 }
 
+// Component lines are the checkboxes whose first words are a registry id: "- [x] Icon Button  design: yes".
+export function checkDesign(text, ids, designTool) {
+  const errors = [];
+  const waiting = [];
+  const section = text.split(/^## /m).find((s) => /^Build\s*$/m.test(s.split('\n')[0])) ?? '';
+  for (const [, tick, rest] of section.matchAll(/^\s*- \[([ xX])\] (.+)$/gm)) {
+    const id = rest.split(/\s{2,}|\s+\w+:/)[0].replaceAll('`', '').trim().toLowerCase().replaceAll(' ', '-');
+    if (!ids.includes(id) || tick === ' ') continue;
+    const value = rest.match(/\bdesign:\s*(\S+)/)?.[1];
+    if (value && !designTool) errors.push(`G5 ${id}: has a design entry, but system.designTool in the registry names no tool`);
+    else if (designTool && !['yes', 'no'].includes(value)) errors.push(`G5 ${id}: ticked without "design: yes" or "design: no"; the library is in ${designTool}`);
+    else if (value === 'no') waiting.push(id);
+  }
+  return { errors, waiting };
+}
+
 const visible = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => !f.startsWith('.')) : []);
 
 function nativeFiles(dir, acc = []) {
   for (const f of visible(dir)) {
     const p = join(dir, f);
-    if (statSync(p).isDirectory()) nativeFiles(p, acc);
+    if (statSync(p).isDirectory()) f.toLowerCase() !== 'support' && nativeFiles(p, acc);
     else if (/\.(swift|kt)$/.test(f) && !/(Tokens|Tests?)\.(swift|kt)$/.test(f)) acc.push(p);
   }
   return acc;
@@ -134,13 +154,17 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       : { gates: {}, core: [] };
   }
   const registry = join(dir, 'registry', 'registry.json');
-  const ids = existsSync(registry) ? (JSON.parse(readFileSync(registry, 'utf8')).components ?? []).map((c) => c.id) : [];
+  const { components: entries = [], system } = existsSync(registry) ? JSON.parse(readFileSync(registry, 'utf8')) : {};
+  const ids = entries.map((c) => c.id);
   const web = (opts.web.length ? opts.web : ['src/components']).map((d) => join(dir, d));
   const components = componentsIn({ web, native: opts.native.map((d) => join(dir, d)), ids });
   errors.push(...checkCode(approvals, components).map((e) => (base ? `${e} on ${base}` : e)));
 
+  const design = checkDesign(readFileSync(file, 'utf8'), ids, system?.designTool);
+  errors.push(...design.errors);
+
   for (const e of errors) console.error('error ' + e);
   if (errors.length) process.exit(1);
   const done = GATES.filter((g) => progress.gates[g].status === 'passed');
-  console.log(`progress check ok (passed: ${done.join(', ') || 'none'}; ${components.length} component paths)`);
+  console.log(`progress check ok (passed: ${done.join(', ') || 'none'}; ${components.length} component paths${design.waiting.length ? `; not in the design library yet: ${design.waiting.join(', ')}` : ''})`);
 }

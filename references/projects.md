@@ -51,7 +51,9 @@ that machine's settings, hooks included, but starts without the project's memory
    It adds the tools, the example system, `CLAUDE.md`, `PROGRESS.md` and a GitHub Actions
    workflow (`starter/README.md`). It never overwrites a file. `--platforms` takes `web`, `ios`
    and `android`, comma-separated; leave it out for all three. With Android, add
-   `--android-package com.acme.ds.tokens`.
+   `--android-package com.acme.ds.tokens`. If discovery later changes the platforms, edit
+   `system.platforms` in `registry/registry.json` and run `npm run tokens:build`. The Swift and
+   Gradle projects come later: see "Native" below.
 4. Open the setup pull request and prove the check works in that same pull request: push a
    commit with a raw hex in a file in `src/`, see `verify` fail, then push a commit that removes
    it and see `verify` pass. A gate nobody has seen fail proves nothing.
@@ -62,8 +64,9 @@ that machine's settings, hooks included, but starts without the project's memory
    Without it, a red check does not stop a merge: whoever merges looks for the green check.
 6. Paste the project instructions below into Project settings. Do this before the first thread if
    threads are doing the setup.
-7. Connect the reference sources the style board will use (`style-board.md`) to the claude.ai
-   account. Threads get connectors from there.
+7. Connect the reference sources the style board will use to the claude.ai account, because
+   threads get connectors from there. Mobbin also needs a sign-in and three allowed hosts
+   (`style-board.md`, "Setting up Mobbin").
 
 ### Project instructions to paste
 
@@ -80,8 +83,10 @@ Start of every thread
 Who writes what
 - One lead thread per phase. Only the lead edits tokens, the registry, bindings, specs,
   generated files, names and PROGRESS.md.
-- A component thread edits only its own components' folders, keyboard scripts and preview pages. If something is missing, report the
-  gap and stop. Do not invent it.
+- A component thread edits only its own components' files: source, tests, keyboard script and
+  preview page, on each platform it builds. If something is missing, report the gap and stop. Do
+  not invent it.
+- The lead adds each merged component to the designer library, if we chose one.
 - Phases run one after another. Only components, their stories and research run in parallel,
   two threads at a time until I say otherwise.
 
@@ -95,7 +100,9 @@ Gates
 Finishing
 - Hooks do not run in cloud threads. Run npm run verify and paste its result.
 - Commit and push often. One pull request per thread. I merge.
-- If iOS cannot be built here, say so and leave the pull request in draft.
+- If iOS could not be built, say so in the pull request, list what to run on a Mac, and add it to
+  Open gaps in PROGRESS.md. That does not hold back the merge. The iOS Device check stays open
+  until someone has built it.
 ```
 
 ### Updating the playbook later
@@ -119,14 +126,18 @@ Do not rerun the setup command; it refuses, because the files exist.
    ```
 3. Carry those changes to the root:
    - **Tools** (`scripts/`, `a11y/`, `mcp/`, `schemas/`, `eslint-plugin/`, `codemods/`,
-     `coverage/`): copy each changed file over the root copy, except `init-system.mjs`. If your
-     team edited the root copy, such as the ramp tables in `generate-foundations.mjs`, apply the
-     change by hand and keep the edit.
+     `coverage/`): copy each changed or new file over the root copy, except `init-system.mjs`
+     and `add-native.mjs`, which run from the skill folder. If your team edited the root copy,
+     such as the ramp tables in `scripts/lib/foundations.mjs`, apply the change by hand and keep
+     the edit.
+   - **Generated code can change shape** when `build-tokens.mjs` or its libraries do. Look at the
+     diff in `build/`, and at each native component that calls the generated functions.
    - **`templates/verify.yml`**: the same, to `.github/workflows/verify.yml`.
    - **`package.json`**: install the changed dependency versions with `npm i -D`. Keep your
      scripts.
    - **`example/`**: never copy it over your tokens, specs or registry. Read the change and
-     apply it only if it fixes something you still use from the example.
+     apply it only if it fixes something you still use from the example. The Gradle and Swift
+     project files that `add-native.mjs` copied come from `example/native/`: carry fixes to those.
 4. Run `npm run tokens:build`, `npm run verify` and `npm run a11y`, and commit the result.
 5. If "Project instructions to paste" changed, paste the new block into Project settings.
 
@@ -148,19 +159,21 @@ more than subagents. Use threads for work the person wants to review separately.
 | Phase | Threads | Merged before the next phase starts |
 |---|---|---|
 | Setup | 1 | The repo, and a CI run seen to fail on purpose |
-| Discovery and style board | 1 | Direction gate, `design/direction.md` |
-| Tokens and Foundations preview | 1 | Foundations gate |
-| Core components and System preview | 1 | Core and System gates |
+| Discovery and style board | 1 | Direction gate, `design/direction.md`, the platforms in the registry, and the designer's tool if the person has chosen one |
+| Tokens and Foundations preview | 1 | Foundations gate. If the designer's tool is still open, this thread asks again now |
+| Core preparation | 1 lead | Specs, bindings, registry entries and regenerated files for the core components. The preview, the gates and native code are all made from them. With native in scope, the native starter too ("Native" below) |
+| Core preview, and core components on native | 1, or 1 per platform | Core gate, judged on the preview and, for native, on a device |
+| System preview | 1 | System gate |
 | Batch preparation | 1 lead | Specs, bindings, registry entries and regenerated files for every component in the batch |
-| Component build | 2, then 3-5 once the first pair merges cleanly | One pull request per thread |
-| Batch close | The same lead | `PROGRESS.md` ticked after checking the files |
+| Component build, web core components first | 2, then 3-5 once the first pair merges cleanly | One pull request per thread |
+| Batch close | The same lead | `PROGRESS.md` ticked after checking the files, and the merged components added to the designer library |
 
 **Merge the shared files before the component threads start.** Every component touches the
 registry, and the generated skill is rebuilt from it. In a test with the starter, two branches
 that each added one component conflicted in the registry, the generated `SKILL.md` and its
 component reference. Land those first and each component thread writes only its own files
-(`src/components/<id>/`, `specs/<id>.keyboard.json`, `preview/<id>.html`), so there is nothing
-left to collide. The keyboard script waits for the component thread because the accessibility
+(`src/components/<id>/`, `specs/<id>.keyboard.json`, `preview/<id>.tsx`, and on native its own
+source, test and snapshot files), so there is nothing left to collide. The keyboard script waits for the component thread because the accessibility
 check opens the page it names. A component thread that needs a registry change
 reports it to the lead.
 
@@ -202,15 +215,27 @@ In cloud threads it does nothing, silently. What replaces it:
 
 ## Native
 
+- **Add the native starter after the Foundations gate has merged.** The setup command does not
+  copy it. Run it from the skill folder:
+  ```bash
+  node .claude/skills/design-systems-playbook/starter/scripts/add-native.mjs .
+  ```
+  It writes `Package.swift`, `native/ios/`, `native/android/` and `native/verify-mac.sh` for the
+  platforms in the registry, renames the example packages to yours, and points the gate check at
+  the native component folders. It never overwrites a file.
+- **Core components are built before the Core gate on native,** and after it on web. The Core gate
+  judges native on a device, so the code has to exist. The gate check allows exactly that.
 - **iOS** needs a Mac. Either run the thread on the person's Mac through Remote Control (the
   machine must stay awake and connected), or build on a GitHub macOS runner. Decide in
-  discovery: a build nobody can run leaves the pull request in draft.
-- **Android** builds in the cloud need the Android SDK. In a December 2026 check, the default
-  cloud environment blocked `dl.google.com`, where Google serves it. Allow the host in the
-  project's environment.
-- Pass each native component folder to the gate check: `--native ios/Sources/DSComponents`.
-  Core components may be built once Foundations passes, because the Core gate judges them on a
-  device.
+  discovery. Until one of them has run, the pull request says "iOS not built" and can still
+  merge, and the iOS Device check stays open.
+- **Android** builds in the cloud. In a December 2026 check it needed two things:
+  - **`dl.google.com` allowed** in the project's environment. Google serves the Android SDK from
+    there, and the default environment blocks it. `native/android/setup-sdk.sh` then installs the
+    SDK.
+  - **Google's Maven Central mirror.** Large files on Maven Central redirect to a host that is
+    also blocked. The native starter lists the mirror first in Gradle, and sets it separately for
+    Robolectric, which downloads its own Android images and ignores Gradle's list.
 
 ---
 

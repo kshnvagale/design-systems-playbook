@@ -77,3 +77,17 @@ test('--base: a branch cannot approve a gate and use it in the same change', () 
   assert.equal(run(d, '--base', 'main').status, 1);
   assert.equal(run(d, '--base', 'nowhere').status, 2);
 });
+
+test('G5: with a design tool chosen, a ticked component says whether its design version exists', () => {
+  const registry = (designTool) => JSON.stringify({ system: { designTool }, components: [{ id: 'icon-button' }] });
+  const build = (line) => `${progress([])}\n## Build\n\n${line}\n- [x] Token build\n`;
+  const with_ = (tool, line) => run(repo({ 'registry/registry.json': registry(tool), 'PROGRESS.md': build(line) }));
+  const missing = with_('figma', '- [x] Icon Button  a11y: pass');
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /G5 icon-button: ticked without "design: yes"/);
+  assert.equal(with_('figma', '- [x] `icon-button` a11y: pass  design: yes').status, 0);
+  assert.match(with_('elyx', '- [x] Icon Button  design: no').stdout, /not in the design library yet: icon-button/);
+  assert.equal(with_('elyx', '- [ ] Icon Button').status, 0);
+  assert.equal(with_(undefined, '- [x] Icon Button  a11y: pass').status, 0);
+  assert.match(with_(undefined, '- [x] Icon Button  design: yes').stderr, /names no tool/);
+});

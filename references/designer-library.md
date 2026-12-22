@@ -21,10 +21,12 @@ a prop that makes no sense in a menu would surface after every component repeats
 before the code merges:** the library would copy something still moving. This order is judgment,
 not a measured result.
 
-**Who writes it.** Elyx files are separate files in the repo, so the agent that built a
-component can add its entry; shared files such as `elyx.json` stay with the orchestrator. A Figma
-library is one shared file, so one writer adds the components after each batch merges
-(`orchestration.md`).
+**Who writes it: the orchestrator,** in either tool, after each batch merges. A Figma library is
+one shared file, and an Elyx entry needs shared files such as `elyx.json`. In a Claude Code
+Project that is the lead thread, at batch close (`projects.md`).
+
+**Who asks.** Discovery asks first (`discovery.md`, 7a). If the answer was "not sure yet", whoever
+closes the Foundations gate asks again.
 
 ---
 
@@ -58,7 +60,9 @@ it is cheap because the library is generated. **Do not maintain both as a defaul
 libraries are two things to keep in step. If a migration needs both for a while, name the one
 designers should use and set an end date for the other.
 
-Record the choice in the Decisions table of `PROGRESS.md`.
+Record the choice in the Decisions table of `PROGRESS.md`, and set `system.designTool` to
+`"elyx"` or `"figma"` in `registry/registry.json`. From then on the starter's token build writes
+that tool's token files, and the drift gate and the progress check cover them.
 
 ---
 
@@ -66,8 +70,8 @@ Record the choice in the Decisions table of `PROGRESS.md`.
 
 ### 1. Generate the token files
 
-Write one emitter in the token build that reads the same resolved tokens as the CSS, Swift
-and Kotlin outputs. The starter has no Elyx emitter yet. The Elyx token docs describe no DTCG
+With `system.designTool` set to `"elyx"`, `npm run tokens:build` writes `build/elyx/tokens/` from
+the same resolved tokens as the CSS, Swift and Kotlin outputs. The Elyx token docs describe no DTCG
 import, so generate the files rather than looking for an import step.
 
 - One file per type in a `tokens/` directory, which Elyx
@@ -80,35 +84,64 @@ import, so generate the files rather than looking for an import step.
   [text layers saved as components](https://elyx.design/docs/design-system/text-styles), so
   generate one per type role.
 - The base file holds light; the sibling `colors.dark.elyx` holds only the values that differ.
+  **The sibling does nothing until the base file imports it and names its group in
+  `@variants(...)`.** Without that line dark mode shows the light values, with no error.
   Name the axis `appearance`, not `theme`: tools give that name
   [special handling](https://elyx.design/docs/design-system/contexts). Brands use the `brand`
   axis the same way.
+- **Sizes that differ per platform go on a context of your own,** `platform`, built the same way
+  (`lengths.android.elyx`). One file then serves iOS and Android: whoever views it picks the
+  platform, and the base file shows the first platform in `system.platforms`.
+- `component` and `shape` are taken as property names, so no token can have either name.
 
 ```elyx
 // tokens/colors.elyx, generated, do not edit
+import "./colors.dark.elyx" as dark
+
+@variants(dark.colors-dark)
 export colors = tokens {
-  blue-600: #1F5FE0,
-  white: #FFFFFF,
-  background-accent: blue-600,
-  text-on-accent: white
+  background-accent: #1F5FE0,
+  text-on-accent: #FFFFFF
+}
+```
+
+```elyx
+// tokens/colors.dark.elyx, generated, do not edit
+import "./colors.elyx" as base
+
+@context(appearance=dark)
+file {}
+
+export colors-dark = tokens : base.colors {
+  background-accent: #5C8DF0
 }
 ```
 
 Mark every file generated, and add the output to the token drift gate, so a hand edit fails CI
-like an edited `tokens.css` would.
+like an edited `tokens.css` would. **The Elyx app can save over a generated file** when someone
+edits a token or a layer that comes from it. Tell designers which folders are generated, and undo
+such a change by rebuilding, not by merging it.
 
 ### 2. Put the real web components on the canvas
 
 - Once, with the first component: point the `code` settings in `elyx.json` at the component
   package, so designers see the library and not every React file in the repo. Later components
   in that package need only a check on the canvas and any adapter.
-- Set the root component in `package.json`. It wraps every instance and receives `contexts`;
-  use it to load the token CSS and set the theme and brand attributes.
+- Set the root component in `package.json`, and **name its export**:
+  `"elyx": { "root": "./elyx/root.tsx#Root" }`. Without the name, Elyx looks for a default export.
+  The root wraps every instance and receives `contexts`; use it to load the token CSS and set the
+  theme and brand attributes.
 - Props with fixed values become menus, so the intent-named props from `naming.md` are what
   designers choose from. Give props that take objects or functions an adapter with sample data.
+- **Give every optional text prop an explicit empty value on the canvas.** Elyx fills an unset text
+  prop with sample words, so an unset `error` makes a healthy text field look broken.
 - **Check the styling method first.** Plain CSS and CSS modules work. Tailwind, Sass, PostCSS
   and StyleX must be compiled beforehand. styled-components and Emotion's `css` prop do not
   render.
+- **Two selector and font limits, in Elyx 1.0.3.** `:where(.parent) :where(.child)` reaches only
+  direct children, so write `:where(.parent .child)`. The starter's generated CSS is not
+  affected. `font-variation-settings` is ignored, so a variable font's width or optical size does
+  not show in React components.
 
 The canvas shows a component's **first frame**: no motion, timers or network, and no fonts
 loaded from the web. Motion and loading behavior are still judged in Storybook
@@ -123,6 +156,14 @@ differences from a base; there is no property matrix. Name each one from the cod
 fixed order (`primary-md-pressed`) and generate only the combinations the bindings declare.
 The native snapshot gallery stays the reference for how they really look.
 
+Three traps, each seen in Elyx 1.0.3, and none of them reported as an error:
+
+- Text with no `fill` is invisible.
+- A token inside `transform` hides the whole layer. Write the number out.
+- **A platform switch changes only the outermost item.** A screen that places another file, such as
+  a phone frame with an Android variant, does not switch the parts inside the placed copy. Make the
+  parts that differ variants of the item the designer actually places.
+
 ### 4. Share it with product repos
 
 A product repo adds the system as a [Git dependency](https://elyx.design/docs/projects/sharing-across-projects)
@@ -133,10 +174,16 @@ versions with the release (`maintenance.md`).
 ### 5. Gate it in CI
 
 - `elyx diagnostics` exits non-zero when it finds a problem, so it can block a pull request.
-- `elyx render` writes a PNG for a given context; use it to compare drawn components with the
-  snapshot gallery.
+  **It is not enough alone.** It passes when a React component crashes and when a layer vanishes.
+- `elyx render` writes a PNG for a given context. Render every component in every context and look
+  for two things: a warning in the output, because **the command exits 0 even when a component
+  crashed**, and a difference from the last approved image or the snapshot gallery.
+- **Install the brand fonts on the CI machine first.** Diagnostics fail when a font in the files is
+  not installed, which is the normal state of a GitHub runner. If the licence does not allow the
+  font there, run diagnostics on a machine that has it.
 - The [CLI](https://elyx.design/docs/ai/elyx-cli) installs from npm as `@elyx-design/cli` and
-  needs Node 24 or later. Alpine images are not supported.
+  needs Node 24 or later. Alpine images are not supported. `elyx man` prints the format
+  reference offline, which helps in a cloud environment where `elyx.design` is not an allowed host.
 - **Opening a file with code components runs their code**, in the app and in the CLI. Open
   only repos you trust, and give the CI job no secrets on pull requests from forks.
 
@@ -154,8 +201,9 @@ generated file is sent back as a request to change the source.
 
 1. **Variables from the build.** Figma [imports DTCG JSON](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables),
    one file per mode: colors, `px` dimensions, single font families, durations in seconds,
-   numbers and strings. Emit one file per resolver context in that shape, with
-   `com.figma.aliasData` where an alias crosses collections. The Variables REST API
+   numbers and strings. With `system.designTool` set to `"figma"`, `npm run tokens:build` writes one
+   such file per resolver context to `build/figma/`, with resolved values rather than aliases. The
+   Variables REST API
    automates this on Enterprise only. Everyone else imports by hand after the Foundations gate
    and after each token change, or lets an agent write through the MCP server. Mode caps are in `tokens.md`.
 2. **Styles for the rest.** Type roles become text styles and elevation becomes effect styles.
@@ -194,7 +242,11 @@ one-way.
 
 ## Items to re-verify
 
-- **All Elyx behavior here was read in its documentation on 22 December 2026, not tested.**
-  Prove the token files, the root component and `elyx diagnostics` on Button first.
+- **Elyx was tested with its command line tool, version 1.0.3, on 22 December 2026:** the token
+  files, contexts, the root component, diagnostics, rendering and every trap above except the app
+  saving over generated files, which came from one trial build. The rest of what is said about the
+  app comes from its documentation.
+- **The Figma token files follow Figma's documented import format and have not been imported into
+  Figma yet.** Import one theme first and compare a few values.
 - Elyx token types, code component limits, supported Git hosts, and what needs Pro.
 - Figma's import types, seat rules for MCP writes, and plan limits.

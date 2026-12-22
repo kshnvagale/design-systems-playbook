@@ -41,7 +41,26 @@ public enum DSTokens {
     public static let spaceInsetLg: CGFloat = 24
     public static let spaceInsetMd: CGFloat = 12
     public static let spaceInsetSm: CGFloat = 8
+    public static let motionControlFade: Animation = .timingCurve(0.2, 0, 0, 1, duration: 0.1)
     public static let lineSpacingBodyMd: CGFloat = 8
     public static let lineSpacingLabelMd: CGFloat = 5
     public static let lineSpacingTitleMd: CGFloat = 6
+}
+
+/// One layer of a shadow token. `blur` is the CSS blur: SwiftUI takes half of it as a radius.
+public struct DSShadow: Sendable {
+    public let color: Color
+    public let x, y, blur, spread: CGFloat
+    public let inset: Bool
+}
+
+public enum DSShadows {
+    /// Shadow under controls. None today; bound so a rebrand can add one.
+    public static var elevationShadowControl: [DSShadow] {
+        []
+    }
+    /// Shadow under dialogs and sheets that float above the page. None today; bound so a rebrand can add one.
+    public static var elevationShadowOverlay: [DSShadow] {
+        []
+    }
 }

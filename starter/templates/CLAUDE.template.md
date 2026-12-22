@@ -16,11 +16,13 @@ This repo is built with the `design-systems-playbook` skill in `.claude/skills/`
 - The lead session or thread is the only writer of `tokens/`, `registry/`, bindings and specs,
   generated files, names and `PROGRESS.md`.
 - A component thread edits only its own files: `src/components/<id>/`,
-  `specs/<id>.keyboard.json` and `preview/<id>.html`. Something missing is a gap to report,
-  never a thing to invent.
+  `specs/<id>.keyboard.json` and `preview/<id>.tsx`, which shows the real component; on native,
+  its own source, preview and test files with their snapshots. Something missing is a gap to
+  report, never a thing to invent.
 
 ## Before calling work done
 
 - Run `npm run verify` and report its result. Repo hooks do not run in Claude Code Project
-  cloud threads, so nothing runs it for you.
+  cloud threads, so nothing runs it for you. It does not build Android or iOS: run those tests
+  as well (`native/verify-mac.sh` holds the commands), and say so when one could not be built.
 - Commit and push. Unpushed work can be lost when a cloud sandbox is reclaimed.

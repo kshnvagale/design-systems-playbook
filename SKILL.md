@@ -196,8 +196,8 @@ fields" passes.
    as a **playground**: bounded live controls that re-run the token generator, so the
    user tunes instead of describing, then locks the settings. `foundations-playground.md`.
    From here on, every new round opens with **what changed**. `preview.md`
-7. **Core gate.** The key components from the style board, built properly on the tokens,
-   every variant and state. **If iOS or Android is in scope**, build them as the first
+7. **Core gate.** The key components from the style board, their specs and bindings written
+   first, then built properly on the tokens, every variant and state. **If iOS or Android is in scope**, build them as the first
    native batch, ship the catalog app, and hold the first **Device check** on a phone;
    repeat the check after every native batch. `preview.md`, `native-build.md`
 7a. **System gate.** The preview grows to the complete base system (foundations, atoms,
@@ -277,7 +277,7 @@ this table, apply that test to the row you touched.
 | Elyx or Figma for designers? | **The user chooses.** Ask in discovery (7a). Tokens after the Foundations gate, then each component as its code merges. Trade-offs in `designer-library.md`. |
 | Parallelize what? | Components, stories, research, audits, **and the HTML preview sections**. Never tokens, registry, or naming. |
 | Fan out one big file? | Yes. Orchestrator writes the shell, agents return **fragments**, orchestrator stitches. Agents never write the file. |
-| Generate a primitive with no semantic token pointing at it? | **Never.** Ask "which semantic token uses this?" for every primitive. No answer means it should not exist. |
+| Generate a primitive with no semantic token pointing at it? | **Never.** For color, ask it per hue: a hue with a job keeps all twelve steps (`color.md`). For everything else, ask "which semantic token uses this?" of each primitive. No answer means it should not exist. |
 | What goes in the HTML preview? | Everything you **decided to include** after reviewing the inventory. Deferring in the React build order never means omitting from the preview. `preview.md` |
 | Which components are required? | **The base set: 21 components** (`components.md`), with the same name, anatomy, variants and states on web, iOS and Android. Never excluded, only "not applicable" where the table says so. |
 | Which components must you review? | The rest of the canonical inventory in `components.md`, 73 items. It is a **review instrument**: include or exclude each with a reason. Not a build order. `components.md` |

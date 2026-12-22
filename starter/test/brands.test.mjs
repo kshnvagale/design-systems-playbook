@@ -110,3 +110,31 @@ test('generator: emits only the primitives the semantic layer points at', () => 
   const doc = JSON.parse(generate(example)['default.json']);
   assert.ok(doc.color.brand['9'] && !doc.color.brand['3']);
 });
+
+test('generator: the optional controls', () => {
+  const p = JSON.parse(readFileSync(params(example, 'default'), 'utf8'));
+  const gen = (extra, ...names) => generateBrand({ ...p, ...extra }, names);
+  assert.equal(gen({}, 'motion.duration.4').motion.duration['4'].$value.value, 200);
+  assert.equal(gen({ motion: { speed: 2 } }, 'motion.duration.12').motion.duration['12'].$value.value, 600);
+  assert.equal(gen({ motion: { speed: 0.5 } }, 'motion.duration.1').motion.duration['1'].$value.value, 50);
+  const r = gen({ radius: { control: 9999, container: 16 } }, 'radius.1', 'radius.2', 'radius.3').radius;
+  assert.deepEqual(['1', '2', '3'].map((k) => r[k].$value.value), [9999, 9999, 16]);
+  assert.equal(gen({ hues: { red: '#c62828' } }, 'color.red.9').color.red['9'].$value.hex, '#c62828');
+  assert.throws(() => gen({}, 'color.red.9'), /hues has no "red" seed/);
+  assert.throws(() => gen({}, 'density.control-height'), /density\.controlHeight/);
+  const alpha = (extra) => gen({ depth: { border: 0, shadow: 'soft', ...extra } }, 'shadow-dark.1')['shadow-dark']['1'].$value[0].color.alpha;
+  assert.deepEqual([alpha({}), alpha({ darkShadow: 3 })], [0.08, 0.24]);
+  assert.ok(validateParams({ ...p, motion: { speed: 9 } }).some((e) => e.includes('motion.speed')));
+});
+
+test('generator: a value the system wrote itself is never replaced by an optional one', () => {
+  const d = fixture((d) => {
+    editJson(join(d, 'tokens', 'primitives.json'), (o) => { o.motion = { duration: { $type: 'duration', 2: { $value: { value: 90, unit: 'ms' } } } }; });
+    regenerate(d);
+  });
+  assert.equal(resolve(loadTokens(d), 'motion.control.fade').duration.value, 90);
+});
+
+test('generator: runs in a browser, so the playground and the build share it', () => {
+  for (const f of ['foundations.mjs', 'color.mjs', 'oklch.mjs']) assert.ok(!/from 'node:/.test(readFileSync(new URL(`../scripts/lib/${f}`, import.meta.url), 'utf8')), f);
+});

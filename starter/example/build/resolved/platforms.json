@@ -1,0 +1,8 @@
+{
+  "android": {
+    "size.target.min": {
+      "value": 48,
+      "unit": "px"
+    }
+  }
+}

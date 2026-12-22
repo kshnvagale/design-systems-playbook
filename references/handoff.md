@@ -37,8 +37,11 @@ section 3.
 ### The designer library entry
 
 If the user chose Elyx or Figma, a merged component on any platform is not finished until its
-version is in that tool, with the same name, options and tokens. Track it in `PROGRESS.md` as
-`design: yes`. When it is made and who writes it are in `designer-library.md`.
+version is in that tool, with the same name, options and tokens. Track it on the component's line
+in `PROGRESS.md`: `design: no` when the code merges, `design: yes` once its version is in the
+library. When the registry names a tool (`system.designTool`), `check-progress.mjs` fails a ticked
+component that says neither and lists the ones still waiting. When it is made and who writes it
+are in `designer-library.md`.
 
 ### Global configuration
 
@@ -125,10 +128,10 @@ Core components: button, icon-button, text-input, select, checkbox, card
 - [x] SYSTEM GATE APPROVED 2026-08-26
 - [x] TEMPLATES GATE APPROVED 2026-08-27
 
-## Phase 4: React components
+## Build
 ### Atoms (18/24)
-- [x] Button          variants: 4  states: 6  story: yes  a11y: pass
-- [x] Icon Button     variants: 3  states: 6  story: yes  a11y: pass
+- [x] Button          variants: 4  states: 6  story: yes  a11y: pass  design: yes
+- [x] Icon Button     variants: 3  states: 6  story: yes  a11y: pass  design: no
 - [ ] Slider          BLOCKED: needs range token decision
 - [ ] Kbd
 ...
@@ -142,7 +145,8 @@ Core components: button, icon-button, text-input, select, checkbox, card
 approval that lives only in chat is lost at the next session, and a preview with no recorded
 link gets published twice. `starter/templates/PROGRESS.md` is the empty version, and
 `starter/scripts/check-progress.mjs` reads it: a passed gate needs a date and a link, gates pass
-in order, and component code may not exist before its gate.
+in order, and component code may not exist before its gate. It reads the `design:` field from the
+component lines under a `## Build` heading, which is where the template puts them.
 
 Carry per-component detail (variants, states, story, a11y) rather than a bare tick. A
 ticked box that only means "a file exists" is worth very little.

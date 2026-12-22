@@ -20,7 +20,7 @@ class DesignSystemRulesTest {
     )
 
     private fun violations(text: String): List<Pair<String, String>> =
-        text.lines().flatMap { line -> rules.filter { (_, re) -> re.containsMatchIn(line.substringBefore("//")) }.map { it.key to line.trim() } }
+        text.lines().flatMap { line -> rules.filter { (_, re) -> re.containsMatchIn(line.substringBefore("//").trimEnd()) }.map { it.key to line.trim() } }
 
     @Test fun productCodeUsesOnlyTheSystem() {
         val found = Konsist.scopeFromModule("feature-sample").files

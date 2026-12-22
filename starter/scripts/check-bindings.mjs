@@ -3,49 +3,37 @@
 //
 //   node scripts/check-bindings.mjs <system-dir> [--show-disabled]
 //
-// B1  every token exists, is semantic (never a primitive), and its $type fits the property
-// B2  coverage: a part x property that is bound in the default state resolves in every state,
-//     for every option combination; interactive components bind pressed, disabled and focus
-// B3  contrast through the mapping, per option combination x state x context. Disabled is exempt
-//     in WCAG 1.4.3, so it is counted in the summary and listed with --show-disabled
+// B1  every token exists, is semantic (never a primitive), and its $type fits the property;
+//     states and platforms are declared names, and no cell is bound twice
+// B2  coverage: a part x property that is bound in the default state resolves in every state, on
+//     every platform, for every option combination; interactive components bind pressed, disabled
+//     and focus. A text field declares "interaction": "text-entry" and needs no pressed: pressing
+//     it moves focus into it, and focus is the feedback
+// B3  contrast through the mapping, per option combination x state x context x platform, with each
+//     interaction also crossed with each prop state. A see-through colour is measured on what is
+//     behind it: the canvas and surface. Disabled is exempt in WCAG 1.4.3, so it is counted in the
+//     summary and listed with --show-disabled
 // B5  full visual set: a container part binds background, border-color, border-width, radius,
-//     elevation and padding; a text part binds color and typography; a scrim binds background
+//     elevation and padding on both axes; a text part binds color and typography; a scrim binds
+//     background
 // B4 (no token used outside its binding) needs a source scan; wire it into your lint.
 
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadTokens, contextsOf, contextLabel, resolve, readJson, contrast } from './lib/tokens.mjs';
+import { loadTokens, contextsOf, contextLabel, resolve, readJson, contrast, over, alphaOf, PLATFORMS } from './lib/tokens.mjs';
+import { lookup, optionCombos, stateSets, setName, statesOf, appliesTo } from './lib/bindings.mjs';
 
-const PROPERTY_TYPES = {
+export { lookup };
+
+export const PROPERTY_TYPES = {
   background: 'color', color: 'color', 'border-color': 'color',
   'border-width': 'dimension', radius: 'dimension', 'padding-inline': 'dimension', 'padding-block': 'dimension',
   gap: 'dimension', 'min-height': 'dimension', 'min-width': 'dimension', 'max-width': 'dimension', 'min-hit-area': 'dimension', 'icon-size': 'dimension',
   typography: 'typography', elevation: 'shadow', opacity: 'number', motion: ['transition', 'duration'],
 };
-const CONTAINER_SET = ['background', 'border-color', 'border-width', 'radius', 'elevation', ['padding-inline', 'padding-block']];
+const CONTAINER_SET = ['background', 'border-color', 'border-width', 'radius', 'elevation', 'padding-inline', 'padding-block'];
 const TEXT_SET = ['color', 'typography'];
-const INTERACTIVE_REQUIRED = ['pressed', 'disabled', 'focus'];
-
-function combos(options) {
-  let out = [{}];
-  for (const [opt, spec] of Object.entries(options ?? {})) out = out.flatMap((c) => spec.values.map((v) => ({ ...c, [opt]: v })));
-  return out;
-}
-
-// Most specific binding wins: a matching state beats no state, more matching `when` keys beat fewer.
-export function lookup(bindings, part, property, combo, state) {
-  let best = null;
-  let bestScore = -1;
-  for (const b of bindings) {
-    if (b.part !== part || b.property !== property) continue;
-    if (b.state && b.state !== state) continue;
-    const when = b.when ?? {};
-    if (!Object.entries(when).every(([k, v]) => combo[k] === v)) continue;
-    const score = (b.state ? 100 : 0) + Object.keys(when).length;
-    if (score > bestScore) [best, bestScore] = [b, score];
-  }
-  return best;
-}
+const REQUIRED_STATES = { press: ['pressed', 'disabled', 'focus'], 'text-entry': ['disabled', 'focus'] };
 
 export function checkBindings(dir) {
   const errors = [];
@@ -60,17 +48,33 @@ export function checkBindings(dir) {
     const spec = readJson(join(specsDir, file));
     const id = spec.component ?? file;
     const states = (spec.states ?? [{ name: 'default' }]).map((s) => s.name);
-    const interactive = states.some((s) => s !== 'default');
+    const interactive = (spec.states ?? []).some((s) => s.name !== 'default');
     const bindings = spec.bindings ?? [];
+    const combos = optionCombos(spec.options);
+    // One pass is enough unless the spec says something differs by platform.
+    const perPlatform = [...bindings, ...(spec.states ?? [])].some((x) => x.platforms);
+    const platforms = perPlatform ? PLATFORMS : [undefined];
+    const on = (platform) => (platform ? ` on ${platform}` : '');
 
     // B1
+    for (const s of spec.states ?? []) for (const p of s.platforms ?? []) if (!PLATFORMS.includes(p)) errors.push(`B1 ${id} state ${s.name}: platform "${p}" is not one of ${PLATFORMS.join(', ')}`);
+    const cells = new Map();
     for (const b of bindings) {
-      const where = `${id} ${b.part}.${b.property}${b.state ? `[${b.state}]` : ''}`;
+      const where = `${id} ${b.part}.${b.property}${statesOf(b).length ? `[${setName(statesOf(b))}]` : ''}`;
       if (!spec.anatomy?.includes(b.part)) errors.push(`B1 ${where}: part "${b.part}" is not in anatomy`);
       if (!(b.property in PROPERTY_TYPES)) errors.push(`B1 ${where}: property "${b.property}" is not in the closed vocabulary`);
-      if (b.state && !states.includes(b.state)) errors.push(`B1 ${where}: state "${b.state}" is not declared`);
+      for (const s of [b.state ?? []].flat()) if (!states.includes(s)) errors.push(`B1 ${where}: state "${s}" is not declared`);
+      for (const p of b.platforms ?? []) if (!PLATFORMS.includes(p)) errors.push(`B1 ${where}: platform "${p}" is not one of ${PLATFORMS.join(', ')}`);
       for (const [k, v] of Object.entries(b.when ?? {})) {
         if (!spec.options?.[k]?.values.includes(v)) errors.push(`B1 ${where}: when ${k}=${v} is not a declared option value`);
+      }
+      for (const p of PLATFORMS) if (appliesTo(b, p)) {
+        const cell = JSON.stringify([p, b.part, b.property, [...statesOf(b)].sort(), Object.entries(b.when ?? {}).sort()]);
+        if (cells.has(cell) && cells.get(cell) !== b) {
+          errors.push(`B1 ${where}: bound twice for the same options, state and platform; keep one`);
+          break;
+        }
+        cells.set(cell, b);
       }
       const tok = flat[b.token];
       if (!tok) {
@@ -83,19 +87,24 @@ export function checkBindings(dir) {
     }
 
     // B2
-    if (interactive) for (const s of INTERACTIVE_REQUIRED) {
+    const required = REQUIRED_STATES[spec.interaction ?? 'press'];
+    if (!required) errors.push(`B2 ${id}: interaction "${spec.interaction}" is not one of ${Object.keys(REQUIRED_STATES).join(', ')}`);
+    if (interactive) for (const s of required ?? []) {
       if (!states.includes(s)) errors.push(`B2 ${id}: interactive component must declare a ${s} state`);
-      else if (!bindings.some((b) => b.state === s)) errors.push(`B2 ${id}: nothing is bound for the ${s} state, so it has no visible feedback`);
+      else if (!bindings.some((b) => statesOf(b).includes(s))) errors.push(`B2 ${id}: nothing is bound for the ${s} state, so it has no visible feedback`);
     }
-    const pairs = [...new Set(bindings.map((b) => `${b.part}|${b.property}`))];
-    for (const pair of pairs) {
-      const [part, property] = pair.split('|');
-      const own = bindings.filter((b) => b.part === part && b.property === property);
-      const everyState = own.some((b) => !b.state || b.state === 'default');
-      const needStates = everyState ? states : [...new Set(own.map((b) => b.state))];
-      for (const combo of combos(spec.options)) for (const state of needStates) {
-        if (!lookup(bindings, part, property, combo, state)) {
-          errors.push(`B2 ${id} ${part}.${property}: nothing resolves for ${JSON.stringify(combo)} in state ${state}`);
+    for (const platform of platforms) {
+      const here = bindings.filter((b) => appliesTo(b, platform));
+      const sets = stateSets(spec, platform);
+      for (const pair of new Set(here.map((b) => `${b.part}|${b.property}`))) {
+        const [part, property] = pair.split('|');
+        const own = here.filter((b) => b.part === part && b.property === property);
+        const everyState = own.some((b) => !statesOf(b).length);
+        const need = everyState ? sets : sets.filter((set) => own.some((b) => setName(statesOf(b)) === setName(set)));
+        for (const combo of combos) for (const set of need) {
+          if (!lookup(bindings, part, property, combo, set, { states: spec.states, platform })) {
+            errors.push(`B2 ${id} ${part}.${property}: nothing resolves for ${JSON.stringify(combo)} in state ${setName(set)}${on(platform)}`);
+          }
         }
       }
     }
@@ -117,27 +126,31 @@ export function checkBindings(dir) {
     }
 
     // B3
+    const found = new Set();
     for (const sel of ctxCombos) {
       const f = loadTokens(dir, sel);
-      const colorOf = (part, property, combo, state) => {
-        const b = lookup(bindings, part, property, combo, state);
-        return b && f[b.token] ? resolve(f, b.token) : null;
-      };
-      for (const rule of spec.contrast ?? []) {
+      const parents = Object.keys(f).filter((n) => /^color\.background\.(canvas|surface)$/.test(n)).map((n) => [n, resolve(f, n)]);
+      for (const platform of platforms) for (const rule of spec.contrast ?? []) {
         const [fgPart, fgProp] = rule.foreground.split('.');
-        for (const combo of combos(spec.options)) for (const state of states) {
-          const fg = colorOf(fgPart, fgProp, combo, state);
+        for (const combo of combos) for (const set of stateSets(spec, platform, { crossed: true })) {
+          const colorOf = (part, property) => {
+            const b = lookup(bindings, part, property, combo, set, { states: spec.states, platform });
+            return b && f[b.token] ? resolve(f, b.token) : null;
+          };
+          const fg = colorOf(fgPart, fgProp);
           if (!fg) continue;
-          const bgs = rule.background === '$parent'
-            ? Object.keys(f).filter((n) => /^color\.background\.(canvas|surface)$/.test(n)).map((n) => [n, resolve(f, n)])
-            : [[rule.background, colorOf(...rule.background.split('.'), combo, state)]];
-          for (const [bgName, bg] of bgs) {
-            if (!bg) continue;
-            const ratio = contrast(fg, bg);
-            if (ratio < rule.min) {
-              const msg = `B3 [${contextLabel(sel)}] ${id} ${rule.foreground} on ${bgName} ${JSON.stringify(combo)} ${state}: ${ratio.toFixed(2)}:1, needs ${rule.min}:1`;
-              (state === 'disabled' ? warnings : errors).push(msg);
-            }
+          const fill = rule.background === '$parent' ? null : colorOf(...rule.background.split('.'));
+          if (rule.background !== '$parent' && !fill) continue;
+          for (const [parentName, parent] of parents) {
+            const bg = fill ? over(fill, parent) : parent;
+            const ratio = contrast(over(fg, bg), bg);
+            if (ratio >= rule.min) continue;
+            const seeThrough = fill && alphaOf(fill) < 1;
+            const name = !fill ? parentName : seeThrough ? `${rule.background} over ${parentName}` : rule.background;
+            const msg = `B3 [${contextLabel(sel)}] ${id} ${rule.foreground} on ${name} ${JSON.stringify(combo)} ${setName(set)}${on(platform)}: ${ratio.toFixed(2)}:1, needs ${rule.min}:1`;
+            if (found.has(msg)) continue;
+            found.add(msg);
+            (set.includes('disabled') ? warnings : errors).push(msg);
           }
         }
       }
