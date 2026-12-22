@@ -136,7 +136,7 @@ The layers, mapped to this playbook:
 | At the pull request | CI lint (blocks), plus a **diff-only** drift report with a human triage loop | Here |
 | Scheduled | Coverage (`governance.md`), prop usage (react-scanner or equivalent), **which system version each app is on** | Here, `governance.md` |
 | Runtime | Coverage overlay (Blade's extension, Uber's Base Counter on native) | `governance.md`, `native-build.md` |
-| Design files | Figma insertions and detachments per component; token parity between Figma variables and `tokens.json` | Here |
+| Design files | Figma: insertions and detachments per component, token parity between variables and `tokens.json`. Elyx: drift gate and `elyx diagnostics` on every pull request | Here, `designer-library.md` |
 
 **Why diff-only.** A check on the changed lines does not block a team on legacy debt it did
 not write, so it can be strict from day one. Legacy debt is tracked by the scheduled scan.
@@ -147,7 +147,8 @@ version in the scheduled scan (from the lockfile on web, the resolved package ve
 native) and show it beside coverage. This is a judgment: no published primary source
 describes how teams measure it.
 
-**Design files.** Figma Library Analytics reports insertions and detachments per component,
+**Design files.** On Elyx the files are in the repo, so the pull request checks cover them. On
+Figma, Library Analytics reports insertions and detachments per component,
 style and variable, by team, on Organization and Enterprise plans; the REST API for it is
 Enterprise-only (`library_analytics:read`)
 ([help](https://help.figma.com/hc/en-us/articles/360039238353-Track-library-and-component-usage),

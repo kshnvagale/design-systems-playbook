@@ -264,6 +264,9 @@ file directly (`starter/README.md`), so its example is the file shape to copy ev
 pipeline is Style Dictionary. `native-build.md` covers native
 outputs (asset catalogs plus Swift, a Kotlin `DsTheme`) and Terrazzo as the alternative.
 
+**If the user chose Elyx**, the design-tool side is generated `.elyx` token files with `appearance`
+and `brand` contexts, and the plan limits below do not apply (`designer-library.md`).
+
 **Figma Variables** are the design-tool-side equivalent of tokens, organized into
 **collections** with **modes** (Light/Dark, Brand A/B). **Mode limits are per plan and were
 raised on 28 October 2025:**

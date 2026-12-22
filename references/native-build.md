@@ -281,6 +281,8 @@ the Stop hook or CI; they are too slow per edit (`agent-hooks.md`).
 
 ## Figma for a multi-platform system
 
+For teams that chose Figma. In Elyx, native components are drawn too: `designer-library.md`.
+
 - **One core library plus thin platform libraries.** Core: foundations (variables with
   modes for theme and brand) and components that are the same everywhere. Platform
   libraries: components whose anatomy is genuinely platform-specific (navigation bar, tab

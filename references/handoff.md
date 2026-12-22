@@ -34,6 +34,12 @@ section 3.
   `withThemeByDataAttribute`, matching how your tokens are applied) plus a `globalTypes`
   toolbar entry.
 
+### The designer library entry
+
+If the user chose Elyx or Figma, a merged component on any platform is not finished until its
+version is in that tool, with the same name, options and tokens. Track it in `PROGRESS.md` as
+`design: yes`. When it is made and who writes it are in `designer-library.md`.
+
 ### Global configuration
 
 - Theme switcher in the toolbar, applying real theme tokens.
