@@ -85,7 +85,9 @@ One command writes a repo that passes its own checks from the first commit: the 
 root, the example system to replace, npm scripts pointing at the root, `PROGRESS.md`,
 `CLAUDE.md`, `AGENTS.md`, the generated skill in `.agents/skills/` and `.claude/skills/`,
 `eslint.config.js` and `.github/workflows/verify.yml`. If any of those files exists it lists them
-and writes nothing. Commit `package-lock.json`; the workflow installs from it.
+and writes nothing. Commit `package-lock.json`; the workflow installs from it. Button and Dialog
+arrive as `beta` with no accessibility passes on record: add a record only for a pass someone ran.
+To take a newer playbook later, see `projects.md`, "Updating the playbook later".
 
 `--platforms` picks which token files are generated: `web`, `ios`, `android`, comma-separated, all
 three if left out. Pass `--android-package com.acme.ds.tokens` with Android. To change either
