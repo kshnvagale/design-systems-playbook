@@ -58,7 +58,7 @@ The artifact set, in build order:
 | **Components** | React components on headless primitives, uniform file shape per component, every interaction state, `registry.json` allowlist. | A screen can be built from them without inventing anything |
 | **Storybook** (`handoff.md`) | A story file per component: CSF3, `autodocs`, `argTypes` with controls on every prop, one story per variant and per state, `play` functions for interactions, theme switcher, a11y passing. Published to a URL. | Every component is explorable and interactive by someone who did not build it |
 | **Native catalog** (native only, `native-build.md`) | Previews per variant and state, an installable catalog app per platform from the Core gate on, a CI snapshot gallery, a parity matrix. A **Device check** on the catalog app after every native batch. | Every native component is explorable on a device by someone who did not build it |
-| **Designer library** (`designer-library.md`) | The system in the design tool the user chose, **Elyx or Figma**, generated from the tokens, bindings and components. | A designer who did not build it makes a screen from it, and a hand-edited value fails the drift check |
+| **Designer library** (`designer-library.md`) | The system in the design tool the user chose, **Elyx or Figma**, generated from the code: tokens after the Foundations gate, then each component once its code merges. | A designer who did not build it makes a screen from it, and a hand-edited value fails the drift check |
 | **Bindings** (`token-bindings.md`) | One bindings file per component (part × property × variant × state → semantic token); CSS, Swift and Kotlin binding code generated from it. | Every component resolves on every platform; contrast passes through the mapping |
 | **Enforcement** | Lint rules (no raw values, registry-only imports). Off-scale utilities that fail to compile. CI wiring. A fixture test per rule. Automated a11y checks and a keyboard test per interactive component (`accessibility.md`). Agent hooks and a git pre-commit that run the same checks at edit time (`agent-hooks.md`). Start from the runnable gates, lint rules and codemod in `starter/`. | CI fails on a raw hex, and every rule and hook has been observed to fire |
 | **Docs** | A page per component: anatomy, live example, props table, all states, a11y notes, content guidance, do/don't. | A new engineer can use a component without asking anyone |
@@ -110,7 +110,7 @@ for components that do not exist.
 | `references/token-bindings.md` | How tokens attach to components: bindings files, states, generated binding code, binding gates |
 | `references/native-design.md` | **Native iOS/Android design:** what the OS enforces, native chrome vs brand, type roles to text styles, targets, insets, adaptive layout, native inventory, haptics |
 | `references/native-build.md` | **Native iOS/Android build:** tokens to Swift/Kotlin, component APIs, catalog app and the Device check, snapshot tests, compiler-level enforcement, parity |
-| `references/designer-library.md` | **Elyx or Figma for designers:** how to choose, and building the library from the finished code on either path |
+| `references/designer-library.md` | **Elyx or Figma for designers:** how to choose, when each part is built, and generating the library from the code on either path |
 | `references/agent-hooks.md` | Agent hooks: running the verify checks before and after each agent edit and before it finishes, starter scripts, shipping hooks for several agents |
 | `references/agent-context.md` | Agent-ready on every platform: the context package, recipes and golden screens, the MCP surface, the render-and-compare loop, steering native agents off system defaults |
 | `references/accessibility.md` | **Testing accessibility beyond automation:** the APG pattern per component, keyboard tests, the screen reader matrix, what `stable` requires, recording passes in the registry |
@@ -211,13 +211,14 @@ fields" passes.
    System gate. No component library underneath. On web, unstyled accessibility
    primitives (React Aria or Radix) may supply behavior only; every line of styling and
    API is yours. `preview.md`, `components.md`, `build-architecture.md`
+8a. **Designer library, component by component**, in the tool the user chose: Elyx or Figma.
+   Its tokens go in once the Foundations gate passes (ask then if discovery left the choice
+   open); each component follows when its code merges. `designer-library.md`
 9. **Enforcement layer before generated screens.** Registry, lint, layer boundaries,
    off-scale values that fail to compile, binding gates. On native, access control and
    module boundaries first. Generation before enforcement amplifies drift.
 10. **Storybook** (web), one story file per component, published to a URL. **Catalog app
     and snapshot gallery** (native).
-10a. **Designer library**, in the tool the user chose: Elyx or Figma. Ask now if discovery left
-    it open. Generated from the code, never the source of it. `designer-library.md`
 11. **Generate the system's own skill file** so designers and agents can use it without
     rediscovering it. `handoff.md`
 12. **Ship, instrument coverage, iterate.**
@@ -273,7 +274,7 @@ this table, apply that test to the row you touched.
 | Optimise for iPhone Duo? | Ask in the native batch; yes if you ship on iOS. Side bars, reserved regions, two widths. `native-design.md` |
 | Ask for component style refs? | **Yes, separately from moodboard.** "Send me buttons, inputs, cards you like." Illustration style is a different question. |
 | Where does the system live? | Web only: the published Storybook URL. Multi-platform: the registry plus code; Storybook and the catalog apps are views of it. `handoff.md` |
-| Elyx or Figma for designers? | **The user chooses.** Ask in discovery (7a), build it after the components. Trade-offs in `designer-library.md`. |
+| Elyx or Figma for designers? | **The user chooses.** Ask in discovery (7a). Tokens after the Foundations gate, then each component as its code merges. Trade-offs in `designer-library.md`. |
 | Parallelize what? | Components, stories, research, audits, **and the HTML preview sections**. Never tokens, registry, or naming. |
 | Fan out one big file? | Yes. Orchestrator writes the shell, agents return **fragments**, orchestrator stitches. Agents never write the file. |
 | Generate a primitive with no semantic token pointing at it? | **Never.** Ask "which semantic token uses this?" for every primitive. No answer means it should not exist. |

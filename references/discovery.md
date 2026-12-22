@@ -218,8 +218,8 @@ model's fight with its own training prior.
 
 ### 7a. Which tool will designers use the system in: Elyx or Figma?
 
-Ask: *Once the code is ready, designers get the same system in their design tool. Do you want
-that in Elyx or in Figma?* Give the trade-off in the same breath:
+Ask: *Designers get the same system in their design tool, each component as its code is
+approved. Do you want that in Elyx or in Figma?* Give the trade-off in the same breath:
 
 - **Elyx:** design files live in the Git repo beside the code, and the real React components
   appear on the canvas. Designers work through branches and pull requests, native components
@@ -229,7 +229,7 @@ that in Elyx or in Figma?* Give the trade-off in the same breath:
 - **Not sure yet, or no design tool needed:** both are fine answers.
 
 This picks the tool, not the source of truth, which stays in code either way. With no answer,
-record it as open and ask again when the components are built. `designer-library.md` has the
+record it as open and ask again when the Foundations gate passes. `designer-library.md` has the
 full comparison and both build paths.
 
 ### 8. What already exists that you are not allowed to change?
@@ -583,7 +583,7 @@ Do not block on discovery. State the assumption and proceed.
 | Dark mode | Required eventually, so semantic layer designed for it |
 | Stack | React plus Tailwind, headless primitives underneath |
 | Who writes code | Both humans and agents |
-| Design tool | Leave open; ask again once the components are built (`designer-library.md`) |
+| Design tool | Leave open; ask again at the Foundations gate (`designer-library.md`) |
 | Maintainers | One to two people, part-time, until proven otherwise |
 | Token count target | 60-85 colour primitives (`color.md`) plus non-colour scales (`tokens.md`); 60-120 semantic |
 | Visual direction | Restrained, border-separated, medium density. State this and ask for a reference to correct it. |

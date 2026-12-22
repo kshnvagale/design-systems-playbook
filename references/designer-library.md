@@ -1,16 +1,30 @@
 # The designer library: Elyx or Figma
 
-Once the code is ready, designers need the same system in the tool they draw in. This file
-covers that step: helping the user choose **Elyx or Figma**, then producing the library from
-the code for the one they picked.
+Designers need the same system in the tool they draw in. This file covers helping the user
+choose **Elyx or Figma**, then growing the library from the code, component by component, in
+the one they picked.
 
 **The rule that holds for both: the library is generated from the code, never the reverse.**
 `tokens.json`, the bindings files and the registry stay the source of truth. A value changed
 only in the design tool is drift, whichever tool it is.
 
-**When.** The user picks in discovery (question 7a) or later; no gate before this step waits
-on the answer. Build the library after the components and Storybook or the catalog app exist.
-Before that it copies something still moving.
+## When: tokens first, then component by component
+
+| Moment | What goes into the design tool |
+|---|---|
+| Foundations gate passed | The tokens, in every theme and brand. This is when the choice is needed; ask again if discovery left it open. |
+| Each component's code approved and merged | That component's version, as part of its definition of done (`handoff.md`) |
+| A token or merged component changes | The affected entries, regenerated with the change |
+
+**Why not one pass at the end:** designers would wait for the whole build, and problems such as
+a prop that makes no sense in a menu would surface after every component repeats them. **Why not
+before the code merges:** the library would copy something still moving. This order is judgment,
+not a measured result.
+
+**Who writes it.** Elyx files are separate files in the repo, so the agent that built a
+component can add its entry; shared files such as `elyx.json` stay with the orchestrator. A Figma
+library is one shared file, so one writer adds the components after each batch merges
+(`orchestration.md`).
 
 ---
 
@@ -85,8 +99,9 @@ like an edited `tokens.css` would.
 
 ### 2. Put the real web components on the canvas
 
-- Point the `code` settings in `elyx.json` at the component package, so designers see the
-  library and not every React file in the repo.
+- Once, with the first component: point the `code` settings in `elyx.json` at the component
+  package, so designers see the library and not every React file in the repo. Later components
+  in that package need only a check on the canvas and any adapter.
 - Set the root component in `package.json`. It wraps every instance and receives `contexts`;
   use it to load the token CSS and set the theme and brand attributes.
 - Props with fixed values become menus, so the intent-named props from `naming.md` are what
@@ -141,8 +156,8 @@ generated file is sent back as a request to change the source.
    one file per mode: colors, `px` dimensions, single font families, durations in seconds,
    numbers and strings. Emit one file per resolver context in that shape, with
    `com.figma.aliasData` where an alias crosses collections. The Variables REST API
-   automates this on Enterprise only. Everyone else imports by hand at each release, or lets
-   an agent write through the MCP server. Mode caps are in `tokens.md`.
+   automates this on Enterprise only. Everyone else imports by hand after the Foundations gate
+   and after each token change, or lets an agent write through the MCP server. Mode caps are in `tokens.md`.
 2. **Styles for the rest.** Type roles become text styles and elevation becomes effect styles.
    Names and code syntax follow `naming.md`.
 3. **Components from the bindings files.** One component set per component, with variant
@@ -150,10 +165,12 @@ generated file is sent back as a request to change the source.
    to a variable. An agent can do the drawing through Figma's
    [MCP server](https://developers.figma.com/docs/figma-mcp-server/), which creates components,
    variables and auto layout; it needs the remote server and a Full seat to write outside
-   drafts. Work in batches of 3 to 5 and compare each with its Storybook story.
+   drafts. Add each batch of 3 to 5 once its code has merged, and compare each component with
+   its Storybook story or native snapshot.
 4. **Code Connect** each web component, so Dev Mode and agents get the real import. It needs a
    paid plan and a Full or Dev seat. Native and multi-platform limits are in `native-build.md`.
-5. **Publish** the library with the same version number as the code release.
+5. **Publish** after each batch during the build. After launch, publish with the code release
+   and put its version number in the description.
 6. **Check drift:** gate D2 in `token-bindings.md`, and library analytics in `maintenance.md`.
 
 ---
