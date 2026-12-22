@@ -267,6 +267,11 @@ build
 
 **Fixture-test every gate.** A gate that has never failed proves nothing.
 
+The starter carries a runnable version for the example system: `starter/example/native/verify-mac.sh`
+runs the drift check, the iOS snapshot tests and SwiftLint rules (each rule against a fixture
+line it must catch), then the Android Roborazzi tests with accessibility checks and the Konsist
+rules. It is the order above with the registry-parity and preview steps still to add.
+
 **Run the lint step per file while agents work.** A `PostToolUse` hook can run SwiftLint
 on a changed `.swift` file and the design-system lint on a changed `.kt` module, so the
 agent fixes a raw `Color(red:` in the same turn. Keep preview rendering and snapshots for

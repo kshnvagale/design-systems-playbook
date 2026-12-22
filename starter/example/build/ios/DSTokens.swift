@@ -19,6 +19,15 @@ public extension ShapeStyle where Self == Color {
     static var dsTextOnAccent: Color { Color("text-on-accent", bundle: .module) }
 }
 
+public extension Font {
+    /// Running text in dialogs, cards and forms. Scales with Dynamic Type like .body.
+    static var dsBodyMd: Font { .custom("Inter", size: 15, relativeTo: .body).weight(.regular) }
+    /// Labels on medium controls: buttons, tabs, chips. Scales with Dynamic Type like .subheadline.
+    static var dsLabelMd: Font { .custom("Inter", size: 15, relativeTo: .subheadline).weight(.semibold) }
+    /// Title of a dialog, sheet or section. One per surface. Scales with Dynamic Type like .headline.
+    static var dsTitleMd: Font { .custom("Inter", size: 22, relativeTo: .headline).weight(.semibold) }
+}
+
 public enum DSTokens {
     public static let borderWidthControl: CGFloat = 0
     public static let borderWidthFocus: CGFloat = 2
@@ -32,4 +41,7 @@ public enum DSTokens {
     public static let spaceInsetLg: CGFloat = 24
     public static let spaceInsetMd: CGFloat = 12
     public static let spaceInsetSm: CGFloat = 8
+    public static let lineSpacingBodyMd: CGFloat = 8
+    public static let lineSpacingLabelMd: CGFloat = 5
+    public static let lineSpacingTitleMd: CGFloat = 6
 }
