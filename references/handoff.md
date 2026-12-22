@@ -73,7 +73,26 @@ Every item from the canonical inventory becomes a checkbox, grouped by phase and
 ```markdown
 # ShiftCart Design System - Build Progress
 
-Updated: 2026-08-27 | Phase: components | Direction, Foundations, Core, System, Templates: passed
+Updated: 2026-08-27 | Phase: components
+
+## Gates
+
+| Gate | Status | Approved | Preview |
+|---|---|---|---|
+| Direction | passed | 2026-08-19 | https://claude.ai/artifact/... (style board) |
+| Foundations | passed | 2026-08-21 | https://claude.ai/artifact/... |
+| Core | passed | 2026-08-22 | https://claude.ai/artifact/... |
+| System | passed | 2026-08-26 | https://claude.ai/artifact/... |
+| Templates | passed | 2026-08-27 | https://claude.ai/artifact/... |
+
+Core components: button, icon-button, text-input, select, checkbox, card
+
+## Decisions
+
+| Date | Gate | Decision |
+|---|---|---|
+| 2026-08-19 | Direction | Pill buttons, filled primary; borderless inputs on a tinted surface |
+| 2026-08-21 | Foundations | Neutral ramp moved warmer; base size stays 16 |
 
 ## Phase 1: Direction
 - [x] Discovery summary approved
@@ -112,6 +131,12 @@ Updated: 2026-08-27 | Phase: components | Direction, Foundations, Core, System, 
 - Slider: no range-fill token exists. Decide before building.
 - Toast: stacking behavior undefined beyond 3 concurrent.
 ```
+
+**The Gates table, the preview links and the decisions are what a fresh session needs most.** An
+approval that lives only in chat is lost at the next session, and a preview with no recorded
+link gets published twice. `starter/templates/PROGRESS.md` is the empty version, and
+`starter/scripts/check-progress.mjs` reads it: a passed gate needs a date and a link, gates pass
+in order, and component code may not exist before its gate.
 
 Carry per-component detail (variants, states, story, a11y) rather than a bare tick. A
 ticked box that only means "a file exists" is worth very little.
@@ -288,8 +313,9 @@ Push everything else behind the fetch.
 ### Also ship an `AGENTS.md` router
 
 Generate a thin `AGENTS.md` at the repo root that coding agents pick up without
-configuration: build and verify commands, the hard rules, and "load skill X". **Not a copy
-of the skill.** On a multi-platform system add one per platform package (`ios/`,
+configuration, plus a `CLAUDE.md` that imports it with a line reading `@AGENTS.md`, because
+Claude Code reads only `CLAUDE.md` when both exist. The router holds build and verify
+commands, the hard rules, and "load skill X". **Not a copy of the skill.** On a multi-platform system add one per platform package (`ios/`,
 `android/`, `web/`), with stricter local rules winning; Android Studio reads module-level
 files and Coinbase's CDS uses this pattern. The outline is in `agent-context.md`.
 

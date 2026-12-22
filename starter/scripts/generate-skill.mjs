@@ -4,6 +4,11 @@
 //
 //   node scripts/generate-skill.mjs <system-dir>           write <system-dir>/agents/
 //   node scripts/generate-skill.mjs <system-dir> --check   regenerate in memory, fail on any diff
+//   ... --repo                                             write where agents look in a real repo:
+//       <system-dir>/AGENTS.md, .agents/skills/<skill>/ (the cross-agent path) and
+//       .claude/skills/<skill>/ (the path Claude Code documents). Other skills there are left alone.
+//       --check also fails when CLAUDE.md does not import AGENTS.md, because Claude Code reads
+//       CLAUDE.md instead of AGENTS.md when both exist.
 //
 // Writes, in Agent Skills format:
 //   agents/AGENTS.md                              thin router: commands, hard rules, "load the skill"
@@ -11,7 +16,6 @@
 //                                                 component NAMES, semantic token names, scales
 //   agents/skills/<skill>/references/components-<platform>.md   full contract per platform
 //   agents/skills/<skill>/references/tokens.md   values per shipped context, pairs, intent
-// Copy AGENTS.md to the repo root and skills/ to .agents/skills/ in a real repo.
 //
 // Names inline, detail fetched (handoff.md): SKILL.md carries every component and token name so
 // an agent cannot miss one, and pushes APIs and values to references/. Hand-written judgment
@@ -115,6 +119,25 @@ export function generateSkill(dir) {
   return files;
 }
 
+// Where the generated files go. Returns the files to write, keyed by path relative to `out`, and
+// the folders this generator owns outright, where anything else is an orphan.
+export function layout(dir, files, repo) {
+  if (!repo) return { out: join(dir, 'agents'), files, owned: [''] };
+  const placed = {};
+  const owned = new Set();
+  for (const [rel, c] of Object.entries(files)) {
+    if (!rel.startsWith('skills/')) {
+      placed[rel] = c;
+      continue;
+    }
+    for (const root of ['.agents', '.claude']) {
+      placed[`${root}/${rel}`] = c;
+      owned.add(`${root}/skills/${rel.split('/')[1]}`);
+    }
+  }
+  return { out: dir, files: placed, owned: [...owned] };
+}
+
 function listFiles(root, acc = []) {
   if (!existsSync(root)) return acc;
   for (const f of readdirSync(root)) {
@@ -130,8 +153,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error('usage: generate-skill.mjs <system-dir> [--check]');
     process.exit(2);
   }
-  const files = generateSkill(dir);
-  const out = join(dir, 'agents');
+  const repo = process.argv.includes('--repo');
+  const { out, files, owned } = layout(dir, generateSkill(dir), repo);
   if (process.argv.includes('--check')) {
     const problems = [];
     for (const [rel, c] of Object.entries(files)) {
@@ -139,7 +162,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (!existsSync(p)) problems.push(`missing ${rel}`);
       else if (readFileSync(p, 'utf8') !== c) problems.push(`stale ${rel}`);
     }
-    for (const p of listFiles(out)) if (!(relative(out, p) in files)) problems.push(`orphan ${relative(out, p)}`);
+    for (const p of owned.flatMap((o) => listFiles(join(out, o)))) if (!(relative(out, p) in files)) problems.push(`orphan ${relative(out, p)}`);
+    if (repo) {
+      const claude = join(dir, 'CLAUDE.md');
+      if (!existsSync(claude) || !/^@(\.\/)?AGENTS\.md\s*$/m.test(readFileSync(claude, 'utf8'))) problems.push('CLAUDE.md does not import @AGENTS.md on its own line');
+    }
     if (problems.length) {
       console.error('skill drift: the agent files differ from the registry and tokens. Run skill:build and commit.\n  ' + problems.join('\n  '));
       process.exit(1);

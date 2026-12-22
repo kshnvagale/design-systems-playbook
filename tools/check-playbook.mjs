@@ -22,7 +22,7 @@ const docs = ['README.md', 'SKILL.md', ...readdirSync(join(root, 'references')).
 const refs = readdirSync(join(root, 'references')).filter((f) => f.endsWith('.md'));
 
 // Names that appear in backticks as examples of files a built system has, not playbook files.
-const EXAMPLE_FILES = new Set(['SKILL.md', 'AGENTS.md', 'PROGRESS.md', 'README.md', 'CLAUDE.md', 'llms.txt', 'tokens.json', 'registry.json', 'direction.md', 'foundations.params.json']);
+const EXAMPLE_FILES = new Set(['SKILL.md', 'AGENTS.md', 'PROGRESS.md', 'README.md', 'CLAUDE.md', 'llms.txt', 'tokens.json', 'registry.json', 'direction.md', 'foundations.params.json', 'package-lock.json']);
 
 for (const doc of docs) {
   const path = join(root, doc);

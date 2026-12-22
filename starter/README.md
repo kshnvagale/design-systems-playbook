@@ -6,7 +6,7 @@ adapts instead of rewriting them from prose. Everything here runs on Node 20+.
 
 ```
 npm install
-npm test          # 67 tests, including a fixture that makes every gate fail on purpose
+npm test          # 75 tests, including a fixture that makes every gate fail on purpose
 npm run verify    # foundations, token and skill drift; token, binding, second-brand and registry gates
 npm run a11y      # axe-core and the keyboard scripts on Button and Dialog, every theme (needs Playwright)
 npm run mcp       # the example's MCP server on stdio
@@ -26,7 +26,9 @@ If you got this folder from an installed skill, copy it out first, then run
 | Binding gates | `node scripts/check-bindings.mjs <dir>` | `token-bindings.md` B1, B2, B3, B5 |
 | Second-brand gate | `node scripts/check-brands.mjs <dir>` | `rebrand.md` second-brand test: a test-only brand exists (SB1), brand files match their params (SB2), every visual binding moves when the brand does (SB3). The token and binding gates already run in every brand and theme |
 | Accessibility checks | `node a11y/check-a11y.mjs <dir>` | `accessibility.md` layers 2 and 3: axe-core with the WCAG 2.0 to 2.2 A and AA rules, then each `specs/<id>.keyboard.json` (the APG keyboard model as data: focus order, Enter and Space, visible focus), in every shipped theme |
-| Skill generator | `node scripts/generate-skill.mjs <dir> [--check]` | `handoff.md` section 3, `agent-context.md`. Writes the system's own `SKILL.md`, `references/components-<platform>.md`, `references/tokens.md` and an `AGENTS.md` router from the registry and tokens, with the hard rules verbatim and the hand-written judgment from `skill/handwritten.md` copied in and marked. Every component and semantic token name inline, details in references. `--check` fails when the registry or tokens moved and the skill did not |
+| Skill generator | `node scripts/generate-skill.mjs <dir> [--check]` | `handoff.md` section 3, `agent-context.md`. Writes the system's own `SKILL.md`, `references/components-<platform>.md`, `references/tokens.md` and an `AGENTS.md` router from the registry and tokens, with the hard rules verbatim and the hand-written judgment from `skill/handwritten.md` copied in and marked. Every component and semantic token name inline, details in references. `--check` fails when the registry or tokens moved and the skill did not. `--repo` writes to the places agents look in a real repo, `.claude/skills/` included |
+| Repo setup | `node scripts/init-system.mjs <repo> --name <name> --package <@scope/pkg>` | `projects.md`. Sets up a new system repo; see "Setting up a real repo" |
+| Gate approvals | `node scripts/check-progress.mjs <dir> [--base <ref>] [--native <dir>]` | `preview.md`, `projects.md`. Reads the Gates table in `PROGRESS.md`: a passed gate has a date and a link (G2), gates pass in order (G3), and no component code exists before its gate (G4). With `--base`, approvals are read from that ref, so one change cannot approve a gate and use it |
 | MCP server | `node mcp/server.mjs <dir>` | `agent-context.md` MCP surface: `list_components`, `get_component`, `find_tokens` (by intent, or by a hex an agent was about to hardcode), `validate` (the CI ESLint rules, not a copy) and `report_gap` (appends to `GAPS.md`). Reads the files on every call; logs every call, misses included, to stderr |
 | Registry gate | `node scripts/check-registry.mjs <dir>` | `agent-context.md` registry entry, `accessibility.md` (a stable component needs recorded screen reader passes) |
 | Registry schema | `schemas/registry-entry.schema.json` | JSON Schema 2020-12 for one registry entry |
@@ -72,19 +74,25 @@ modifier, so the gates check the second brand in every theme and the build never
 component changes. A semantic token that must not move with the brand (the focus width here)
 says so with `"brand": "fixed"` and a reason, or the second-brand gate fails it.
 
-## Wiring it into a real repo
+## Setting up a real repo
 
-1. Copy `scripts/`, `a11y/`, `mcp/`, `schemas/`, `eslint-plugin/` and `codemods/` into the system repo.
-   Move the generated `agents/AGENTS.md` to the repo root and `agents/skills/` to `.agents/skills/`.
-2. Put the gates in the one ordered `verify` command (`build-architecture.md`), in this
-   order: build, `generate-foundations --check`, `build-tokens --check`, `generate-skill --check`, `check-tokens`,
-   `check-bindings`, `check-brands`, `check-registry`, `check-layers`, lint, types, tests,
-   then `check-a11y` once a browser is installed.
-3. In `eslint.config.js`:
-   ```js
-   import { recommended } from './eslint-plugin/index.js';
-   export default [recommended({ registry: 'registry/registry.json', package: '@brand/ui' })];
-   ```
+```
+node <path-to>/starter/scripts/init-system.mjs <repo> --name "Acme" --package @acme/ui
+cd <repo> && npm install && npm run verify
+```
+
+One command writes a repo that passes its own checks from the first commit: the tools at the
+root, the example system to replace, npm scripts pointing at the root, `PROGRESS.md`,
+`CLAUDE.md`, `AGENTS.md`, the generated skill in `.agents/skills/` and `.claude/skills/`,
+`eslint.config.js` and `.github/workflows/verify.yml`. If any of those files exists it lists them
+and writes nothing. Commit `package-lock.json`; the workflow installs from it.
+
+Then:
+
+1. Make the `verify` job a required check on the main branch.
+2. Components go in `src/components/<id>/`, one folder per registry id. For native, add
+   `--native <dir>` to the `progress:check` script.
+3. Add types and tests to `verify` when the first component lands (`build-architecture.md`).
 4. Point the agent hooks (`agent-hooks.md`) at the same commands.
 5. Every breaking change adds a `migrations/<version>.json` for the codemod and a lint rule
    (`maintenance.md`).

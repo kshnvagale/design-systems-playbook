@@ -29,9 +29,16 @@ feedback in the same turn, instead of in a failed pull request an hour later.
 | Layer | When it runs | Who it catches | Can be skipped? |
 |---|---|---|---|
 | Compile-time (off-scale utilities, access control, `@available(*, unavailable)`) | Build | Everyone | No |
-| Agent hook | Before or after each agent edit, and before the agent finishes | Agents that support hooks | Yes, by config |
+| Agent hook | Before or after each agent edit, and before the agent finishes | Agents that support hooks, where the session loads them (below) | Yes, by config |
 | Git pre-commit (Lefthook or Husky) | Each commit | Humans and agents without hooks | Yes, with `--no-verify`; block that with a hook |
 | CI verify command | Each push | Everyone | No: this is the gate |
+
+**Where Claude Code does not run repo hooks.** Cloud threads in a Claude Code Project ignore the
+hooks, permission rules and `env` in `.claude/settings.json`, and so do cloud sessions started
+with several repositories ([settings](https://code.claude.com/docs/en/settings)). Nothing warns
+you. Local sessions, single-repo cloud sessions, and Project threads run on your own computer do
+run them. If any of the build happens in a Project, make the CI job required and use
+`starter/scripts/check-progress.mjs` for the gate check (`projects.md`).
 
 ---
 
@@ -91,7 +98,8 @@ agent must answer (fix, exception, or ask), as Impeccable does.
 
 ## Starter files (Claude Code)
 
-`.claude/settings.json`, committed so every agent session in the repo gets it:
+`.claude/settings.json`, committed so every session that loads repo hooks gets it (not Project
+cloud threads, see above):
 
 ```json
 {
@@ -230,6 +238,7 @@ and `AGENTS.md`:
 
 ## Items to re-verify
 
+- Which Claude Code cloud sessions load repo hooks (`projects.md`).
 - Hook event names and JSON fields in Codex and Cursor, which change often.
 - Whether Cursor still loads Claude Code hooks, and how.
 - Storybook MCP tool names (taken from the Storybook 11 docs).

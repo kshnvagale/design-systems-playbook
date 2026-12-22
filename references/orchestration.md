@@ -29,6 +29,10 @@ is a real cost and the user should agree to it before you start.
 **Announce the plan before dispatching.** Tell the user which agents you are creating, what
 each one owns, and what comes back. Then dispatch.
 
+**Running in a Claude Code Project?** Threads are separate sessions that share only the repo and
+the project's instructions and memory. The orchestrator becomes a lead thread per phase, and
+gates close by merging `PROGRESS.md`. Read `projects.md` before splitting the work.
+
 ### Before every fan-out, run this checklist
 
 1. Is the spec written down and stable? If it is still changing, do not dispatch.

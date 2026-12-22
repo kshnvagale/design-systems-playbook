@@ -1,0 +1,37 @@
+# {{NAME}} design system: progress
+
+The build's state file. Only the lead writes it. `npm run progress:check` reads the Gates table
+and the `Core components` line, so keep their format.
+
+The tokens, Button and Dialog in this repo are the starter's example. Replace the values at the
+Foundations gate and review both components at the Core gate; they are not approved.
+
+## Gates
+
+Status: `not started`, `in review`, `changes requested`, `passed` (needs a date and a preview
+link), or `skipped` (Templates only). A gate counts for other threads once this file is merged.
+
+| Gate | Status | Approved | Preview |
+|---|---|---|---|
+| Direction | not started | | |
+| Foundations | not started | | |
+| Core | not started | | |
+| System | not started | | |
+| Templates | not started | | |
+
+Core components: none yet
+
+## Decisions
+
+One line per decision a later session must not reopen.
+
+| Date | Gate | Decision |
+|---|---|---|
+
+## Build
+
+Nothing yet. Add a checkbox per component once the inventory is settled.
+
+## Open gaps
+
+None yet.
