@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Binding gates (token-bindings.md B1, B2, B3, B5) over every specs/*.bindings.json.
 //
-//   node scripts/check-bindings.mjs <system-dir>
+//   node scripts/check-bindings.mjs <system-dir> [--show-disabled]
 //
 // B1  every token exists, is semantic (never a primitive), and its $type fits the property
 // B2  coverage: a part x property that is bound in the default state resolves in every state,
 //     for every option combination; interactive components bind pressed, disabled and focus
-// B3  contrast through the mapping, per option combination x state x context; disabled warns
+// B3  contrast through the mapping, per option combination x state x context. Disabled is exempt
+//     in WCAG 1.4.3, so it is counted in the summary and listed with --show-disabled
 // B5  full visual set: a container part binds background, border-color, border-width, radius,
 //     elevation and padding; a text part binds color and typography; a scrim binds background
 // B4 (no token used outside its binding) needs a source scan; wire it into your lint.
@@ -147,8 +148,8 @@ export function checkBindings(dir) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { errors, warnings, count } = checkBindings(process.argv[2]);
-  for (const w of warnings) console.warn('warn  ' + w);
+  if (process.argv.includes('--show-disabled')) for (const w of warnings) console.warn('info  ' + w);
   for (const e of errors) console.error('error ' + e);
   if (errors.length) process.exit(1);
-  console.log(`binding gates ok (${count} components, ${warnings.length} warnings)`);
+  console.log(`binding gates ok (${count} components, ${warnings.length} disabled pairs below the ratio, exempt in WCAG 1.4.3; --show-disabled lists them)`);
 }
