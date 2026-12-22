@@ -73,7 +73,9 @@ function transitionOf(spec, bindings, motion) {
   const target = (part) => spec.web?.parts?.[part] ?? '';
   const changed = bindings.filter((b) => target(b.part) === target(motion.part) && b.part !== 'focus-ring' && statesOf(b).length && FADES.includes(b.property));
   const props = [...new Set(changed.flatMap((b) => declarations(b.part, b.property, b.token).map(([p]) => p)))];
-  if (!props.length) throw new Error(`${spec.component} ${motion.part}.motion: no state changes a color, shadow or opacity on this part, so there is nothing to ease`);
+  // Nothing to fade: a loop such as a spinner. The component owns the keyframes and reads the timing:
+  // animation: spin var(--_motion) infinite
+  if (!props.length) return [['--_motion', v(motion.token)]];
   return [['transition', props.map((p) => `${p} ${v(motion.token)}`).join(', ')]];
 }
 

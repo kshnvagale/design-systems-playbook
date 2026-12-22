@@ -212,7 +212,7 @@ others if you let it.
 | **Mode** | light / dark | The one everyone plans for |
 | **Density** | comfortable / compact | Common in enterprise and data-heavy UI |
 | **Brand** | multi-tenant / white-label | The most expensive to retrofit |
-| **Platform** | web / iOS / Android / RN | **Not a context.** Platform is a build output: one source, one name, per-platform values where needed (`size.target.min`). Forces a platform-neutral source. `native-build.md` |
+| **Platform** | web / iOS / Android / RN | **Not a context.** Platform is a build output: one source, one name, per-platform values where needed (`size.target.min`; syntax in `naming.md`). Forces a platform-neutral source. `native-build.md` |
 | **Contrast** | standard / high-contrast | **Genuinely distinct from dark mode.** Do not collapse the two. |
 
 **Keep theme and mode as separate, composable dimensions.** Nathan Curtis draws this

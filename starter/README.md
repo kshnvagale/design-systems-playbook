@@ -6,7 +6,7 @@ adapts instead of rewriting them from prose. Everything here runs on Node 20+.
 
 ```
 npm install
-npm test          # 75 tests, including a fixture that makes every gate fail on purpose
+npm test          # 114 tests, including a fixture that makes every gate fail on purpose
 npm run verify    # foundations, token and skill drift; token, binding, second-brand and registry gates
 npm run a11y      # axe-core and the keyboard scripts on Button and Dialog, every theme (needs Playwright)
 npm run mcp       # the example's MCP server on stdio
@@ -20,15 +20,17 @@ If you got this folder from an installed skill, copy it out first, then run
 
 | Tool | Command | Reference it implements |
 |---|---|---|
-| Foundations generator | `node scripts/generate-foundations.mjs <dir> [--check]` | `rebrand.md` rule 4, `foundations-playground.md`. Each `tokens/brands/<name>.params.json` (seed colour, neutral tint, typeface, base size and ratio, radius, border, shadow) becomes `tokens/brands/<name>.json`: OKLCH ramps for light and dark, text-on-fill colours picked by a contrast check, type scale, radii, shadows. Emits only the primitives the semantic layer points at. `--check` fails on a hand edit |
-| Token build | `node scripts/build-tokens.mjs <dir> [--check]` | `tokens.md`, `native-build.md`, `token-bindings.md`. Reads the DTCG 2025.10 Resolver file; CSS custom properties, one generated stylesheet per component from its bindings file, iOS `.xcassets` colorsets plus Swift accessors and type roles (`Font.custom(_:size:relativeTo:)`, so Dynamic Type scales them), a Kotlin `DsColors` per theme with a `DsTheme` and `DsTypography` in sp, one `DS<C>Tokens.swift` and `Ds<C>Tokens.kt` per bindings file (state x variant x size to a semantic accessor, never a literal), and resolved JSON out. Primitives never reach an output; test-only brands are never built. `--check` is the token drift gate |
+| Foundations generator | `node scripts/generate-foundations.mjs <dir> [--check]` | `rebrand.md` rule 4, `foundations-playground.md`. Each `tokens/brands/<name>.params.json` (seed colour, neutral tint, typeface, base size and ratio, radius, border, shadow, and optional extra hues, display face, heading weight, density, dark shadows, motion and surface contrast) becomes `tokens/brands/<name>.json`: OKLCH ramps for light and dark, text-on-fill colours picked by a contrast check, type scale, radii, shadows. Emits only the primitives the semantic layer points at. The generator itself is `scripts/lib/foundations.mjs`, which has no Node imports so the playground page can run it, and lists every parameter at the top. `--check` fails on a hand edit |
+| Token build | `node scripts/build-tokens.mjs <dir> [--check]` | `tokens.md`, `native-build.md`, `token-bindings.md`. Reads the DTCG 2025.10 Resolver file; CSS custom properties, one generated stylesheet per component from its bindings file, iOS `.xcassets` colorsets plus Swift accessors and type roles (`Font.custom(_:size:relativeTo:)`, so Dynamic Type scales them), a Kotlin `DsColors` per theme with a `DsTheme` and `DsTypography` in sp, one `DS<C>Tokens.swift` and `Ds<C>Tokens.kt` per bindings file (state x variant x size to a semantic accessor, never a literal), and resolved JSON out. Shadows, durations, easing and transitions reach native too, and a token can carry a value per platform (`naming.md`). With `system.designTool` in the registry it also writes `build/elyx/` or `build/figma/` (`designer-library.md`). Primitives never reach an output; test-only brands are never built. `--check` is the token drift gate |
 | Token gates | `node scripts/check-tokens.mjs <dir>` | `naming.md`, `token-bindings.md` N1-N3, plus alias, orphan-primitive and contrast checks in every context |
 | Binding gates | `node scripts/check-bindings.mjs <dir>` | `token-bindings.md` B1, B2, B3, B5 |
 | Second-brand gate | `node scripts/check-brands.mjs <dir>` | `rebrand.md` second-brand test: a test-only brand exists (SB1), brand files match their params (SB2), every visual binding moves when the brand does (SB3). The token and binding gates already run in every brand and theme |
-| Accessibility checks | `node a11y/check-a11y.mjs <dir>` | `accessibility.md` layers 2 and 3: axe-core with the WCAG 2.0 to 2.2 A and AA rules, then each `specs/<id>.keyboard.json` (the APG keyboard model as data: focus order, Enter and Space, visible focus), in every shipped theme |
+| Accessibility checks | `node a11y/check-a11y.mjs <dir>` | `accessibility.md` layers 2 and 3: axe-core with the WCAG 2.0 to 2.2 A and AA rules, then each `specs/<id>.keyboard.json` (the APG keyboard model as data: focus order, Enter and Space, visible focus), in every shipped theme. A page is `.html`, or `.tsx` that shows the real React component; once a component exists its page must import it. Also measures text over gradients and images, waits for fades to finish, and checks `design/preview.html` when there is one |
 | Skill generator | `node scripts/generate-skill.mjs <dir> [--check]` | `handoff.md` section 3, `agent-context.md`. Writes the system's own `SKILL.md`, `references/components-<platform>.md`, `references/tokens.md` and an `AGENTS.md` router from the registry and tokens, with the hard rules verbatim and the hand-written judgment from `skill/handwritten.md` copied in and marked. Every component and semantic token name inline, details in references. `--check` fails when the registry or tokens moved and the skill did not. `--repo` writes to the places agents look in a real repo, `.claude/skills/` included |
 | Repo setup | `node scripts/init-system.mjs <repo> --name <name> --package <@scope/pkg>` | `projects.md`. Sets up a new system repo; see "Setting up a real repo" |
-| Gate approvals | `node scripts/check-progress.mjs <dir> [--base <ref>] [--native <dir>]` | `preview.md`, `projects.md`. Reads the Gates table in `PROGRESS.md`: a passed gate has a date and a link (G2), gates pass in order (G3), and no component code exists before its gate (G4). With `--base`, approvals are read from that ref, so one change cannot approve a gate and use it |
+| Native setup | `node scripts/add-native.mjs <repo> [--ios] [--android]` | `projects.md`, "Native". After the Foundations gate, copies the Swift package and Gradle build into a real repo, renames the example packages and points the gate check at the native folders |
+| Portable page | `node scripts/inline-html.mjs <page.html> <out.html> [--fonts]` | `style-board.md`. One self-contained file; leaves fonts out and lists them unless told otherwise |
+| Gate approvals | `node scripts/check-progress.mjs <dir> [--base <ref>] [--native <dir>]` | `preview.md`, `projects.md`. Reads the Gates table in `PROGRESS.md`: a passed gate has a date and a link (G2), gates pass in order (G3), no component code exists before its gate (G4), and with a design tool chosen each finished component says whether its design version exists (G5). With `--base`, approvals are read from that ref, so one change cannot approve a gate and use it |
 | MCP server | `node mcp/server.mjs <dir>` | `agent-context.md` MCP surface: `list_components`, `get_component`, `find_tokens` (by intent, or by a hex an agent was about to hardcode), `validate` (the CI ESLint rules, not a copy) and `report_gap` (appends to `GAPS.md`). Reads the files on every call; logs every call, misses included, to stderr |
 | Registry gate | `node scripts/check-registry.mjs <dir>` | `agent-context.md` registry entry, `accessibility.md` (a stable component needs recorded screen reader passes) |
 | Registry schema | `schemas/registry-entry.schema.json` | JSON Schema 2020-12 for one registry entry |
@@ -36,7 +38,7 @@ If you got this folder from an installed skill, copy it out first, then run
 | ESLint plugin | `eslint-plugin/` | `ai-agents.md` enforcement: no raw values, registry-only imports, no raw element a component replaces |
 | Codemod | `npx jscodeshift -t codemods/migrate.cjs --migration=<json> src/` | `maintenance.md` section 1: component moves, prop renames with value maps, token renames, all from data |
 | Page coverage | `node coverage/measure.mjs <url> [--min 70]` | `governance.md`, Razorpay Blade's % Page Coverage. Components must render `data-ds-component` |
-| Native verify (Mac) | `example/native/verify-mac.sh [ios\|android]` | `native-build.md` "The native verify command". iOS: a Swift package (`example/Package.swift`) with `DSButton` on the generated tokens, swift-snapshot-testing in light, dark, accessibility-XXXL and RTL, and SwiftLint custom rules with a fixture per rule. Android: a Gradle project (`example/native/android`) with `DsButton` on compose-foundation (no Material on the classpath), Roborazzi snapshots on Robolectric with accessibility checks, and a Konsist test that keeps product code to the system, fixture-tested. Needs Xcode, SwiftLint and the Android SDK; the cloud runs only the checks on the generated code (`test/native*.test.mjs`) |
+| Native verify (Mac) | `example/native/verify-mac.sh [ios\|android]` | `native-build.md` "The native verify command". iOS: a Swift package (`example/Package.swift`) with `DSButton` on the generated tokens, swift-snapshot-testing in light, dark, accessibility-XXXL and RTL, and SwiftLint custom rules with a fixture per rule. Android: a Gradle project (`example/native/android`) with `DsButton` on compose-foundation (no Material on the classpath), Roborazzi snapshots on Robolectric with Google's accessibility checks, and a Konsist test that keeps product code to the system, fixture-tested. Needs Xcode, SwiftLint and the Android SDK. The Android half also runs in a cloud environment after `native/android/setup-sdk.sh` (`projects.md`); this repo's CI runs only the checks on the generated code (`test/native*.test.mjs`) |
 | Pseudo-locale | `node scripts/pseudo-locale.mjs <messages.json> --locale en-XA\|ar-XB` | `i18n.md`. Only if localization is in scope |
 
 ## The example system
@@ -55,7 +57,8 @@ tokens/semantic.json                every semantic token, with a $description, a
 tokens/dark.json                    overrides for the dark context, same names
 specs/<id>.bindings.json            one per component
 specs/<id>.keyboard.json            the component's APG keyboard script
-preview/<id>.html                   the page the accessibility checks open; generated CSS only
+src/components/button/              the React Button, on the generated CSS
+preview/<id>.html or .tsx           the page the accessibility checks open; .tsx shows the real component
 registry/registry.json              the allowlist, plus "system": name, skill name, source of truth
 skill/handwritten.md                philosophy, judgment calls, traps: the part no generator writes
 agents/                             generated AGENTS.md and skill; committed; checked by skill:check
@@ -98,23 +101,27 @@ Then:
 
 1. Make the `verify` job a required check on the main branch. On a private repo this needs a
    paid GitHub plan (`projects.md`, "Setup, once").
-2. Components go in `src/components/<id>/`, one folder per registry id. For native, add
-   `--native <dir>` to the `progress:check` script.
-3. Add types and tests to `verify` when the first component lands (`build-architecture.md`).
+2. Components go in `src/components/<id>/`, one folder per registry id, and each brings its own
+   `preview/<id>.tsx`. For native, run `add-native.mjs` once the Foundations gate has passed.
+3. `verify` already checks types. Add your component tests to it when the first component lands (`build-architecture.md`).
 4. Point the agent hooks (`agent-hooks.md`) at the same commands.
 5. Every breaking change adds a `migrations/<version>.json` for the codemod and a lint rule
    (`maintenance.md`).
 
 ## Limits, stated
 
-- The native outputs cover colors, dimensions, type roles and per-component bindings.
-  Elevation is not emitted on native yet; each generated binding file names what it skipped.
-  Only Button has a native component; Dialog has generated bindings and no native view.
+- The native outputs cover colors, dimensions, type roles, shadows, motion and per-component
+  bindings. Gradients are not a token here, and the build says why (`naming.md`).
+  Only Button has a React and a native component; Dialog has generated bindings and a test page.
+- The Swift code is checked by reading it, not by compiling it in CI. Run `verify-mac.sh ios`.
+- On Android the focus ring is drawn around the button inside its own box, so a button near the
+  minimum tap size takes a few dp more room while it has keyboard focus.
+- The Figma token files follow the documented import format and have not been imported into Figma.
 - `verify-mac.sh` needs a Mac with Xcode and the Android SDK. Record snapshot references once
   with `RECORD=1`, review the images and commit them; later runs fail on any pixel change.
 - The ramp generator is a starting point, not Radix: lightness per step is a fixed table,
   steps 9 and 10 are solved from the seed until text on them passes 4.5:1. Tune the tables
-  in `generate-foundations.mjs` at the Foundations gate, then lock them.
+  in `scripts/lib/foundations.mjs` at the Foundations gate, then lock them.
 - The accessibility checks are layers 2 and 3 of 4. A clean run never makes a component
   `stable`; the recorded screen reader passes do (`accessibility.md`).
 - The coverage meter and the accessibility checks need a browser (Playwright).

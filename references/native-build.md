@@ -25,7 +25,7 @@ Use this table as the spine. The rest of the file justifies it.
 | Storybook `play` functions | XCUITest flows over the catalog app | Compose UI tests per component | |
 | `registry.json` + ESLint import rule | **Access control**: primitives `internal`/`package`, only semantic API `public` | **Module boundaries**: Material on `implementation`, Kotlin `internal` | Native is *stronger*: the compiler can make an off-system import impossible |
 | Lint: no raw hex | SwiftLint rules + a SwiftSyntax checker | Custom Android Lint detectors + Konsist | Fixture-test every rule, as on web |
-| axe / Storybook a11y addon | `performAccessibilityAudit()` over the catalog app | `enableAccessibilityChecks()` in every component test | |
+| axe / Storybook a11y addon | `performAccessibilityAudit()` over the catalog app | Roborazzi's accessibility check in JVM tests; `enableAccessibilityChecks()` on a device | |
 | Chromatic | swift-snapshot-testing or SnapshotPreviews | Roborazzi | |
 | Coverage = % of DOM nodes | Debug-build view-tree walk (Uber pattern) | Lint counts per module; semantics-tree walk | |
 | Ship continuously | Ship on the app release train | Same | Users lag by weeks; old versions stay in the wild |
@@ -117,8 +117,10 @@ products often go code-only.
 6. **Follow the AndroidX component API guidelines verbatim**: one
    `modifier: Modifier = Modifier` as the first optional parameter, applied once to the
    root; required → modifier → optional → trailing `content` lambda; slots instead of string
-   and icon parameters; stateless (`value` + `onValueChange`); a public `XDefaults` object
-   so wrappers can reuse defaults.
+   and icon parameters; stateless (`checked` + `onCheckedChange`); a public `XDefaults` object
+   so wrappers can reuse defaults. **Text fields take a `TextFieldState` instead of `value` +
+   `onValueChange`:** the value-based `BasicTextField` is
+   [deprecated from Compose 1.13](https://developer.android.com/develop/ui/compose/text/migrate-state-based).
 7. **No grab-bag style classes.** Different variants get their own composables or a variant
    enum; an `XColors` class only where state logic is non-trivial (it is, once pressed and
    hover colors are explicit; `token-bindings.md`). Do not force SwiftUI and Compose into
@@ -134,6 +136,17 @@ products often go code-only.
     `DeprecationLevel.HIDDEN`, and use `ReplaceWith` so IDE agents can migrate call sites.
 11. **Do not adopt the Compose Styles API in 2026.** It targets exactly this layer, but it
     is `@Experimental` and Google is reshaping it. Watch it.
+12. **Put a text field's label inside its `decorator`** (`decorationBox` in the older API).
+    `BasicTextField` has no label parameter, and a label placed above it is a separate item that
+    the field does not mention. Inside the decorator it merges into the field's own semantics, so
+    a screen reader announces them together. In a December 2026 test the field reported the label
+    only when it was inside. The accessibility check did not catch the other case, so assert on
+    the label in the field's test.
+13. **Material's ripple also tints on hover, focus and drag**, not only on press:
+    [`RippleAlpha`](https://developer.android.com/reference/kotlin/androidx/compose/material/ripple/RippleAlpha)
+    holds one opacity for each. If your bindings already draw hover and focus, the two stack. Pass
+    the ripple an `InteractionSource` that carries only press events, or set
+    `indication = null` and draw pressed from the token (`token-bindings.md`).
 
 ### Distribution
 
@@ -239,10 +252,21 @@ The strongest web rule (registry-only imports) has a native form that cannot be 
   it across brands × themes). Compose Preview Screenshot Testing is the long-term bet but
   is still alpha (0.0.1-alpha16, Sept 2026); Paparazzi 2.0 is alpha (2.0.0-alpha05.1).
   Revisit both.
+- **A ripple does not show in a Roborazzi snapshot of a pressed button.** In a December 2026
+  test, a held press with the ripple alone produced the same image as rest. Review the ripple on a
+  device; snapshot the pressed state when you draw it from a token.
+- **Keep Android references in a tracked folder.** Roborazzi's default is under `build/`, which
+  git ignores, so they are never committed and nothing is compared. The starter writes them to
+  `src/test/snapshots`.
 - **Record on CI, never locally.** Use a small diff tolerance. Smoke subset per PR, full
   matrix nightly if slow.
-- **Accessibility:** Android `composeTestRule.enableAccessibilityChecks()` (Compose 1.8+)
-  in every component test, with warnings promoted to failures. iOS
+- **Accessibility:** on Android, `composeTestRule.enableAccessibilityChecks()` (Compose 1.8+)
+  works in tests on a device or emulator. **Under Robolectric it finds nothing:** an unlabeled
+  5dp button passes. In JVM tests use
+  [Roborazzi's accessibility check](https://github.com/takahirom/roborazzi) instead, which runs
+  Google's Accessibility Test Framework on what was rendered, with warnings promoted to failures.
+  Check the whole screen (`onRoot()`), because checking a single node misses contrast. The starter
+  does this, and its tests prove that a bad button fails. iOS
   `performAccessibilityAudit()` in XCUITest over every catalog-app screen; pair it with
   snapshots at AX sizes, since audits are reported weaker on SwiftUI.
 
@@ -271,6 +295,10 @@ The starter carries a runnable version for the example system: `starter/example/
 runs the drift check, the iOS snapshot tests and SwiftLint rules (each rule against a fixture
 line it must catch), then the Android Roborazzi tests with accessibility checks and the Konsist
 rules. It is the order above with the registry-parity and preview steps still to add.
+`node <starter>/scripts/add-native.mjs <repo>` copies the native starter into your repo once the
+Foundations gate has passed (`projects.md`, "Native"). In a cloud environment
+`native/android/setup-sdk.sh` installs the Android SDK, so the Android half runs there; the iOS
+half needs a Mac.
 
 **Run the lint step per file while agents work.** A `PostToolUse` hook can run SwiftLint
 on a changed `.swift` file and the design-system lint on a changed `.kt` module, so the
@@ -358,6 +386,8 @@ unknown types (old app versions stay live), and generate client types from the s
 
 ## Items to re-verify
 
+- Whether Compose's own accessibility checks start working under Robolectric, and whether Roborazzi
+  starts capturing the ripple.
 - Style Dictionary Resolver support or an asset-catalog format after 5.8.
 - Compose Preview Screenshot Testing leaving alpha; Paparazzi 2.0 stable (both alpha as of
   Dec 2026).

@@ -151,7 +151,9 @@ The question is about hues, not steps:
 
 Any hue with no answer should not exist, at any depth. Within a hue that does have a job,
 the honest answer for individual steps is usually "all twelve, across states not built
-yet," which is exactly why truncating is the wrong economy.
+yet," which is exactly why truncating is the wrong economy. The starter's gate A2 works the same
+way: it fails a hue that no semantic token uses, and accepts the unused steps of a hue that has
+a job.
 
 ### The honest counter-argument
 

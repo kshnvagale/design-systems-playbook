@@ -31,6 +31,10 @@ foundations.params.json  ->  generator  ->  tokens.json  ->  build  ->  CSS / Sw
 
 - Write the generator once, in JavaScript or TypeScript, so the build script and the
   playground page both call it. A second implementation in the page will drift.
+- **The starter has it:** `starter/scripts/lib/foundations.mjs` holds the whole generator and
+  imports nothing from Node, so a browser can run it. Bundle it for the page with
+  `npx esbuild scripts/lib/foundations.mjs --bundle --format=esm` and call `generateBrand` with
+  the parameters and the names that `ownedAliases` finds in the token files.
 - The parameters file is small and human-readable, lives in the repo next to
   `tokens.json`, and is the thing the user approves. `tokens.json` is regenerated from it.
 - Anything the generator cannot produce, the playground cannot offer. That is the point.
@@ -58,6 +62,25 @@ valid step. Start every control at the values from the Direction gate's decision
 | Depth | Separation | border only to shadow only | Elevation axis and border weight |
 | Motion | Speed | a multiplier on the duration scale, within 50-600ms | Every duration token |
 | Motion | Easing | standard to expressive | Every easing token |
+
+**Which parameter each control sets in the starter** (`tokens/brands/<name>.params.json`):
+
+| Control | Parameter |
+|---|---|
+| Neutral temperature, tint | `neutral.hue`, `neutral.chroma` |
+| Surface contrast | `neutral.contrast` |
+| Typeface | `type.family`, and `type.display` for headings in another face |
+| Base size, scale ratio, heading weight | `type.base`, `type.ratio`, `type.headingWeight` |
+| Density | `density.controlHeight`, `density.controlInset` |
+| Action and container radius | `radius`: one number, or `{ "control": …, "container": … }`; a pill is `9999` |
+| Separation | `depth.border`, `depth.shadow`, and `depth.darkShadow` for the dark theme |
+| Speed, easing | `motion.speed`, `motion.easing` |
+
+Extra hues, such as status colours, are seeds in `hues`. The generator writes a primitive only
+when a semantic token points at it, so a new control also needs that token. Two controls have no
+parameter: **interactive step**, because the generator solves the step from the brand seed until
+text on it passes 4.5:1, and **base unit**, because the spacing scale is hand-written in
+`tokens/primitives.json`. Leave both out, or add the parameter to the generator first.
 
 Twelve to fifteen controls is the ceiling. A control that does not change a visible
 decision does not belong; a raw colour picker never does.

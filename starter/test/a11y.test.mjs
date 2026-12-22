@@ -60,6 +60,17 @@ test('K3 fails a focus ring that was removed', { skip }, async () => {
   assert.ok(has(errors, 'K3 button [light] step 2'));
 });
 
+test('K3 accepts a text field ring drawn around its box, and not the box shadow it always has', { skip }, async () => {
+  const field = (css) => fixture((d) => {
+    writeFileSync(join(d, 'preview', 'dialog.html'), `<!doctype html><html lang="en"><title>Field</title><style>.box { display: inline-flex; box-shadow: 0 1px 2px #000; } input { border: 0; outline: 0; min-height: 24px; } ${css}</style><main><h1>Field</h1><label for="open">Amount</label> <span class="box"><input id="open"></span></main></html>`);
+    writeFileSync(join(d, 'specs', 'dialog.keyboard.json'), JSON.stringify({ component: 'dialog', page: 'preview/dialog.html', steps: [{ press: 'Tab', expect: { focused: '#open', focusVisible: true } }] }));
+  });
+  const run = async (css) => (await checkA11y(field(css), { chromium })).errors.filter((e) => e.includes('dialog'));
+  const [ringed, bare] = await Promise.all([run('.box:focus-within { outline: 2px solid #000; }'), run('')]);
+  assert.deepEqual(ringed, []);
+  assert.ok(has(bare, 'K3 dialog [light] step 1'));
+});
+
 test('K4 fails a dialog that is not modal: focus escapes behind it and Escape does nothing', { skip }, async () => {
   const d = fixture((d) => {
     const p = join(d, 'preview', 'dialog.html');

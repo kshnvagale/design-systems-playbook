@@ -67,7 +67,30 @@ spec's keyboard table instead of writing test code. The example Button's script 
 [APG modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/): focus moves
 in on open, never reaches the page behind, and returns to the opener on Escape. Its tests prove each
 check fails: a label that loses contrast in dark only, a `div` posing as a button, a removed
-focus ring, a dialog opened without `showModal()`. Composite widgets (tabs, menus, listboxes) add arrow-key and Escape steps the same way.
+focus ring, a dialog opened without `showModal()`.
+
+What the checks insist on, because each gap has let a bad component pass:
+
+- **The page shows the real component.** The page is `preview/<id>.tsx`, which imports it. Once
+  `src/components/<id>/` exists, a page that does not import it fails: a handwritten copy passes
+  whatever the component does.
+- **Text over a gradient or an image is measured.** axe-core
+  [cannot determine that background](https://github.com/dequelabs/axe-core/blob/develop/lib/checks/color/color-contrast.json)
+  and reports the text as incomplete, not as a violation, which is easy to miss. The starter reads the pixels actually drawn
+  behind the text and compares against the worst one.
+- **Colors are read after every transition has finished.** A color caught halfway through a fade
+  fails at random.
+- **The preview people approve is checked too.** `design/preview.html` gets the automated checks
+  in every shipped theme.
+
+**A status message only a screen reader needs** ("Saving", "3 results") goes in an element with
+the generated class `.ds-visually-hidden` (`build/web/utilities.css`) and `role="status"`. Never
+use `display: none` for it, which hides it from screen readers as well.
+
+Android has its own checker, which runs in JVM tests: `native-build.md`, "Snapshot and
+accessibility tests".
+
+Composite widgets (tabs, menus, listboxes) add arrow-key and Escape steps the same way.
 
 ---
 

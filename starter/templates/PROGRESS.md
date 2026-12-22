@@ -30,7 +30,10 @@ One line per decision a later session must not reopen.
 
 ## Build
 
-Nothing yet. Add a checkbox per component once the inventory is settled.
+Nothing yet. Add a checkbox per component once the inventory is settled, starting with its registry
+name: `- [x] Button  variants: 4  states: 6  a11y: pass`. If designers get a library
+(`system.designTool` in the registry), a ticked line also says `design: yes`, or `design: no` until
+its version is in that library.
 
 ## Open gaps
 

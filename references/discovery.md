@@ -123,6 +123,11 @@ scope from day one.
 
 Also ask whether email is in scope; it has its own rendering limits.
 
+**If the repo is already set up and this answer adds or drops a platform,** the lead changes
+`system.platforms` in `registry/registry.json` (and `system.androidPackage` with Android) and
+runs `npm run tokens:build`, in the same pull request that records the discovery decisions. The
+native starter itself is added after the Foundations gate (`projects.md`, "Native").
+
 Web-only lets you keep tokens as CSS custom properties and stop. Anything cross-platform
 forces a platform-neutral token source (DTCG JSON compiled per platform) and a naming
 scheme that is not CSS-specific. Do not build cross-platform token infrastructure for a
@@ -290,8 +295,12 @@ Ask for artifacts, not adjectives, and ask where they can come from:
 
 These feed the **style board** (`style-board.md`), the Direction gate where the user
 comments on references and options on a shared canvas before any token exists. Questions
-10 to 12 below are what the board answers; if it runs, do not ask them a second time in
-chat.
+10 to 12 below are what the board answers.
+
+**If the board runs, ask for images only, once:** send the two requests below (this one and
+10a) in one message, and say the images go on the board. Do not ask for opinions, picks or
+adjectives in chat; the rounds collect those. **If the board does not run,** ask 10, 10a and
+12 in chat, and read the answers with 11.
 
 > Send me 2-3 products whose look and feel you want to be in the neighborhood of, and 1
 > you specifically do not want to look like. Screenshots or links are better than
@@ -314,7 +323,8 @@ lengths produces a system that breaks on contact with actual data.
 
 ### 10a. Show me component styling you like, specifically
 
-**This is a separate question from question 10, and skipping it is a known failure.** A
+**This is a separate request from question 10, and skipping it is a known failure.** With a
+board, the images go into its component rounds and the options below are shown there. A
 real pipeline run asked for product references and illustration style, never asked for
 component-level styling, and the resulting system had no agreed answer for how a button
 should look.
@@ -353,7 +363,8 @@ so and ask for product screens too.
 **If they have no references**, do not ask them to describe it. Show two or three concrete
 treatments of the same component and let them pick: a squared button with a visible border,
 a pill button with a solid fill, a soft-rectangle button with a subtle shadow. Picking
-takes seconds; describing takes paragraphs and lands wrong.
+takes seconds; describing takes paragraphs and lands wrong. The style board's rounds do this
+for you when it runs.
 
 ### 11. What to actually extract from the references
 
@@ -514,6 +525,10 @@ Brand typefaces are frequently custom or licensed for print only, and
 cannot legally ship in a product. Establish this in discovery, not after a type scale is
 built on it. Have a substitute direction ready (a well-matched open-source face) and
 confirm the fallback explicitly rather than silently substituting.
+
+If there is a brand typeface, **ask for the font files now**, with what the licence allows (web,
+app, sharing in a design file), so the style board is drawn in the real face
+(`style-board.md`).
 
 Also ask whether they need a separate display or numeric face. Finance, data, and
 dashboard products often want tabular figures, which is a real typeface requirement, not

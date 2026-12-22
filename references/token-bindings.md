@@ -6,9 +6,9 @@ each variant and state, on every platform, and how that is generated and checked
 
 **The default in one line: no named component tokens. One bindings file per component
 maps component × part × property × variant × state → semantic token, and the binding code
-on web, iOS and Android is generated from it.** The starter generates the web half: one
-stylesheet per component, every value a `var(--ds-…)`, states in precedence order
-(`starter/README.md`).
+on web, iOS and Android is generated from it.** The starter generates all three: one
+stylesheet per component with every value a `var(--ds-…)`, and one Swift and one Kotlin file per
+component that maps options and state to a token accessor (`starter/README.md`).
 
 ---
 
@@ -81,6 +81,8 @@ component looks. Option names match Figma variant properties and code props verb
     { "part": "container", "property": "border-color",   "when": {"variant":"primary"},                   "token": "color.border.accent" },
     { "part": "container", "property": "elevation",                                                       "token": "elevation.shadow.control" },
     { "part": "container", "property": "padding-inline", "when": {"size":"md"},                           "token": "space.inset.md" },
+    { "part": "container", "property": "padding-block",  "when": {"size":"md"},                           "token": "space.inset.sm" },
+    { "part": "container", "property": "motion",                                                          "token": "motion.control.fade" },
     { "part": "container", "property": "min-height",     "when": {"size":"md"},                           "token": "size.control.md" },
     { "part": "container", "property": "min-hit-area",                                                    "token": "size.target.min" },
     { "part": "label",     "property": "typography",     "when": {"size":"md"},                           "token": "type.label.md" },
@@ -101,6 +103,19 @@ Format rules:
   `icon-size`, `motion`. Each emitter maps it: `padding-inline` becomes CSS
   `padding-inline`, SwiftUI `.padding(.horizontal)`, Compose
   `PaddingValues(horizontal = …)`.
+- **Bind padding on both axes.** `min-height` alone holds a one-line label; with a wrapped label
+  or larger text, the words touch the edge unless `padding-block` keeps them off it.
+- **`state` takes a list when a look needs several states at once:** `["invalid", "focus"]` binds
+  only when both hold, and beats a binding for either one. Do not invent a merged state name.
+- **`platforms` limits a binding or a state to some platforms:** `"platforms": ["android"]`. Use it
+  where the platforms really differ, such as Android's ripple or a hover that iPhone lacks. A
+  *value* that differs belongs on the token instead (`naming.md`).
+- **"Nothing here" is a token too.** Bind a transparent color, a `0` width or an empty shadow, so
+  the gate can tell a decision from an omission. Contrast on a see-through fill is measured
+  against what is behind it: the canvas and the surface.
+- **`motion` binds a transition token** (duration, easing) and eases only the properties that the
+  part's own states change. On a part whose states change nothing, such as a spinner, the web
+  output is the private `--_motion`, for the component's own keyframes. Say in the token's description what happens under reduced motion.
 - **Bind the full visual set on every visible part,** even where the current brand shows
   nothing: background, color, border-color, border-width, radius, elevation, padding and
   typography as they apply to the part. The value can be `0` or no shadow today; the binding
@@ -143,10 +158,17 @@ failure the bindings file exists to prevent.
 **Resolution, per property** (Spectrum's algorithm):
 
 1. Normalize aliases (`active` and `pressed` are one id).
-2. If `disabled`, drop interaction states.
+2. If `disabled`, drop hover, pressed and dragged, and let the disabled binding win. `loading`
+   drops the same three on a control that ignores presses while busy. Focus stays: a control that
+   is only `aria-disabled` can still be reached, and has to show it.
 3. Keep the bindings whose state set is a subset of the active states.
 4. The most specific match wins (`[selected, pressed]` beats `[pressed]`).
-5. Ties break by precedence: **pressed > focus > hover**.
+5. Ties break by precedence: **pressed > focus > hover > prop states**. A prop state has no
+   precedence, so it never hides an interaction by accident: a read-only field still shows focus.
+   To let a prop state win, give it a `precedence`, or bind the pair.
+
+The starter's gates, stylesheet and native code all resolve through one function
+(`starter/scripts/lib/bindings.mjs`), so they cannot disagree about this order.
 
 "States that define no token for a property do not affect it": a focus state that binds only
 a ring never changes the fill.
@@ -171,14 +193,17 @@ If you want the Material feel, **keep the overlay opacities as build-time inputs
 
 ### Touch rules
 
-- **Pressed is mandatory on every interactive component on every platform**, visible
-  within one frame. **Hover is optional and never the only affordance.**
+- **Pressed is mandatory on every component that acts on a press, on every platform**, visible
+  within one frame. **Text entry is the exception:** pressing a field moves focus into it, and
+  focus is the feedback. Mark it `"interaction": "text-entry"` in its bindings file and gate B2
+  asks for focus and disabled only. **Hover is optional and never the only affordance.**
 - **Never reuse the hover color as pressed on touch.** On web the states are sequential; on
   touch, press is the only feedback, so it must be the stronger step (Radix reserves step 5
   for it).
 - **Android ripple or your pressed color, never both.** Either set `indication = null` in
   design-system components and draw the pressed token, or keep the ripple and bind pressed
-  = default.
+  = default for Android only (`"platforms": ["android"]`). Material's ripple also tints on hover
+  and focus, on top of your own hover and focus colors: `native-build.md` has the fix.
 - **A design-system `ButtonStyle` replaces iOS's built-in dimming**, so it must render
   pressed from `configuration.isPressed`. Fluent iOS shows the right shape: background,
   pressed, focused and disabled colors, and no hover.
@@ -197,16 +222,33 @@ the same way.
 generated from `options` so the TypeScript union and the bindings cannot disagree:
 
 ```css
-/* generated: button.css */
-.ds-button { --_bg: var(--ds-color-background-accent); --_fg: var(--ds-color-text-on-accent);
-  border-radius: var(--ds-radius-control); min-height: var(--ds-size-control-md);
-  background: var(--_bg); color: var(--_fg); }
-@media (hover: hover) { .ds-button[data-variant="primary"]:hover { --_bg: var(--ds-color-background-accent-hover); } }
-.ds-button[data-variant="primary"]:active { --_bg: var(--ds-color-background-accent-pressed); }
-.ds-button:disabled { --_bg: var(--ds-color-background-disabled); --_fg: var(--ds-color-text-disabled); }
+/* generated: button.css, shortened */
+.ds-button.ds-button { border-radius: var(--ds-radius-control); }
+.ds-button.ds-button:where([data-variant="primary"]) {
+  background-color: var(--ds-color-background-accent); color: var(--ds-color-text-on-accent); }
+@media (hover: hover) {
+  .ds-button.ds-button:where([data-variant="primary"]:hover:not(:disabled, [aria-disabled="true"])) {
+    background-color: var(--ds-color-background-accent-hover); } }
+.ds-button.ds-button:where(:focus-visible) { outline-color: var(--ds-color-border-focus); }
+.ds-button.ds-button:where([data-variant="primary"]:active:not(:disabled, [aria-disabled="true"])) {
+  background-color: var(--ds-color-background-accent-pressed); }
+.ds-button.ds-button:where(:disabled) { background-color: var(--ds-color-background-disabled); }
 ```
 
-The `--_` locals are private, which is the escape-hatch line in `components.md`.
+Four things in it matter, whatever generator you write:
+
+- **One weight for every rule.** Conditions sit in `:where()`, which
+  [adds no specificity](https://developer.mozilla.org/docs/Web/CSS/:where),
+  so source order alone decides and follows the resolution order above.
+- **The root class twice.** An app's own `button { color: inherit }` or a page-wide
+  `:focus-visible { outline: … }` must not replace a component's colors. With the class
+  written once, the page-wide focus rule ties with it, and whichever stylesheet loads last wins.
+- **Hover sits behind `(hover: hover)` and stops on a disabled or busy control,** or it sticks
+  after a tap (`mobile-web.md`).
+- **A filled control gets a 1px outline in `@media (forced-colors: active)`,** because high
+  contrast mode removes the fill and the shadow that gave it a shape.
+
+Private `--_` locals, if you use them, are the escape-hatch line in `components.md`.
 
 **SwiftUI.** A generated resolved-style table and a hand-written `ButtonStyle` that reads it:
 
@@ -276,10 +318,10 @@ is cross-artifact, the category `build-architecture.md` says agents fail most.
 | N2 | Descriptions | Every semantic token has a `$description` matching the template |
 | N3 | Deprecation | Every `$deprecated` token has a replacement; usages counted; removed names have a codemod map (Primer, Atlassian ship these) |
 | B1 | Binding resolves | Every `token` exists, is semantic (or a declared component token, never a primitive), and its type matches the binding `property` |
-| B2 | Binding coverage | Every part × property × variant × required state resolves. `pressed`, `disabled` and `focus` required for interactive components; `hover` only where declared |
-| B3 | Contrast through the mapping | Every `contrast` pair, per variant × state × resolver context, meets its minimum. Disabled pairs warn, not fail. Atlassian ships 4,055 generated contrast pairs from the same idea |
+| B2 | Binding coverage | Every part × property × variant × required state resolves, on every platform. `pressed`, `disabled` and `focus` required for interactive components, without `pressed` for text entry; `hover` only where declared |
+| B3 | Contrast through the mapping | Every `contrast` pair, per variant × state × platform × resolver context, meets its minimum, with each interaction also crossed with each prop state. Disabled pairs warn, not fail. Atlassian ships 4,055 generated contrast pairs from the same idea |
 | B4 | No token outside its binding | Platform source references tokens only through generated component code; a component token used in another component fails |
-| B5 | Full visual set | Every visible part binds the full visual set for its kind (container: background, border-color, border-width, radius, elevation, padding; text part: color, typography), even where the value is `0`. A missing property is a rebrand that needs code (`rebrand.md`) |
+| B5 | Full visual set | Every visible part binds the full visual set for its kind (container: background, border-color, border-width, radius, elevation, padding on both axes; text part: color, typography), even where the value is `0`. A missing property is a rebrand that needs code (`rebrand.md`) |
 | D1 | Generated drift | CSS, Swift, Kotlin and the Figma payload equal a clean rebuild |
 | D2 | Design tool drift | Figma variables (names, modes, code syntax, scopes) equal the generated payload; component instances bind only allowed variables. On Elyx, the generated `.elyx` token files equal a clean rebuild and `elyx diagnostics` passes (`designer-library.md`) |
 

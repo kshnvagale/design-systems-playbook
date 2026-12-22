@@ -36,9 +36,14 @@ or component they mean, with the artifact's built-in comment tool.
 - **The agent summarises each round on the canvas** as a short note: what it read from the
   comments, as decisions ("pill buttons, filled primary, borderless inputs on a tinted
   surface"). The user confirms or corrects the note. Nothing moves on unconfirmed.
-- **Keep a portable copy.** Export the final board as a self-contained HTML file into the
+- **Keep a portable copy.** Save the final board as one self-contained HTML file in the
   system's repo (`design/style-board.html`) with the decisions note, so people outside
-  Claude can open it and the record outlives the conversation.
+  Claude can open it and the record outlives the conversation. The starter packs a page and its
+  images into one file: `node scripts/inline-html.mjs <board.html> design/style-board.html`.
+- **Keep licensed fonts out of anything shared.** A font embedded in a page can be extracted by
+  everyone who can open it: guests on the artifact, and everyone who can read the repo. The
+  packing script leaves fonts out and lists them unless you pass `--fonts`. Embed one only when
+  its licence allows that for these readers.
 
 Where artifacts are not available, build the same canvas as a single HTML file and collect
 feedback in chat, referring to each option by its label. The method matters more than the
@@ -48,10 +53,25 @@ tool.
 
 | Source | How the agent uses it | Notes |
 |---|---|---|
-| **Mobbin** | Through Mobbin's MCP server, the agent searches real app screens and flows by pattern ("onboarding", "paywall", "settings") and platform | Paid plans only, in beta. The library holds 621,500+ screens and 142,200+ flows from shipped apps. Ask whether they have a plan and connect it before the board starts. |
+| **Mobbin** | Through Mobbin's MCP server, the agent searches real app screens and flows by pattern ("onboarding", "paywall", "settings") and platform | Paid plans only, in beta. The library holds 621,500+ screens and 142,200+ flows from shipped apps. Set it up before the board starts (below). |
 | **Pinterest** | The user shares a board or pins; the agent places them on the canvas | Assume no programmatic access. Good for mood, illustration and expressive moments; weaker for dense product UI. |
 | **Their own product** | Screens of what exists today, placed in a separate "what is" lane | Evidence, not aspiration. Never mix it with the reference lanes (`discovery.md`, question 10). |
 | **Agent-made options** | When there are no references for a round, the agent renders 3 or 4 concrete treatments itself | Always possible, so a missing reference never blocks a round. |
+
+**Setting up Mobbin.** It needs three things, and each one fails on its own:
+
+1. **The connector.** In Claude, open Customize > Plugins > Discover, select Mobbin and click
+   Add ([Mobbin's steps](https://docs.mobbin.com/mcp/clients/claude-desktop-web)). Any other
+   MCP client takes the server address `https://api.mobbin.com/mcp`.
+2. **A sign-in.** Mobbin opens a window to authorize access with the user's own account. There
+   is no API key, and the free plan has no access.
+3. **The hosts, in a cloud environment.** Allow `mobbin.com` and `api.mobbin.com`, and also
+   `bytescale.mobbin.com`, which serves the images. Without that last one the search works
+   and every picture fails to load.
+
+**Collect the font files before the first round that shows type.** If the brand has its own
+typeface, ask for the files and what the licence allows (`discovery.md`, question 18). A board
+drawn in a fallback font has the wrong widths and weights, so its picks have to be judged again.
 
 **References are for direction only.** Screens from other products are internal mood
 material. Never ship them, trace them, or copy their assets or copy into the system.
@@ -150,3 +170,5 @@ the starting position of every control in the playground (`foundations-playgroun
   Reference", Business Wire, May 2026:
   https://www.businesswire.com/news/home/20260511053592/en/Mobbin-Launches-MCP-Server-Giving-AI-Tools-621500-Real-App-Screens-to-Reference
 - Mobbin, "How to use Mobbin MCP": https://mobbin.com/blog/how-to-use-mobbin-mcp
+- Mobbin, setup for Claude: https://docs.mobbin.com/mcp/clients/claude-desktop-web, and the
+  server address and plans: https://mobbin.com/mcp.md

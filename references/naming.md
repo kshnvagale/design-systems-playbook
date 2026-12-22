@@ -132,12 +132,22 @@ binding: button / container / background {variant: primary, state: default} → 
 | Radius | `radius.{px}` | Role-based: `radius.control`, `radius.container`, `radius.pill`, `radius.none` | Nested shapes need independently scaled rounding |
 | Border width | `border.width.{px}` | `border.width.{default,strong,focus}`, plus role widths `border.width.{control,container}` | A role width may be `0` in one brand and `1px` in the next; components bind the role so a rebrand can add an outline (`rebrand.md`) |
 | Elevation | `shadow.{n}` | `elevation.surface.{raised,overlay,sunken}` paired with `elevation.shadow.{raised,overlay}`, plus `elevation.shadow.control` for controls | Shadows do not port; emit per platform from one level name. `elevation.shadow.control` is usually no shadow; it exists so a brand can raise controls without a component change |
-| Motion | `motion.duration.{ms}`, `motion.easing.*`, springs | Intent composites `motion.{pattern}.{enter,exit}`; spring roles `motion.spatial.*`, `motion.effects.*` | Spring roles in `native-design.md` |
+| Motion | `motion.duration.{step}` or `{ms}`, `motion.easing.*`, springs | Intent composites `motion.{pattern}.{enter,exit}`; spring roles `motion.spatial.*`, `motion.effects.*` | Spring roles in `native-design.md` |
 | Haptics | none | `haptic.{success,error,warning,selection,threshold}` | Native only; mapping in `native-design.md` |
 | Opacity | `opacity.{0-100}` | `opacity.scrim`, `opacity.loading` | Prefer explicit disabled colors (`token-bindings.md`) |
 | Z-index | none | `layer.{base,sticky,dropdown,overlay,modal,toast,tooltip}` | **Web only**; declare `platforms: ["web"]` so native emitters skip it |
 | Breakpoints | none | `breakpoint.{compact,medium,expanded,large,xlarge}` | Named after Android window size classes so three platforms share one vocabulary; values in `visual-language.md` |
 | Sizes and targets | `size.{px}` | `size.target.min`, `size.control.{sm,md,lg}`, `size.icon.{sm,md,lg}` | One name, per-platform values: 44pt iOS, 48dp Android, web value in `mobile-web.md` |
+
+Name durations by **step** when a control can speed the whole scale up or down
+(`foundations-playground.md`): `motion.duration.3` stays true at any speed, `motion.duration.150`
+does not. The starter uses steps.
+
+**Gradients have no portable token.** The DTCG
+[gradient type](https://w3c.github.io/cg-reports/design-tokens/CG-FINAL-format-20251028/#gradient)
+holds colors and stops, not a direction or a shape, so it cannot be turned into CSS, Swift or Kotlin without inventing one.
+The starter's build stops with that explanation. Make each stop a color token and keep the
+geometry in the component.
 
 Atlassian's motion naming is the model for intent tokens: `motion.popup.enter` names where
 a value is used, so you retune the curve without touching component code. Expose the
@@ -164,7 +174,16 @@ only in this role.
 
 **Density** is a mode when it is a whole-surface setting, and a component option when it is
 chosen per instance. **Platform is neither**: a token whose value differs by platform
-(`size.target.min`) keeps one name and gets per-platform overrides at build time.
+(`size.target.min`) keeps one name and gets per-platform overrides at build time. In the starter
+the override sits beside the value, and the token build applies it to that platform's output:
+
+```json
+"min": {
+  "$type": "dimension",
+  "$value": "{size.44}",
+  "$extensions": { "org.design-systems-playbook": { "platforms": { "android": "{size.48}" } } }
+}
+```
 
 ---
 

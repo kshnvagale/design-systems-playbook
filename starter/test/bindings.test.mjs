@@ -113,3 +113,9 @@ test('web: an app reset does not beat a component, and hover needs a pointer tha
   assert.match(css, /@media \(hover: hover\) \{\n {2}\.ds-button\.ds-button:where\(.*:hover:not\(:disabled, \[aria-disabled="true"\]\)\)/);
   assert.equal(css.match(/:hover:not/g).length, 1);
 });
+
+test('a motion binding with nothing to fade hands its timing to the component: a spinner', () => {
+  const css = bindingsCss({ component: 'spinner', bindings: [{ part: 'container', property: 'motion', token: 'motion.loader.spin' }] });
+  assert.match(css, /--_motion: var\(--ds-motion-loader-spin\);/);
+  assert.doesNotMatch(css, /transition/);
+});

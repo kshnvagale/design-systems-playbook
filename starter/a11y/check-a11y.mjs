@@ -13,7 +13,9 @@
 //     large text) against the worst pixel actually drawn there
 // K1  each step's key press leaves focus where the script says
 // K2  Enter and Space activate the element the script names (a click event reaches it)
-// K3  focus is visible: a 2px or wider outline, or a box-shadow ring, on the focused element
+// K3  focus is visible: a 2px or wider outline, or a box-shadow ring, on the focused element. A
+//     text input may show it on the box drawn around it instead: an outline, border or shadow there
+//     that is not the one it has at rest
 // K4  overlays: "open" and "closed" check a <dialog> or [aria-modal] element's state; "trapped"
 //     checks focus is inside it or has left the page for the browser's own UI, never on page
 //     content behind it (the HTML spec lets a modal <dialog> pass focus to the browser chrome)
@@ -184,6 +186,21 @@ export async function checkA11y(dir, { chromium } = {}) {
           }, true);
           document.activeElement?.blur();
         });
+        await settle(page);
+        await page.evaluate(() => {
+          // The boxes around a text input: its ancestors, up to one that holds another input too.
+          const TEXT = 'input, textarea, [contenteditable="true"]';
+          window.__boxes = (el) => {
+            const out = [];
+            if (el?.matches(TEXT)) for (let b = el.parentElement; b && b !== document.body && b.querySelectorAll(TEXT).length === 1; b = b.parentElement) out.push(b);
+            return out;
+          };
+          window.__look = (b) => {
+            const { outlineStyle, outlineWidth, outlineColor, boxShadow, borderColor, borderWidth } = getComputedStyle(b);
+            return [outlineStyle === 'none' ? 'none' : `${outlineStyle} ${outlineWidth} ${outlineColor}`, boxShadow, borderWidth, borderColor].join('|');
+          };
+          window.__rest = new Map([...document.querySelectorAll(TEXT)].flatMap(window.__boxes).map((b) => [b, window.__look(b)]));
+        });
         for (const [i, step] of script.steps.entries()) {
           const before = await page.evaluate(() => ({ ...window.__activations }));
           await page.keyboard.press(step.press === ' ' ? 'Space' : step.press);
@@ -204,6 +221,7 @@ export async function checkA11y(dir, { chromium } = {}) {
             return {
               id: el && el !== document.body ? `#${el.id}` : '(body)',
               outline: cs ? { style: cs.outlineStyle, width: parseFloat(cs.outlineWidth), shadow: cs.boxShadow } : null,
+              boxChanged: window.__boxes(el).some((b) => window.__rest.get(b) !== window.__look(b)),
               activations: { ...window.__activations },
               overlay,
             };
@@ -221,7 +239,7 @@ export async function checkA11y(dir, { chromium } = {}) {
           if (ex.focusVisible) {
             const o = now.outline;
             const ring = o && ((o.style !== 'none' && o.width >= 2) || (o.shadow && o.shadow !== 'none'));
-            if (!ring) errors.push(`K3 ${where}: no visible focus indicator on ${now.id} (outline ${o?.style} ${o?.width}px)`);
+            if (!ring && !now.boxChanged) errors.push(`K3 ${where}: no visible focus indicator on ${now.id} (outline ${o?.style} ${o?.width}px)`);
           }
         }
         await page.close();

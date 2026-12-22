@@ -284,7 +284,8 @@ make your app shine on iPhone Duo* (developer.apple.com/iphone-duo/prepare).
 - **Swipe actions** are invisible to many users: always offer the action elsewhere (a menu)
   and as an accessibility action. Android has no first-class M3 swipe-action component.
 - **Text fields:** build on the system field and restyle the container, not the input, so
-  autofill, keyboard types, IME, secure entry and accessibility keep working.
+  autofill, keyboard types, IME, secure entry and accessibility keep working. On Compose the
+  label goes inside the field's `decorator` (`native-build.md`).
 
 **The native inventory against the web canonical inventory** (`components.md`). The 21
 components of the base set are required on every platform; `components.md` gives each
