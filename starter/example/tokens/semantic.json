@@ -12,20 +12,20 @@
       },
       "accent": {
         "$root": {
-          "$value": "{color.blue.9}",
+          "$value": "{color.brand.9}",
           "$description": "Fill of the single most important action on a surface. Pair with color.text.on-accent."
         },
         "hover": {
-          "$value": "{color.blue.10}",
+          "$value": "{color.brand.10}",
           "$description": "Accent fill while a pointer hovers. Pointer platforms only."
         },
         "pressed": {
-          "$value": "{color.blue.11}",
+          "$value": "{color.brand.11}",
           "$description": "Accent fill while pressed or tapped."
         }
       },
       "disabled": {
-        "$value": "{color.neutral.2}",
+        "$value": "{color.neutral.3}",
         "$description": "Fill of any control that cannot be used right now."
       }
     },
@@ -39,7 +39,7 @@
         "$description": "Secondary text such as hints and metadata. Never for the only copy of key information."
       },
       "on-accent": {
-        "$value": "{color.neutral.1}",
+        "$value": "{color.brand.on-9}",
         "$description": "Text and icons placed on color.background.accent in any state."
       },
       "danger": {
@@ -57,12 +57,24 @@
         "$description": "Dividers and outlines of inputs at rest."
       },
       "accent": {
-        "$value": "{color.blue.9}",
+        "$value": "{color.brand.9}",
         "$description": "Outline of an accent control. Same hue as the fill so a rebrand can separate them."
       },
       "focus": {
-        "$value": "{color.blue.9}",
+        "$value": "{color.brand.9}",
         "$description": "Focus ring on every focusable element. Must reach 3:1 against its surroundings."
+      }
+    },
+    "overlay": {
+      "default": {
+        "$value": "{color.black.alpha-50}",
+        "$description": "Scrim behind a modal dialog or sheet. Dims the page so the overlay reads as the only thing to act on.",
+        "$extensions": {
+          "org.design-systems-playbook": {
+            "brand": "fixed",
+            "reason": "The scrim exists to separate layers; its darkness is a legibility choice, not a brand one."
+          }
+        }
       }
     }
   },
@@ -76,6 +88,10 @@
       "md": {
         "$value": "{space.12}",
         "$description": "Padding inside standard controls and list rows."
+      },
+      "lg": {
+        "$value": "{space.24}",
+        "$description": "Padding inside dialogs, sheets and other large surfaces."
       }
     },
     "gap": {
@@ -88,8 +104,12 @@
   "radius": {
     "$type": "dimension",
     "control": {
-      "$value": "{radius.8}",
+      "$value": "{radius.2}",
       "$description": "Corner radius of buttons, inputs and other controls."
+    },
+    "surface": {
+      "$value": "{radius.3}",
+      "$description": "Corner radius of dialogs, sheets and cards. Larger than controls so surfaces read as containers."
     }
   },
   "size": {
@@ -105,18 +125,34 @@
         "$value": "{size.44}",
         "$description": "Minimum hit area of anything tappable, independent of its visual size."
       }
+    },
+    "dialog": {
+      "md": {
+        "$value": "{size.512}",
+        "$description": "Largest width of a standard dialog before it stops growing."
+      }
     }
   },
   "border": {
     "width": {
       "$type": "dimension",
       "control": {
-        "$value": "{border.width.0}",
+        "$value": "{border.width.brand}",
         "$description": "Outline width of controls. 0 today; bound so a rebrand can add an outline."
       },
       "focus": {
         "$value": "{border.width.2}",
-        "$description": "Width of the focus ring."
+        "$description": "Width of the focus ring.",
+        "$extensions": {
+          "org.design-systems-playbook": {
+            "brand": "fixed",
+            "reason": "Focus visibility is an accessibility floor (WCAG 2.4.13), not a brand choice."
+          }
+        }
+      },
+      "surface": {
+        "$value": "{border.width.brand}",
+        "$description": "Outline width of dialogs, sheets and cards. 0 today; bound so a rebrand can add an outline."
       }
     }
   },
@@ -124,8 +160,12 @@
     "shadow": {
       "$type": "shadow",
       "control": {
-        "$value": [],
+        "$value": "{shadow.1}",
         "$description": "Shadow under controls. None today; bound so a rebrand can add one."
+      },
+      "overlay": {
+        "$value": "{shadow.3}",
+        "$description": "Shadow under dialogs and sheets that float above the page. None today; bound so a rebrand can add one."
       }
     }
   },
@@ -134,12 +174,34 @@
     "label": {
       "md": {
         "$value": {
-          "fontFamily": "{font.family.sans}",
-          "fontSize": "{font.size.15}",
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.2}",
           "fontWeight": "{font.weight.semibold}",
           "lineHeight": 1.33
         },
         "$description": "Labels on medium controls: buttons, tabs, chips."
+      }
+    },
+    "title": {
+      "md": {
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.4}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": 1.25
+        },
+        "$description": "Title of a dialog, sheet or section. One per surface."
+      }
+    },
+    "body": {
+      "md": {
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.2}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": 1.5
+        },
+        "$description": "Running text in dialogs, cards and forms."
       }
     }
   }

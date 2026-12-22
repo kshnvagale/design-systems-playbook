@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Button: accessibility fixture</title>
+  <link rel="stylesheet" href="../build/web/tokens.css">
+  <link rel="stylesheet" href="../build/web/components/button.css">
+  <style>
+    body { margin: 0; padding: 24px; background: var(--ds-color-background-canvas); color: var(--ds-color-text-default); font-family: var(--ds-type-label-md-font-family); }
+    main { display: flex; gap: var(--ds-space-gap-md); align-items: center; }
+  </style>
+</head>
+<body>
+  <!-- The page check-a11y.mjs and the keyboard script in specs/button.keyboard.json run against.
+       One instance per variant and state that a user can reach; generated CSS only. -->
+  <main>
+    <button id="before" type="button" class="ds-button" data-variant="primary" data-size="md">Cancel</button>
+    <button id="primary" type="button" class="ds-button" data-variant="primary" data-size="md">Pay now</button>
+    <button id="disabled" type="button" class="ds-button" data-variant="primary" data-size="md" disabled>Unavailable</button>
+    <button id="after" type="button" class="ds-button" data-variant="primary" data-size="md">Next</button>
+  </main>
+</body>
+</html>

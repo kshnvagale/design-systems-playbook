@@ -2,19 +2,30 @@
   "name": "design-systems-playbook-starter",
   "private": true,
   "version": "0.1.0",
-  "description": "Runnable reference tools for the design systems playbook: token build, gates, lint rules, codemod, coverage, pseudo-locale.",
+  "description": "Runnable reference tools for the design systems playbook: foundations generator, token build, gates, second-brand test, accessibility checks, generated agent skill, MCP server, lint rules, codemod, coverage, pseudo-locale.",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "tokens:build": "node scripts/build-tokens.mjs example",
+    "foundations:build": "node scripts/generate-foundations.mjs example",
+    "foundations:check": "node scripts/generate-foundations.mjs example --check",
+    "tokens:build": "node scripts/generate-foundations.mjs example && node scripts/build-tokens.mjs example && node scripts/generate-skill.mjs example",
     "tokens:check": "node scripts/build-tokens.mjs example --check",
-    "gates": "node scripts/check-tokens.mjs example && node scripts/check-bindings.mjs example && node scripts/check-registry.mjs example",
-    "verify": "npm run tokens:check && npm run gates",
-    "test": "node --test test/*.test.mjs"
+    "skill:build": "node scripts/generate-skill.mjs example",
+    "skill:check": "node scripts/generate-skill.mjs example --check",
+    "gates": "node scripts/check-tokens.mjs example && node scripts/check-bindings.mjs example && node scripts/check-brands.mjs example && node scripts/check-registry.mjs example",
+    "a11y": "node a11y/check-a11y.mjs example",
+    "verify": "npm run foundations:check && npm run tokens:check && npm run skill:check && npm run gates",
+    "test": "node --test test/*.test.mjs",
+    "mcp": "node mcp/server.mjs example"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "ajv": "^8.17.1",
+    "axe-core": "^4.14.1",
     "eslint": "^9.0.0 || ^10.0.0",
-    "jscodeshift": "^17.0.0"
+    "jscodeshift": "^17.0.0",
+    "zod": "^3.25.76"
   }
 }

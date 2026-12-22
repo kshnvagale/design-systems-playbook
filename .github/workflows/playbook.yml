@@ -23,9 +23,15 @@ jobs:
       - name: Starter install
         working-directory: starter
         run: npm ci
-      - name: Starter verify (drift, token, binding and registry gates on the example)
+      - name: Starter verify (foundations and token drift, token, binding, second-brand and registry gates on the example)
         working-directory: starter
         run: npm run verify
+      - name: Browser for the accessibility checks and coverage meter
+        working-directory: starter
+        run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - name: Starter accessibility (axe and keyboard scripts, every theme)
+        working-directory: starter
+        run: npm run a11y
       - name: Starter tests (every gate fails on its fixture)
         working-directory: starter
-        run: npm i --no-save playwright && npx playwright install --with-deps chromium && npm test
+        run: npm test

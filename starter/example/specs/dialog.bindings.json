@@ -1,0 +1,32 @@
+{
+  "component": "dialog",
+  "version": "1.0.0",
+  "web": {
+    "parts": { "title": ".ds-dialog__title", "body": ".ds-dialog__body", "scrim": "::backdrop" }
+  },
+  "options": {},
+  "anatomy": ["container", "title", "body", "scrim"],
+  "states": [
+    { "name": "default" }
+  ],
+  "bindings": [
+    { "part": "container", "property": "background", "token": "color.background.surface" },
+    { "part": "container", "property": "color", "token": "color.text.default" },
+    { "part": "container", "property": "border-color", "token": "color.border.default" },
+    { "part": "container", "property": "border-width", "token": "border.width.surface" },
+    { "part": "container", "property": "radius", "token": "radius.surface" },
+    { "part": "container", "property": "elevation", "token": "elevation.shadow.overlay" },
+    { "part": "container", "property": "padding-inline", "token": "space.inset.lg" },
+    { "part": "container", "property": "padding-block", "token": "space.inset.lg" },
+    { "part": "container", "property": "max-width", "token": "size.dialog.md" },
+    { "part": "title", "property": "color", "token": "color.text.default" },
+    { "part": "title", "property": "typography", "token": "type.title.md" },
+    { "part": "body", "property": "color", "token": "color.text.muted" },
+    { "part": "body", "property": "typography", "token": "type.body.md" },
+    { "part": "scrim", "property": "background", "token": "color.overlay.default" }
+  ],
+  "contrast": [
+    { "foreground": "title.color", "background": "container.background", "min": 4.5 },
+    { "foreground": "body.color", "background": "container.background", "min": 4.5 }
+  ]
+}

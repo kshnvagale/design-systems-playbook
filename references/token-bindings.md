@@ -6,7 +6,9 @@ each variant and state, on every platform, and how that is generated and checked
 
 **The default in one line: no named component tokens. One bindings file per component
 maps component × part × property × variant × state → semantic token, and the binding code
-on web, iOS and Android is generated from it.**
+on web, iOS and Android is generated from it.** The starter generates the web half: one
+stylesheet per component, every value a `var(--ds-…)`, states in precedence order
+(`starter/README.md`).
 
 ---
 

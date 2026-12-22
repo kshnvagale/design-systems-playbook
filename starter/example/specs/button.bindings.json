@@ -1,6 +1,9 @@
 {
   "component": "button",
   "version": "1.0.0",
+  "web": {
+    "base": { "display": "inline-flex", "align-items": "center", "justify-content": "center", "cursor": "pointer" }
+  },
   "options": {
     "variant": { "values": ["primary"], "default": "primary" },
     "size": { "values": ["md"], "default": "md" }

@@ -11,6 +11,7 @@ public extension ShapeStyle where Self == Color {
     static var dsBorderAccent: Color { Color("border-accent", bundle: .module) }
     static var dsBorderDefault: Color { Color("border-default", bundle: .module) }
     static var dsBorderFocus: Color { Color("border-focus", bundle: .module) }
+    static var dsOverlayDefault: Color { Color("overlay-default", bundle: .module) }
     static var dsTextDanger: Color { Color("text-danger", bundle: .module) }
     static var dsTextDefault: Color { Color("text-default", bundle: .module) }
     static var dsTextDisabled: Color { Color("text-disabled", bundle: .module) }
@@ -21,10 +22,14 @@ public extension ShapeStyle where Self == Color {
 public enum DSTokens {
     public static let borderWidthControl: CGFloat = 0
     public static let borderWidthFocus: CGFloat = 2
+    public static let borderWidthSurface: CGFloat = 0
     public static let radiusControl: CGFloat = 8
+    public static let radiusSurface: CGFloat = 16
     public static let sizeControlMd: CGFloat = 40
+    public static let sizeDialogMd: CGFloat = 512
     public static let sizeTargetMin: CGFloat = 44
     public static let spaceGapMd: CGFloat = 16
+    public static let spaceInsetLg: CGFloat = 24
     public static let spaceInsetMd: CGFloat = 12
     public static let spaceInsetSm: CGFloat = 8
 }

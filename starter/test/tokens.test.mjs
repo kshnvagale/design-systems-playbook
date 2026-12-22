@@ -51,14 +51,14 @@ test('A1 fails a semantic token holding a raw value, and an unresolved alias', (
 });
 
 test('A2 fails a primitive no semantic token uses', () => {
-  const d = fixture((d) => editJson(join(d, 'tokens', 'primitives.json'), (o) => { o.color.blue['3'] = { $value: '#dde8ff' }; }));
-  assert.ok(has(checkTokens(d).errors, 'A2 color.blue.3'));
+  const d = fixture((d) => editJson(join(d, 'tokens', 'primitives.json'), (o) => { o.color.red['3'] = { $value: '#ffdcd8' }; }));
+  assert.ok(has(checkTokens(d).errors, 'A2 color.red.3'));
 });
 
 test('C1 fails a text pair under 4.5:1, in dark only', () => {
   const d = fixture((d) => editJson(join(d, 'tokens', 'dark.json'), (o) => { o.color.text.muted.$value = '{color.neutral.11}'; }));
   const errs = checkTokens(d).errors.filter((e) => e.startsWith('C1'));
-  assert.ok(errs.length > 0 && errs.every((e) => e.includes('[dark]')));
+  assert.ok(errs.length > 0 && errs.every((e) => /-dark\]/.test(e)));
 });
 
 test('build is deterministic and --check catches a hand edit', () => {
@@ -73,7 +73,7 @@ test('build is deterministic and --check catches a hand edit', () => {
 
 test('primitives never reach the web output', () => {
   const css = build(example)['web/tokens.css'];
-  assert.ok(!css.includes('--ds-color-blue-'));
+  assert.ok(!css.includes('--ds-color-brand-') && !css.includes('--ds-color-neutral-'));
   assert.ok(css.includes('--ds-space-inset-md: 0.75rem'), 'spacing compiles to rem');
   assert.ok(css.includes('--ds-radius-control: 8px'), 'radius stays px');
 });

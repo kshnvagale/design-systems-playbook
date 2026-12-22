@@ -12,7 +12,7 @@ test('example bindings pass', () => {
 });
 
 test('B1 fails a primitive in token', () => {
-  const d = fixture((d) => editJson(btn(d), (o) => { o.bindings[0].token = 'color.blue.9'; }));
+  const d = fixture((d) => editJson(btn(d), (o) => { o.bindings[0].token = 'color.brand.9'; }));
   assert.ok(has(checkBindings(d).errors, 'B1'));
 });
 

@@ -259,7 +259,9 @@ See [styledictionary.com](https://styledictionary.com/) and
 [github.com/style-dictionary/style-dictionary](https://github.com/style-dictionary/style-dictionary).
 Style Dictionary 5.x reads DTCG 2025.10 structured colors and dimensions, but as of 5.8 has
 **no Resolver support and no iOS asset-catalog format**; run one build per resolver context
-and write a custom `.colorset` format if you ship iOS. `native-build.md` covers native
+and write a custom `.colorset` format if you ship iOS. The starter's build reads a Resolver
+file directly (`starter/README.md`), so its example is the file shape to copy even if your
+pipeline is Style Dictionary. `native-build.md` covers native
 outputs (asset catalogs plus Swift, a Kotlin `DsTheme`) and Terrazzo as the alternative.
 
 **Figma Variables** are the design-tool-side equivalent of tokens, organized into

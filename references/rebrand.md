@@ -85,7 +85,8 @@ and easing (`foundations-playground.md`). Everything else is generated from it, 
 - the full brand ramp, in a perceptual space (`color.md`);
 - the text colour on a brand fill, picked by a contrast check rather than by hand. Blade's
   `createTheme` does this with a WCAG check, so a pale new brand colour cannot ship
-  unreadable buttons;
+  unreadable buttons. The starter's generator goes one step further: it moves the fill's
+  lightness until the pair passes 4.5:1, and its tests try seven seeds from yellow to navy;
 - effects built from a colour, such as edges, glows or tints. NeoPOP derives its 3D edge
   colours from the face colour (`PopHelper.verticalEdgeColor(for:)` on iOS), so one input
   drives the whole effect.
@@ -107,6 +108,16 @@ borders. Render the whole catalog in it, light and dark, on every platform in sc
   appear) shows an unbound property or a look-word prop.
 - Keep the throwaway brand in CI as a snapshot theme. It costs one more theme in the
   snapshot matrix and keeps the promise true after launch.
+
+**Runnable in `starter/`.** The example ships two brands as a `brand` modifier in a DTCG
+2025.10 Resolver file, each generated from its own params file by
+`scripts/generate-foundations.mjs` (one `foundations.params.json` per brand, kept as
+`tokens/brands/<name>.params.json`). The second is marked test-only, so every token and binding
+gate (contrast included) runs in both brands and both themes while the build never ships it.
+`scripts/check-brands.mjs` then fails any visual binding that resolves the same in both brands,
+which is "anything that does not change is hardcoded" as a gate. A value that must not move
+with the brand, such as the focus ring width, opts out by name with a stated reason. Copy it
+(`starter/README.md`).
 
 This is the cheapest proof the system survives a rebrand, and the same check `evaluation.md`
 runs at L0.

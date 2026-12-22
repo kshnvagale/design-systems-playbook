@@ -51,8 +51,10 @@ happens on a full end-to-end build across every platform.
                                       recipes, golden screens, MCP, render-and-compare loop
               agent-hooks.md          agent hooks: the verify checks at edit time, starter
                                       scripts, shipping hooks for several agents
-              ../starter/             runnable tools: token build, gates, lint rules,
-                                      codemod, page coverage, pseudo-locale, with tests
+              ../starter/             runnable tools: foundations generator, token build,
+                                      gates, second-brand test, a11y checks, skill
+                                      generator, MCP server, lint rules, codemod, page
+                                      coverage, pseudo-locale, with tests
 
 4. DELIVER    style-board.md          the Direction gate: a commentable style board
               foundations-playground.md  live controls that tune the tokens
@@ -107,10 +109,15 @@ boundaries, spec existence, token drift, semantic headings, anchor integrity), a
 Storybook with a story per variant and state, a `PROGRESS.md` tracking every item, and a
 generated skill file so the system can be used without rediscovering it.
 
-The tools the references describe ship as working code in `starter/`: a DTCG token build
-with CSS, iOS and Android outputs and a drift check, the token, binding and registry gates,
-a layer audit, ESLint rules, a data-driven codemod, a page coverage meter and a
-pseudo-locale generator, each with a test that makes it fail on purpose.
+The tools the references describe ship as working code in `starter/`: a foundations
+generator that turns a few brand inputs into tokens, a token build that reads a DTCG 2025.10
+Resolver file and writes CSS (tokens and per-component binding code), iOS and Android outputs
+with a drift check, the token, binding, second-brand and registry gates, axe-core and
+keyboard-script accessibility checks, a generator for the system's own agent skill and
+`AGENTS.md`, a local MCP server, a layer audit, ESLint rules, a data-driven codemod, a
+page coverage meter and a pseudo-locale generator, each with a test that makes it fail on
+purpose. The example system carries a throwaway second brand through every gate, so the
+rebrand promise is checked on every commit.
 
 ## Opinions worth knowing before you use it
 
@@ -168,11 +175,11 @@ routed from `SKILL.md` and listed in the map above, and the sizes stated here ar
 `color.md` is the single source for palette sizing and `components.md` for the inventory;
 other files should defer rather than restate. This has already caused one real failure.
 
-**`SKILL.md` is over its own budget.** `handoff.md` now tells generated skills to stay under
-the Agent Skills limit of 5,000 tokens; this playbook's own `SKILL.md` is about 9,000. Rows
-that repeated the deliverables table or the order of operations have been cut; the rest of
-the fast decision table is the next place to trim. `tools/check-playbook.mjs` fails CI when
-the sizes stated here drift more than 15% from the files.
+**`SKILL.md` is longer than the 5,000-token budget `handoff.md` sets for generated skills**
+(about 9,000 tokens, 389 lines). That is a deliberate choice for this playbook: its fast
+decision table is what stops an agent from skipping the references, and it stays under the
+500-line guide. `tools/check-playbook.mjs` fails CI when the sizes stated here drift more
+than 15% from the files.
 
 **Native guidance is research, not yet field-tested.** It was assembled from primary
 sources in December 2026 and has not been used on a real native build.

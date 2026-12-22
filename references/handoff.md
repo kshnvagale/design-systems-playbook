@@ -193,7 +193,8 @@ reference files and the registry it is generated from are in `agent-context.md`.
 - **Hand-written**: visual philosophy, judgment calls a linter cannot make, known traps.
   The taste layer, which no generator produces.
 
-Regenerating must be a single command, run whenever a component or token changes.
+Regenerating must be a single command, run whenever a component or token changes. The starter's
+`scripts/generate-skill.mjs` is that command, with a `--check` for CI (`starter/README.md`).
 
 ### Required contents
 

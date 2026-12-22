@@ -1,0 +1,8 @@
+{
+  "$description": "The brand inputs (rebrand.md rule 4). Every brand primitive is generated from these; change them and run foundations:build.",
+  "brand": { "seed": "#1f5fe0" },
+  "neutral": { "hue": 264, "chroma": 0 },
+  "type": { "family": ["Inter", "system-ui", "sans-serif"], "base": 15, "ratio": 1.2 },
+  "radius": 8,
+  "depth": { "border": 0, "shadow": "none" }
+}
