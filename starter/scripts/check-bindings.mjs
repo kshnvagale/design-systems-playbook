@@ -8,7 +8,7 @@
 //     for every option combination; interactive components bind pressed, disabled and focus
 // B3  contrast through the mapping, per option combination x state x context; disabled warns
 // B5  full visual set: a container part binds background, border-color, border-width, radius,
-//     elevation and padding; a text part binds color and typography
+//     elevation and padding; a text part binds color and typography; a scrim binds background
 // B4 (no token used outside its binding) needs a source scan; wire it into your lint.
 
 import { readdirSync } from 'node:fs';
@@ -18,7 +18,7 @@ import { loadTokens, contextsOf, contextLabel, resolve, readJson, contrast } fro
 const PROPERTY_TYPES = {
   background: 'color', color: 'color', 'border-color': 'color',
   'border-width': 'dimension', radius: 'dimension', 'padding-inline': 'dimension', 'padding-block': 'dimension',
-  gap: 'dimension', 'min-height': 'dimension', 'min-width': 'dimension', 'min-hit-area': 'dimension', 'icon-size': 'dimension',
+  gap: 'dimension', 'min-height': 'dimension', 'min-width': 'dimension', 'max-width': 'dimension', 'min-hit-area': 'dimension', 'icon-size': 'dimension',
   typography: 'typography', elevation: 'shadow', opacity: 'number', motion: ['transition', 'duration'],
 };
 const CONTAINER_SET = ['background', 'border-color', 'border-width', 'radius', 'elevation', ['padding-inline', 'padding-block']];
@@ -103,7 +103,10 @@ export function checkBindings(dir) {
     const parts = spec.anatomy ?? [];
     for (const part of parts) {
       const props = new Set(bindings.filter((b) => b.part === part).map((b) => b.property));
-      const isContainer = part === 'container' || props.has('background');
+      // A scrim or backdrop is a wash of colour, not a surface: it binds background only.
+      const isOverlay = /^(scrim|backdrop)$/.test(part);
+      if (isOverlay && !props.has('background')) errors.push(`B5 ${id} ${part}: an overlay part binds no background`);
+      const isContainer = !isOverlay && (part === 'container' || props.has('background'));
       const isText = props.has('typography') || part === 'label';
       if (isContainer) for (const need of CONTAINER_SET) {
         const any = [need].flat();

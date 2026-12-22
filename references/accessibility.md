@@ -63,9 +63,11 @@ the WCAG 2.0, 2.1 and 2.2 A and AA rules, then the component's keyboard script, 
 shipped theme. The script is data, `specs/<id>.keyboard.json`, one step per key press with
 what must hold after it (focus, activation, a visible ring), so an agent writes it from the
 spec's keyboard table instead of writing test code. The example Button's script follows the
-[APG Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/). Its tests prove each
+[APG Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/), and the Dialog's the
+[APG modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/): focus moves
+in on open, never reaches the page behind, and returns to the opener on Escape. Its tests prove each
 check fails: a label that loses contrast in dark only, a `div` posing as a button, a removed
-focus ring. Composite widgets (tabs, menus, listboxes) add arrow-key and Escape steps the same way.
+focus ring, a dialog opened without `showModal()`. Composite widgets (tabs, menus, listboxes) add arrow-key and Escape steps the same way.
 
 ---
 

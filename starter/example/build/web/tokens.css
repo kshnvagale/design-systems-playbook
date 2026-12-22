@@ -2,6 +2,7 @@
 :root {
   --ds-border-width-control: 0;
   --ds-border-width-focus: 2px;
+  --ds-border-width-surface: 0;
   --ds-color-background-accent: #1f5fe0;
   --ds-color-background-accent-hover: #0e4fcf;
   --ds-color-background-accent-pressed: #0a42b3;
@@ -11,22 +12,35 @@
   --ds-color-border-accent: #1f5fe0;
   --ds-color-border-default: #d2d2d2;
   --ds-color-border-focus: #1f5fe0;
+  --ds-color-overlay-default: #00000080;
   --ds-color-text-danger: #a8241a;
   --ds-color-text-default: #222222;
   --ds-color-text-disabled: #8c8c8c;
   --ds-color-text-muted: #5b5b5b;
   --ds-color-text-on-accent: #fcfcfc;
   --ds-elevation-shadow-control: none;
+  --ds-elevation-shadow-overlay: none;
   --ds-radius-control: 8px;
+  --ds-radius-surface: 16px;
   --ds-size-control-md: 40px;
+  --ds-size-dialog-md: 512px;
   --ds-size-target-min: 44px;
   --ds-space-gap-md: 1rem;
+  --ds-space-inset-lg: 1.5rem;
   --ds-space-inset-md: 0.75rem;
   --ds-space-inset-sm: 0.5rem;
+  --ds-type-body-md-font-family: Inter, system-ui, sans-serif;
+  --ds-type-body-md-font-size: 0.9375rem;
+  --ds-type-body-md-font-weight: 400;
+  --ds-type-body-md-line-height: 1.5;
   --ds-type-label-md-font-family: Inter, system-ui, sans-serif;
   --ds-type-label-md-font-size: 0.9375rem;
   --ds-type-label-md-font-weight: 600;
   --ds-type-label-md-line-height: 1.33;
+  --ds-type-title-md-font-family: Inter, system-ui, sans-serif;
+  --ds-type-title-md-font-size: 1.375rem;
+  --ds-type-title-md-font-weight: 600;
+  --ds-type-title-md-line-height: 1.25;
 }
 
 [data-theme="dark"] {

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dialog: accessibility fixture</title>
+  <link rel="stylesheet" href="../build/web/tokens.css">
+  <link rel="stylesheet" href="../build/web/components/button.css">
+  <link rel="stylesheet" href="../build/web/components/dialog.css">
+  <style>
+    body { margin: 0; padding: 24px; background: var(--ds-color-background-canvas); color: var(--ds-color-text-default); font-family: var(--ds-type-body-md-font-family); }
+    .ds-dialog__title, .ds-dialog__body { margin: 0 0 var(--ds-space-gap-md); }
+    .actions { display: flex; gap: var(--ds-space-gap-md); justify-content: flex-end; }
+  </style>
+</head>
+<body>
+  <!-- The page check-a11y.mjs and specs/dialog.keyboard.json run against. Native <dialog> with
+       showModal(): the browser makes the page behind inert, closes on Escape and returns focus. -->
+  <main>
+    <button id="open" type="button" class="ds-button" data-variant="primary" data-size="md">Delete card</button>
+    <button id="behind" type="button" class="ds-button" data-variant="primary" data-size="md">Card settings</button>
+  </main>
+  <dialog id="dialog" class="ds-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-body">
+    <h2 id="dialog-title" class="ds-dialog__title">Delete this card?</h2>
+    <p id="dialog-body" class="ds-dialog__body">Payments set up on it will stop. You can add it again later.</p>
+    <div class="actions">
+      <button id="cancel" type="button" class="ds-button" data-variant="primary" data-size="md">Keep card</button>
+      <button id="confirm" type="button" class="ds-button" data-variant="primary" data-size="md">Delete</button>
+    </div>
+  </dialog>
+  <script>
+    const dialog = document.getElementById('dialog');
+    document.getElementById('open').addEventListener('click', () => dialog.showModal());
+    document.getElementById('cancel').addEventListener('click', () => dialog.close());
+    document.getElementById('confirm').addEventListener('click', () => dialog.close());
+  </script>
+</body>
+</html>

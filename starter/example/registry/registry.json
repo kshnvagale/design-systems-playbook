@@ -1,4 +1,10 @@
 {
+  "system": {
+    "name": "Example",
+    "skill": "example-ui",
+    "sourceOfTruth": "registry/",
+    "storybook": null
+  },
   "package": {
     "web": "@brand/ui"
   },
@@ -82,6 +88,67 @@
             "<button>"
           ],
           "snippet": "<Button variant=\"primary\" size=\"md\" onClick={pay}>Pay now</Button>"
+        }
+      }
+    },
+    {
+      "id": "dialog",
+      "layer": "organism",
+      "status": "beta",
+      "purpose": "Interrupts the user to confirm or collect one decision before they continue.",
+      "when": [
+        "Confirming a destructive or irreversible action",
+        "Collecting one short decision that blocks the flow"
+      ],
+      "whenNot": [],
+      "never": [
+        {
+          "rule": "DS-OVERLAY-001",
+          "text": "Do not open a dialog from another dialog."
+        },
+        {
+          "rule": "DS-OVERLAY-002",
+          "text": "Do not put a long form or navigation inside a dialog; use a page."
+        }
+      ],
+      "variants": {},
+      "slots": {
+        "title": {
+          "type": "text",
+          "maxWords": 8,
+          "case": "sentence"
+        },
+        "body": {
+          "type": "text",
+          "maxWords": 40
+        },
+        "actions": {
+          "type": "component",
+          "allowed": [
+            "button"
+          ],
+          "max": 2
+        }
+      },
+      "states": [
+        "default"
+      ],
+      "bindings": "specs/dialog.bindings.json",
+      "a11y": {
+        "role": {
+          "web": "dialog (native <dialog>, aria-modal implied by showModal)"
+        },
+        "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+        "tested": []
+      },
+      "platforms": {
+        "web": {
+          "symbol": "Dialog",
+          "import": "import { Dialog } from '@brand/ui/dialog'",
+          "replaces": [
+            "<dialog>"
+          ],
+          "snippet": "<Dialog open={open} onClose={close} title=\"Delete this card?\" actions={[<Button key=\"keep\">Keep card</Button>]}>Payments set up on it will stop.</Dialog>"
         }
       }
     }

@@ -21,10 +21,15 @@ const rebuild = (d) => {
   }
 };
 
-test('example Button passes axe and its keyboard script in every theme', { skip }, async () => {
+test('example components pass axe and their keyboard scripts in every theme', { skip }, async () => {
   const { errors, themes } = await checkA11y(example, { chromium });
   assert.deepEqual(errors, []);
   assert.deepEqual(themes, ['light', 'dark']);
+});
+
+test('example Dialog passes its modal keyboard script', { skip }, async () => {
+  const { errors } = await checkA11y(example, { chromium });
+  assert.ok(!errors.some((e) => e.includes(' dialog ')));
 });
 
 test('X1 fails a label that loses contrast, in the theme where it does', { skip }, async () => {
@@ -48,6 +53,22 @@ test('K3 fails a focus ring that was removed', { skip }, async () => {
   const d = fixture((d) => editPage(d, (s) => s.replace('</style>', '.ds-button:focus-visible { outline: none; }\n  </style>')));
   const { errors } = await checkA11y(d, { chromium });
   assert.ok(has(errors, 'K3 button [light] step 2'));
+});
+
+test('K4 fails a dialog that is not modal: focus escapes behind it and Escape does nothing', { skip }, async () => {
+  const d = fixture((d) => {
+    const p = join(d, 'preview', 'dialog.html');
+    writeFileSync(p, readFileSync(p, 'utf8').replace('dialog.showModal()', 'dialog.show()'));
+  });
+  const { errors } = await checkA11y(d, { chromium });
+  assert.ok(errors.some((e) => e.startsWith('K4 dialog [light]') && e.includes('escaped')));
+  assert.ok(errors.some((e) => e.startsWith('K4 dialog [light]') && e.includes('still open')));
+});
+
+test('B5 lets a scrim bind background only, and child parts get their own selectors', () => {
+  const css = build(example)['web/components/dialog.css'];
+  assert.ok(css.includes(':where(.ds-dialog)::backdrop {\n  background-color: var(--ds-color-overlay-default);'));
+  assert.ok(css.includes(':where(.ds-dialog) :where(.ds-dialog__title)'));
 });
 
 test('build emits binding CSS from the bindings file, tokens only', () => {

@@ -7,6 +7,10 @@
     "value": 2,
     "unit": "px"
   },
+  "border.width.surface": {
+    "value": 0,
+    "unit": "px"
+  },
   "color.background.accent": "#1f5fe0",
   "color.background.accent.hover": "#0e4fcf",
   "color.background.accent.pressed": "#1c4aa7",
@@ -16,18 +20,28 @@
   "color.border.accent": "#1f5fe0",
   "color.border.default": "#3a3a3a",
   "color.border.focus": "#1f5fe0",
+  "color.overlay.default": "#00000080",
   "color.text.danger": "#ff8a80",
   "color.text.default": "#eeeeee",
   "color.text.disabled": "#7a7a7a",
   "color.text.muted": "#bebebe",
   "color.text.on-accent": "#eeeeee",
   "elevation.shadow.control": [],
+  "elevation.shadow.overlay": [],
   "radius.control": {
     "value": 8,
     "unit": "px"
   },
+  "radius.surface": {
+    "value": 16,
+    "unit": "px"
+  },
   "size.control.md": {
     "value": 40,
+    "unit": "px"
+  },
+  "size.dialog.md": {
+    "value": 512,
     "unit": "px"
   },
   "size.target.min": {
@@ -38,6 +52,10 @@
     "value": 16,
     "unit": "px"
   },
+  "space.inset.lg": {
+    "value": 24,
+    "unit": "px"
+  },
   "space.inset.md": {
     "value": 12,
     "unit": "px"
@@ -45,6 +63,19 @@
   "space.inset.sm": {
     "value": 8,
     "unit": "px"
+  },
+  "type.body.md": {
+    "fontFamily": [
+      "Inter",
+      "system-ui",
+      "sans-serif"
+    ],
+    "fontSize": {
+      "value": 15,
+      "unit": "px"
+    },
+    "fontWeight": 400,
+    "lineHeight": 1.5
   },
   "type.label.md": {
     "fontFamily": [
@@ -58,5 +89,18 @@
     },
     "fontWeight": 600,
     "lineHeight": 1.33
+  },
+  "type.title.md": {
+    "fontFamily": [
+      "Inter",
+      "system-ui",
+      "sans-serif"
+    ],
+    "fontSize": {
+      "value": 22,
+      "unit": "px"
+    },
+    "fontWeight": 600,
+    "lineHeight": 1.25
   }
 }

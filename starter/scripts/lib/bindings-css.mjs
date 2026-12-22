@@ -2,9 +2,11 @@
 // component, every value a token custom property, never a literal. Hand-editing the output is
 // caught by the token drift gate, because build-tokens writes it.
 //
-// Conventions, overridable per spec with "web": { "class": "...", "states": {...} }:
+// Conventions, overridable per spec with "web": { "class", "states", "parts", "base" }:
 //   root element  .ds-<component>; options as data attributes ([data-variant="primary"])
-//   parts         every part styles the root; a "focus-ring" part maps to the outline
+//   parts         a part styles the root unless "parts" maps it: ".ds-dialog__title" for a child,
+//                 "::backdrop" for a pseudo-element; a "focus-ring" part maps to the outline
+//   base          layout keywords the bindings cannot carry (display, alignment), never a value
 //   states        hover :hover, focus :focus-visible, pressed :active,
 //                 disabled :disabled and [aria-disabled="true"]
 //   cascade       every selector sits in :where(), so all rules weigh the same and source order
@@ -37,6 +39,7 @@ function declarations(part, property, token) {
     case 'gap': return [['gap', v(token)]];
     case 'min-height': return [['min-block-size', v(token)]];
     case 'min-width': return [['min-inline-size', v(token)]];
+    case 'max-width': return [['max-inline-size', v(token)]];
     case 'opacity': return [['opacity', v(token)]];
     case 'typography': {
       const base = `--ds-${token.replaceAll('.', '-')}`;
@@ -63,7 +66,9 @@ export function bindingsCss(spec) {
     const when = Object.entries(b.when ?? {}).map(([k, val]) => `[data-${k}="${val}"]`).join('');
     const pseudos = b.state && b.state !== 'default' ? states[b.state] : [''];
     if (!pseudos) throw new Error(`${spec.component}: no web selector for state ${b.state}`);
-    const selector = pseudos.map((p) => `:where(.${cls}${when}${p})`).join(',\n');
+    const target = spec.web?.parts?.[b.part] ?? '';
+    const suffix = target.startsWith('::') ? target : target ? ` :where(${target})` : '';
+    const selector = pseudos.map((p) => `:where(.${cls}${when}${p})${suffix}`).join(',\n');
     if (!rules.has(selector)) {
       rules.set(selector, []);
       ruleOrder.push(selector);
@@ -71,8 +76,9 @@ export function bindingsCss(spec) {
     rules.get(selector).push(...declarations(b.part, b.property, b.token));
   }
   let css = `/* Generated from specs/${spec.component}.bindings.json by build-tokens.mjs. Do not edit. */\n`;
-  css += `:where(.${cls}) {\n  box-sizing: border-box;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n`;
-  css += `:where(.${cls}:disabled),\n:where(.${cls}[aria-disabled="true"]) {\n  cursor: not-allowed;\n}\n`;
+  const base = { 'box-sizing': 'border-box', ...(spec.web?.base ?? {}) };
+  css += `:where(.${cls}) {\n` + Object.entries(base).map(([p, val]) => `  ${p}: ${val};`).join('\n') + '\n}\n';
+  if (order.includes('disabled')) css += `:where(.${cls}:disabled),\n:where(.${cls}[aria-disabled="true"]) {\n  cursor: not-allowed;\n}\n`;
   for (const sel of ruleOrder) {
     const decls = rules.get(sel);
     if (!decls.length) continue;

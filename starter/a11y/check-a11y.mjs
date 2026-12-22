@@ -9,6 +9,9 @@
 // K1  each step's key press leaves focus where the script says
 // K2  Enter and Space activate the element the script names (a click event reaches it)
 // K3  focus is visible: a 2px or wider outline, or a box-shadow ring, on the focused element
+// K4  overlays: "open" and "closed" check a <dialog> or [aria-modal] element's state; "trapped"
+//     checks focus is inside it or has left the page for the browser's own UI, never on page
+//     content behind it (the HTML spec lets a modal <dialog> pass focus to the browser chrome)
 //
 // Automation is layer 2 and 3 of 4. It never replaces the screen reader passes that `stable`
 // requires (accessibility.md, registry gate R4). Needs Playwright and axe-core.
@@ -60,15 +63,26 @@ export async function checkA11y(dir, { chromium } = {}) {
         for (const [i, step] of script.steps.entries()) {
           const before = await page.evaluate(() => ({ ...window.__activations }));
           await page.keyboard.press(step.press === ' ' ? 'Space' : step.press);
-          const now = await page.evaluate(() => {
+          const now = await page.evaluate((ex) => {
             const el = document.activeElement;
+            const isOpen = (sel) => {
+              const d = document.querySelector(sel);
+              return !!d && (d.open === true || (d.getAttribute('aria-modal') === 'true' && d.offsetParent !== null));
+            };
+            const overlay = {};
+            for (const k of ['open', 'closed']) if (ex[k]) overlay[k] = isOpen(ex[k]);
+            if (ex.trapped) {
+              const d = document.querySelector(ex.trapped);
+              overlay.trapped = !el || el === document.body || el === document.documentElement || (d && d.contains(el));
+            }
             const cs = el ? getComputedStyle(el) : null;
             return {
               id: el && el !== document.body ? `#${el.id}` : '(body)',
               outline: cs ? { style: cs.outlineStyle, width: parseFloat(cs.outlineWidth), shadow: cs.boxShadow } : null,
               activations: { ...window.__activations },
+              overlay,
             };
-          });
+          }, step.expect ?? {});
           const where = `${tag} step ${i + 1} (${step.press === ' ' ? 'Space' : step.press})`;
           const ex = step.expect ?? {};
           if (ex.focused && now.id !== ex.focused) errors.push(`K1 ${where}: focus is on ${now.id}, expected ${ex.focused}`);
@@ -76,6 +90,9 @@ export async function checkA11y(dir, { chromium } = {}) {
             const id = ex.activated.slice(1);
             if ((now.activations[id] ?? 0) <= (before[id] ?? 0)) errors.push(`K2 ${where}: ${ex.activated} was not activated`);
           }
+          if (ex.open && !now.overlay.open) errors.push(`K4 ${where}: ${ex.open} is not open`);
+          if (ex.closed && now.overlay.closed) errors.push(`K4 ${where}: ${ex.closed} is still open`);
+          if (ex.trapped && !now.overlay.trapped) errors.push(`K4 ${where}: focus escaped ${ex.trapped} to ${now.id} behind it`);
           if (ex.focusVisible) {
             const o = now.outline;
             const ring = o && ((o.style !== 'none' && o.width >= 2) || (o.shadow && o.shadow !== 'none'));

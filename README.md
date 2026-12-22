@@ -52,8 +52,9 @@ happens on a full end-to-end build across every platform.
               agent-hooks.md          agent hooks: the verify checks at edit time, starter
                                       scripts, shipping hooks for several agents
               ../starter/             runnable tools: foundations generator, token build,
-                                      gates, second-brand test, a11y checks, lint rules,
-                                      codemod, page coverage, pseudo-locale, with tests
+                                      gates, second-brand test, a11y checks, skill
+                                      generator, MCP server, lint rules, codemod, page
+                                      coverage, pseudo-locale, with tests
 
 4. DELIVER    style-board.md          the Direction gate: a commentable style board
               foundations-playground.md  live controls that tune the tokens
@@ -112,7 +113,8 @@ The tools the references describe ship as working code in `starter/`: a foundati
 generator that turns a few brand inputs into tokens, a token build that reads a DTCG 2025.10
 Resolver file and writes CSS (tokens and per-component binding code), iOS and Android outputs
 with a drift check, the token, binding, second-brand and registry gates, axe-core and
-keyboard-script accessibility checks, a layer audit, ESLint rules, a data-driven codemod, a
+keyboard-script accessibility checks, a generator for the system's own agent skill and
+`AGENTS.md`, a local MCP server, a layer audit, ESLint rules, a data-driven codemod, a
 page coverage meter and a pseudo-locale generator, each with a test that makes it fail on
 purpose. The example system carries a throwaway second brand through every gate, so the
 rebrand promise is checked on every commit.

@@ -297,6 +297,9 @@ Blade, shadcn and Storybook are web), so a native team builds its own. Six to ei
   cheapest gap data you will get, and an adoption signal.
 - **MCP is never the only path.** The same data is generated into files, so CI agents and
   agents without MCP configured behave the same.
+- **Runnable in `starter/`:** `mcp/server.mjs` implements the five tools the example can
+  support (no recipes or goldens yet), with `validate` calling the CI ESLint rules and
+  every call logged. Copy it and add the recipe tools with your first recipe.
 - **Instructions marked mandatory are still optional.** Salesforce documents agents
   skipping a "mandatory" linter. Only CI or a hook makes a step mandatory; `agent-hooks.md`
   shows how to make `validate` run after every agent edit.

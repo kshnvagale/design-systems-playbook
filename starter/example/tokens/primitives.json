@@ -24,6 +24,20 @@
           "hex": "#a8241a"
         }
       }
+    },
+    "black": {
+      "alpha-50": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5,
+          "hex": "#00000080"
+        }
+      }
     }
   },
   "space": {
@@ -45,6 +59,12 @@
         "value": 16,
         "unit": "px"
       }
+    },
+    "24": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
     }
   },
   "size": {
@@ -58,6 +78,12 @@
     "44": {
       "$value": {
         "value": 44,
+        "unit": "px"
+      }
+    },
+    "512": {
+      "$value": {
+        "value": 512,
         "unit": "px"
       }
     }
@@ -78,6 +104,9 @@
       "$type": "fontWeight",
       "semibold": {
         "$value": 600
+      },
+      "regular": {
+        "$value": 400
       }
     }
   }

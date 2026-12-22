@@ -6,9 +6,10 @@ adapts instead of rewriting them from prose. Everything here runs on Node 20+.
 
 ```
 npm install
-npm test          # 56 tests, including a fixture that makes every gate fail on purpose
-npm run verify    # foundations and token drift, token, binding, second-brand and registry gates
-npm run a11y      # axe-core and the keyboard script on the example Button, every theme (needs Playwright)
+npm test          # 67 tests, including a fixture that makes every gate fail on purpose
+npm run verify    # foundations, token and skill drift; token, binding, second-brand and registry gates
+npm run a11y      # axe-core and the keyboard scripts on Button and Dialog, every theme (needs Playwright)
+npm run mcp       # the example's MCP server on stdio
 ```
 
 ## What is here
@@ -21,6 +22,8 @@ npm run a11y      # axe-core and the keyboard script on the example Button, ever
 | Binding gates | `node scripts/check-bindings.mjs <dir>` | `token-bindings.md` B1, B2, B3, B5 |
 | Second-brand gate | `node scripts/check-brands.mjs <dir>` | `rebrand.md` second-brand test: a test-only brand exists (SB1), brand files match their params (SB2), every visual binding moves when the brand does (SB3). The token and binding gates already run in every brand and theme |
 | Accessibility checks | `node a11y/check-a11y.mjs <dir>` | `accessibility.md` layers 2 and 3: axe-core with the WCAG 2.0 to 2.2 A and AA rules, then each `specs/<id>.keyboard.json` (the APG keyboard model as data: focus order, Enter and Space, visible focus), in every shipped theme |
+| Skill generator | `node scripts/generate-skill.mjs <dir> [--check]` | `handoff.md` section 3, `agent-context.md`. Writes the system's own `SKILL.md`, `references/components-<platform>.md`, `references/tokens.md` and an `AGENTS.md` router from the registry and tokens, with the hard rules verbatim and the hand-written judgment from `skill/handwritten.md` copied in and marked. Every component and semantic token name inline, details in references. `--check` fails when the registry or tokens moved and the skill did not |
+| MCP server | `node mcp/server.mjs <dir>` | `agent-context.md` MCP surface: `list_components`, `get_component`, `find_tokens` (by intent, or by a hex an agent was about to hardcode), `validate` (the CI ESLint rules, not a copy) and `report_gap` (appends to `GAPS.md`). Reads the files on every call; logs every call, misses included, to stderr |
 | Registry gate | `node scripts/check-registry.mjs <dir>` | `agent-context.md` registry entry, `accessibility.md` (a stable component needs recorded screen reader passes) |
 | Registry schema | `schemas/registry-entry.schema.json` | JSON Schema 2020-12 for one registry entry |
 | Layer audit | `node scripts/check-layers.mjs <registry.json> <src>` | `build-architecture.md` layer boundaries, read from the registry |
@@ -32,8 +35,9 @@ npm run a11y      # axe-core and the keyboard script on the example Button, ever
 ## The example system
 
 `example/` is the smallest system that passes every gate: two brands (the real one and a
-throwaway second brand), light and dark, one Button with its bindings, keyboard script and
-test page, and one registry entry. Copy its shape:
+throwaway second brand), light and dark, and two components, each with bindings, a keyboard
+script, a test page and a registry entry: Button (interactive states) and Dialog (a modal
+overlay: child parts, a scrim, focus moved in, kept in, and returned on Escape). Copy its shape:
 
 ```
 tokens/design-system.resolver.json  DTCG Resolver Module 2025.10: sets, the brand and theme modifiers, resolution order
@@ -45,7 +49,9 @@ tokens/dark.json                    overrides for the dark context, same names
 specs/<id>.bindings.json            one per component
 specs/<id>.keyboard.json            the component's APG keyboard script
 preview/<id>.html                   the page the accessibility checks open; generated CSS only
-registry/registry.json              the allowlist
+registry/registry.json              the allowlist, plus "system": name, skill name, source of truth
+skill/handwritten.md                philosophy, judgment calls, traps: the part no generator writes
+agents/                             generated AGENTS.md and skill; committed; checked by skill:check
 build/                              generated; committed; checked by tokens:check
 ```
 
@@ -63,9 +69,10 @@ says so with `"brand": "fixed"` and a reason, or the second-brand gate fails it.
 
 ## Wiring it into a real repo
 
-1. Copy `scripts/`, `a11y/`, `schemas/`, `eslint-plugin/` and `codemods/` into the system repo.
+1. Copy `scripts/`, `a11y/`, `mcp/`, `schemas/`, `eslint-plugin/` and `codemods/` into the system repo.
+   Move the generated `agents/AGENTS.md` to the repo root and `agents/skills/` to `.agents/skills/`.
 2. Put the gates in the one ordered `verify` command (`build-architecture.md`), in this
-   order: build, `generate-foundations --check`, `build-tokens --check`, `check-tokens`,
+   order: build, `generate-foundations --check`, `build-tokens --check`, `generate-skill --check`, `check-tokens`,
    `check-bindings`, `check-brands`, `check-registry`, `check-layers`, lint, types, tests,
    then `check-a11y` once a browser is installed.
 3. In `eslint.config.js`:
@@ -86,7 +93,13 @@ says so with `"brand": "fixed"` and a reason, or the second-brand gate fails it.
   in `generate-foundations.mjs` at the Foundations gate, then lock them.
 - The accessibility checks are layers 2 and 3 of 4. A clean run never makes a component
   `stable`; the recorded screen reader passes do (`accessibility.md`).
-- The coverage meter and the accessibility checks need a browser (Playwright). Static usage counts per component and prop
+- The coverage meter and the accessibility checks need a browser (Playwright).
+- The MCP server has no `get_recipe` or `get_golden` yet, because the example has no recipes
+  or golden renders; add them with the first recipe (`agent-context.md`).
+- Dialog uses the native `<dialog>` element: `showModal()` makes the page behind inert,
+  Escape closes it and focus returns to the opener. The HTML spec lets focus pass to the
+  browser's own UI from a modal dialog, so the keyboard script's `trapped` step accepts that
+  and fails only focus that reaches page content behind it. Static usage counts per component and prop
   come from [react-scanner](https://www.npmjs.com/package/react-scanner).
 - The vocabulary in `check-tokens.mjs` is `naming.md`'s starting set. Extend it in
   `tokens/vocabulary.json`, never by loosening the rule.

@@ -1,0 +1,15 @@
+{
+  "$description": "Keyboard script for Dialog (modal), from the WAI-ARIA APG Dialog pattern (https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/): opening moves focus inside; Tab and Shift+Tab never reach the page behind; Escape closes; focus returns to the opener. Built on the native <dialog> element with showModal(), which makes the page behind inert. Run by a11y/check-a11y.mjs against preview/dialog.html.",
+  "component": "dialog",
+  "page": "preview/dialog.html",
+  "pattern": "dialog-modal",
+  "steps": [
+    { "press": "Tab", "expect": { "focused": "#open" } },
+    { "press": "Enter", "expect": { "open": "#dialog", "focused": "#cancel", "focusVisible": true } },
+    { "press": "Tab", "expect": { "focused": "#confirm" } },
+    { "press": "Tab", "expect": { "trapped": "#dialog" } },
+    { "press": "Tab", "expect": { "trapped": "#dialog" } },
+    { "press": "Shift+Tab", "expect": { "trapped": "#dialog" } },
+    { "press": "Escape", "expect": { "closed": "#dialog", "focused": "#open" } }
+  ]
+}

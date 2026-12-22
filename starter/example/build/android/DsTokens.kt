@@ -16,6 +16,7 @@ data class DsColors(
     val borderAccent: Color,
     val borderDefault: Color,
     val borderFocus: Color,
+    val overlayDefault: Color,
     val textDanger: Color,
     val textDefault: Color,
     val textDisabled: Color,
@@ -33,6 +34,7 @@ val lightDsColors = DsColors(
     borderAccent = Color(0xFF1F5FE0),
     borderDefault = Color(0xFFD2D2D2),
     borderFocus = Color(0xFF1F5FE0),
+    overlayDefault = Color(0xFF000000),
     textDanger = Color(0xFFA8241A),
     textDefault = Color(0xFF222222),
     textDisabled = Color(0xFF8C8C8C),
@@ -50,6 +52,7 @@ val darkDsColors = DsColors(
     borderAccent = Color(0xFF1F5FE0),
     borderDefault = Color(0xFF3A3A3A),
     borderFocus = Color(0xFF1F5FE0),
+    overlayDefault = Color(0xFF000000),
     textDanger = Color(0xFFFF8A80),
     textDefault = Color(0xFFEEEEEE),
     textDisabled = Color(0xFF7A7A7A),
@@ -60,10 +63,14 @@ val darkDsColors = DsColors(
 object DsDimens {
     val borderWidthControl = 0.dp
     val borderWidthFocus = 2.dp
+    val borderWidthSurface = 0.dp
     val radiusControl = 8.dp
+    val radiusSurface = 16.dp
     val sizeControlMd = 40.dp
+    val sizeDialogMd = 512.dp
     val sizeTargetMin = 44.dp
     val spaceGapMd = 16.dp
+    val spaceInsetLg = 24.dp
     val spaceInsetMd = 12.dp
     val spaceInsetSm = 8.dp
 }
