@@ -1,9 +1,15 @@
 /* Generated from specs/dialog.bindings.json by build-tokens.mjs. Do not edit. */
-:where(.ds-dialog) {
+.ds-dialog.ds-dialog {
   box-sizing: border-box;
 }
+@media (forced-colors: active) {
+  .ds-dialog.ds-dialog {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
+}
 
-:where(.ds-dialog) {
+.ds-dialog.ds-dialog {
   background-color: var(--ds-color-background-surface);
   color: var(--ds-color-text-default);
   border-color: var(--ds-color-border-default);
@@ -16,7 +22,7 @@
   max-inline-size: var(--ds-size-dialog-md);
 }
 
-:where(.ds-dialog) :where(.ds-dialog__title) {
+.ds-dialog.ds-dialog .ds-dialog__title {
   color: var(--ds-color-text-default);
   font-family: var(--ds-type-title-md-font-family);
   font-size: var(--ds-type-title-md-font-size);
@@ -24,7 +30,7 @@
   line-height: var(--ds-type-title-md-line-height);
 }
 
-:where(.ds-dialog) :where(.ds-dialog__body) {
+.ds-dialog.ds-dialog .ds-dialog__body {
   color: var(--ds-color-text-muted);
   font-family: var(--ds-type-body-md-font-family);
   font-size: var(--ds-type-body-md-font-size);
@@ -32,6 +38,6 @@
   line-height: var(--ds-type-body-md-line-height);
 }
 
-:where(.ds-dialog)::backdrop {
+.ds-dialog.ds-dialog::backdrop {
   background-color: var(--ds-color-overlay-default);
 }

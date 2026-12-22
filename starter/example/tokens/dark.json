@@ -51,5 +51,16 @@
         "$value": "{color.brand-dark.9}"
       }
     }
+  },
+  "elevation": {
+    "shadow": {
+      "$type": "shadow",
+      "control": {
+        "$value": "{shadow-dark.1}"
+      },
+      "overlay": {
+        "$value": "{shadow-dark.3}"
+      }
+    }
   }
 }

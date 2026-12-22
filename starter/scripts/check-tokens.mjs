@@ -7,16 +7,19 @@
 // N2  every semantic token has a $description
 // N3  every $deprecated token names a replacement that exists
 // A1  every alias resolves, no cycles; semantic tokens alias, never hold raw values
-// A2  every primitive is used by at least one semantic token ("which semantic token uses this?")
-// C1  contrast in every context: text 4.5:1 and icon/border-focus 3:1 against the surfaces they sit on;
-//     disabled is exempt in WCAG 1.4.3, so it is counted, and listed with --show-disabled
+// A2  every primitive has a job. For a colour ramp the question is asked of the hue, not the step
+//     (color.md): a full ramp may stay whole once a semantic token uses any of its steps
+// C1  contrast in every context: text 4.5:1 and icon/border-focus 3:1 against the surfaces they sit
+//     on, and `on-<role>` text against that role's solid fills. A `.subtle` fill is pale and carries
+//     other text, so its pairs are declared where they are used, in the bindings file (gate B3).
+//     Disabled is exempt in WCAG 1.4.3, so it is counted, and listed with --show-disabled
 //
 // Vocabularies are naming.md's starting set. Extend them in <system-dir>/tokens/vocabulary.json
 // ({ "property": [...], "role": [...] }) rather than editing this file.
 
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadTokens, contextsOf, contextLabel, resolve, aliasesIn, aliasTarget, contrast, readJson } from './lib/tokens.mjs';
+import { loadTokens, contextsOf, contextLabel, resolve, aliasesIn, contrast, over, readJson, platformValues, PLATFORMS } from './lib/tokens.mjs';
 
 export const VOCAB = {
   property: ['background', 'text', 'icon', 'border', 'ring', 'overlay', 'shadow'],
@@ -65,6 +68,11 @@ export function checkTokens(dir) {
       if (!tok.$description || tok.$description.trim().length < 12) errors.push(`N2 ${name}: needs a $description that says when to use it`);
       // A1: semantic tokens point at something
       const refs = aliasesIn(tok.$value);
+      for (const [p, value] of Object.entries(platformValues(tok))) {
+        if (!PLATFORMS.includes(p)) errors.push(`A1 ${name}: platform "${p}" is not one of ${PLATFORMS.join(', ')}`);
+        if (!aliasesIn(value).length) errors.push(`A1 ${name}: the ${p} value is raw; alias a primitive instead`);
+        for (const r of aliasesIn(value)) if (!flat[r]) errors.push(`A1 ${name}: the ${p} value points at {${r}}, which does not exist`);
+      }
       if (refs.length === 0 && !(tok.$type === 'shadow' && Array.isArray(tok.$value) && tok.$value.length === 0) && tok.$type !== 'number') {
         errors.push(`A1 ${name}: semantic token holds a raw value; alias a primitive instead`);
       }
@@ -91,7 +99,7 @@ export function checkTokens(dir) {
         const walk = (n, seen = new Set()) => {
           if (seen.has(n) || !f[n]) return;
           seen.add(n);
-          for (const r of aliasesIn(f[n].$value)) {
+          for (const r of [...aliasesIn(f[n].$value), ...aliasesIn(platformValues(f[n]))]) {
             used.add(r);
             walk(r, seen);
           }
@@ -100,7 +108,9 @@ export function checkTokens(dir) {
       }
     }
   }
-  for (const name of names) if (flat[name].tier === 'primitive' && !used.has(name)) errors.push(`A2 ${name}: no semantic token uses this primitive; delete it or name the token that needs it`);
+  const rampOf = (name) => name.match(/^(color\..+)\.([1-9]|1[0-2])$/)?.[1];
+  const usedRamps = new Set([...used].map(rampOf).filter(Boolean));
+  for (const name of names) if (flat[name].tier === 'primitive' && !used.has(name) && !usedRamps.has(rampOf(name))) errors.push(`A2 ${name}: no semantic token uses this primitive; delete it or name the token that needs it`);
 
   // C1 contrast audit, every context
   for (const sel of combos) {
@@ -120,11 +130,14 @@ export function checkTokens(dir) {
       const min = property === 'text' ? 4.5 : 3;
       let bgs;
       if (role.startsWith('on-')) {
-        bgs = sem.filter((n) => n.startsWith(`color.background.${role.slice(3)}`) && !/disabled/.test(n));
+        const fill = `color.background.${role.slice(3)}`;
+        bgs = sem.filter((n) => (n === fill || n.startsWith(`${fill}.`)) && !/\.(disabled|subtle)(\.|$)/.test(n));
       } else bgs = surfaces;
       for (const bg of bgs) {
         if (!color(fg) || !color(bg)) continue;
-        const ratio = contrast(color(fg), color(bg));
+        // See-through colours are measured on the canvas behind them.
+        const behind = over(color(bg), color('color.background.canvas') ?? '#ffffff');
+        const ratio = contrast(over(color(fg), behind), behind);
         const msg = `C1 [${contextLabel(sel)}] ${fg} on ${bg}: ${ratio.toFixed(2)}:1, needs ${min}:1`;
         if (ratio < min) (/disabled/.test(fg) ? warnings : errors).push(msg);
       }

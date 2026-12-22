@@ -313,6 +313,28 @@
       }
     }
   },
+  "motion": {
+    "duration": {
+      "2": {
+        "$type": "duration",
+        "$value": {
+          "value": 100,
+          "unit": "ms"
+        }
+      }
+    },
+    "easing": {
+      "standard": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.2,
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  },
   "radius": {
     "2": {
       "$type": "dimension",
@@ -327,6 +349,16 @@
         "value": 16,
         "unit": "px"
       }
+    }
+  },
+  "shadow-dark": {
+    "1": {
+      "$type": "shadow",
+      "$value": []
+    },
+    "3": {
+      "$type": "shadow",
+      "$value": []
     }
   },
   "shadow": {

@@ -26,6 +26,7 @@ Values per shipped context, for checking a render. Code uses the name, never the
 | `color.text.on-accent` | color | #fcfcfc | #eeeeee |
 | `elevation.shadow.control` | shadow | none | none |
 | `elevation.shadow.overlay` | shadow | none | none |
+| `motion.control.fade` | transition | 100ms cubic-bezier(0.2, 0, 0, 1) 0ms | 100ms cubic-bezier(0.2, 0, 0, 1) 0ms |
 | `radius.control` | dimension | 8px | 8px |
 | `radius.surface` | dimension | 16px | 16px |
 | `size.control.md` | dimension | 40px | 40px |
@@ -38,3 +39,11 @@ Values per shipped context, for checking a render. Code uses the name, never the
 | `type.body.md` | typography | Inter 15px/1.5 400 | Inter 15px/1.5 400 |
 | `type.label.md` | typography | Inter 15px/1.33 600 | Inter 15px/1.33 600 |
 | `type.title.md` | typography | Inter 22px/1.25 600 | Inter 22px/1.25 600 |
+
+## Different on one platform
+
+The name is the same; the generated code already carries the right value.
+
+| Token | Platform | Value |
+|---|---|---|
+| `size.target.min` | android | 48px |

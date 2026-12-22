@@ -7,6 +7,7 @@ public enum DSDialogTokens {
     public static var containerBorderColor: Color { .dsBorderDefault }
     public static var containerBorderWidth: CGFloat { DSTokens.borderWidthSurface }
     public static var containerRadius: CGFloat { DSTokens.radiusSurface }
+    public static var containerElevation: [DSShadow] { DSShadows.elevationShadowOverlay }
     public static var containerPaddingInline: CGFloat { DSTokens.spaceInsetLg }
     public static var containerPaddingBlock: CGFloat { DSTokens.spaceInsetLg }
     public static var containerMaxWidth: CGFloat { DSTokens.sizeDialogMd }
@@ -16,5 +17,3 @@ public enum DSDialogTokens {
     public static var bodyTypography: Font { .dsBodyMd }
     public static var scrimBackground: Color { .dsOverlayDefault }
 }
-
-// Not emitted on iOS yet: container.elevation (no one-to-one native mapping).

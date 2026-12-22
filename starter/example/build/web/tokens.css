@@ -20,6 +20,7 @@
   --ds-color-text-on-accent: #fcfcfc;
   --ds-elevation-shadow-control: none;
   --ds-elevation-shadow-overlay: none;
+  --ds-motion-control-fade: 100ms cubic-bezier(0.2, 0, 0, 1) 0ms;
   --ds-radius-control: 8px;
   --ds-radius-surface: 16px;
   --ds-size-control-md: 40px;

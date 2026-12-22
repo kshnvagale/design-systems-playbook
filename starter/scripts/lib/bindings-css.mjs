@@ -2,21 +2,32 @@
 // component, every value a token custom property, never a literal. Hand-editing the output is
 // caught by the token drift gate, because build-tokens writes it.
 //
-// Conventions, overridable per spec with "web": { "class", "states", "parts", "base" }:
+// Conventions, overridable per spec with "web": { "class", "states", "parts", "base", "hitArea" }:
 //   root element  .ds-<component>; options as data attributes ([data-variant="primary"])
 //   parts         a part styles the root unless "parts" maps it: ".ds-dialog__title" for a child,
 //                 "::backdrop" for a pseudo-element; a "focus-ring" part maps to the outline
 //   base          layout keywords the bindings cannot carry (display, alignment), never a value
-//   states        hover :hover, focus :focus-visible, pressed :active,
-//                 disabled :disabled and [aria-disabled="true"]
-//   cascade       every selector sits in :where(), so all rules weigh the same and source order
-//                 decides: state rules come after base rules in the states' precedence order,
-//                 and disabled beats hover. Author styles still beat the browser's own.
+//   hitArea       true grows the tap area to the min-hit-area token with an invisible ::after,
+//                 without making the control look bigger (mobile-web.md)
+//   states        hover :hover, focus :focus-visible, pressed :active, disabled :disabled and
+//                 [aria-disabled="true"], loading [aria-busy="true"]. Hover sits behind
+//                 (hover: hover), or it sticks after a tap. Hover and pressed stop on a control
+//                 that is disabled or loading
+//   cascade       every rule weighs the same: the root class twice, everything else about the root
+//                 in :where(). So source order decides, and it follows lib/bindings.mjs. Twice,
+//                 because an app's own `button { color: inherit }` or `:focus-visible { outline }`
+//                 must not replace a component's colours, whatever order the stylesheets load in
+
+import { appliesTo, inOrder, statesOf, INERT_STATES, DROPPED_STATES } from './bindings.mjs';
 
 const STATE_SELECTORS = {
   hover: [':hover'],
   focus: [':focus-visible'],
   pressed: [':active'],
+  selected: ['[aria-selected="true"]', '[aria-pressed="true"]'],
+  invalid: ['[aria-invalid="true"]'],
+  'read-only': ['[readonly]', '[aria-readonly="true"]'],
+  loading: ['[aria-busy="true"]'],
   disabled: [':disabled', '[aria-disabled="true"]'],
 };
 
@@ -40,49 +51,82 @@ function declarations(part, property, token) {
     case 'min-height': return [['min-block-size', v(token)]];
     case 'min-width': return [['min-inline-size', v(token)]];
     case 'max-width': return [['max-inline-size', v(token)]];
+    case 'icon-size': return [['inline-size', v(token)], ['block-size', v(token)]];
     case 'opacity': return [['opacity', v(token)]];
     case 'typography': {
       const base = `--ds-${token.replaceAll('.', '-')}`;
       return [['font-family', `var(${base}-font-family)`], ['font-size', `var(${base}-font-size)`], ['font-weight', `var(${base}-font-weight)`], ['line-height', `var(${base}-line-height)`]];
     }
     case 'min-hit-area':
-      return []; // a layout concern of the parent (spacing around targets), documented, not styled here
+      return []; // drawn by web.hitArea below, else the parent's spacing around the control
+    case 'motion':
+      return []; // needs the part's other bindings; see transitionOf
     default:
       throw new Error(`No CSS mapping for property ${property}`);
   }
 }
 
+// A motion binding eases what the part's own states change, and nothing else. These are fades of
+// colour, shadow and opacity: no movement, so they are the reduced-motion variant already.
+const FADES = ['background', 'color', 'border-color', 'elevation', 'opacity'];
+function transitionOf(spec, bindings, motion) {
+  const target = (part) => spec.web?.parts?.[part] ?? '';
+  const changed = bindings.filter((b) => target(b.part) === target(motion.part) && b.part !== 'focus-ring' && statesOf(b).length && FADES.includes(b.property));
+  const props = [...new Set(changed.flatMap((b) => declarations(b.part, b.property, b.token).map(([p]) => p)))];
+  if (!props.length) throw new Error(`${spec.component} ${motion.part}.motion: no state changes a color, shadow or opacity on this part, so there is nothing to ease`);
+  return [['transition', props.map((p) => `${p} ${v(motion.token)}`).join(', ')]];
+}
+
+const block = (selector, decls) => `${selector} {\n${decls.map(([p, val]) => `  ${p}: ${val};`).join('\n')}\n}\n`;
+const inside = (query, css) => `@media ${query} {\n${css.replace(/^(?=.)/gm, '  ')}}\n`;
+
 export function bindingsCss(spec) {
   const cls = spec.web?.class ?? `ds-${spec.component}`;
-  const states = { ...STATE_SELECTORS, ...(spec.web?.states ?? {}) };
-  // default, then interaction states by precedence, then prop states (disabled) last
-  const rank = (s) => (s.name === 'default' ? -1 : s.trigger === 'prop' ? 1000 : s.precedence ?? 0);
-  const order = [...(spec.states ?? [])].sort((a, b) => rank(a) - rank(b)).map((s) => s.name);
-  if (!order.includes('default')) order.unshift('default');
-  const rules = new Map(); // selector -> [[prop, value]]
-  const ruleOrder = [];
-  const sorted = [...spec.bindings].sort((a, b) => order.indexOf(a.state ?? 'default') - order.indexOf(b.state ?? 'default') || Object.keys(a.when ?? {}).length - Object.keys(b.when ?? {}).length);
-  for (const b of sorted) {
+  const selectors = { ...STATE_SELECTORS, ...(spec.web?.states ?? {}) };
+  const declared = (spec.states ?? []).filter((s) => appliesTo(s, 'web')).map((s) => s.name);
+  const bindings = spec.bindings.filter((b) => appliesTo(b, 'web') && statesOf(b).every((s) => declared.includes(s)));
+  const select = (state) => {
+    if (!selectors[state]) throw new Error(`${spec.component}: no web selector for state ${state}; add one in web.states`);
+    return selectors[state];
+  };
+  const inert = INERT_STATES.filter((s) => declared.includes(s)).flatMap(select);
+  const live = inert.length ? `:not(${inert.join(', ')})` : '';
+  const rootIf = (condition) => `.${cls}.${cls}${condition && `:where(${condition})`}`;
+  const partOf = (part) => {
+    const target = spec.web?.parts?.[part] ?? '';
+    return !target || target.startsWith('::') ? target : ` ${target}`;
+  };
+
+  const rules = new Map(); // key -> { selector, hover, decls }
+  for (const b of inOrder(bindings, spec.states)) {
+    const own = statesOf(b);
     const when = Object.entries(b.when ?? {}).map(([k, val]) => `[data-${k}="${val}"]`).join('');
-    const pseudos = b.state && b.state !== 'default' ? states[b.state] : [''];
-    if (!pseudos) throw new Error(`${spec.component}: no web selector for state ${b.state}`);
-    const target = spec.web?.parts?.[b.part] ?? '';
-    const suffix = target.startsWith('::') ? target : target ? ` :where(${target})` : '';
-    const selector = pseudos.map((p) => `:where(.${cls}${when}${p})${suffix}`).join(',\n');
-    if (!rules.has(selector)) {
-      rules.set(selector, []);
-      ruleOrder.push(selector);
-    }
-    rules.get(selector).push(...declarations(b.part, b.property, b.token));
+    const drops = own.some((s) => DROPPED_STATES.includes(s)) ? live : '';
+    const conditions = own.reduce((acc, s) => acc.flatMap((c) => select(s).map((p) => c + p)), [when]).map((c) => c + drops);
+    const selector = conditions.map((c) => rootIf(c) + partOf(b.part)).join(',\n');
+    const hover = own.includes('hover');
+    const key = `${hover}|${selector}`;
+    if (!rules.has(key)) rules.set(key, { selector, hover, decls: [] });
+    rules.get(key).decls.push(...(b.property === 'motion' ? transitionOf(spec, bindings, b) : declarations(b.part, b.property, b.token)));
   }
+
   let css = `/* Generated from specs/${spec.component}.bindings.json by build-tokens.mjs. Do not edit. */\n`;
-  const base = { 'box-sizing': 'border-box', ...(spec.web?.base ?? {}) };
-  css += `:where(.${cls}) {\n` + Object.entries(base).map(([p, val]) => `  ${p}: ${val};`).join('\n') + '\n}\n';
-  if (order.includes('disabled')) css += `:where(.${cls}:disabled),\n:where(.${cls}[aria-disabled="true"]) {\n  cursor: not-allowed;\n}\n`;
-  for (const sel of ruleOrder) {
-    const decls = rules.get(sel);
+  const hit = spec.web?.hitArea && bindings.find((b) => b.property === 'min-hit-area');
+  if (spec.web?.hitArea && !hit) throw new Error(`${spec.component}: web.hitArea needs a min-hit-area binding`);
+  css += block(rootIf(''), Object.entries({ 'box-sizing': 'border-box', ...(hit ? { position: 'relative' } : {}), ...(spec.web?.base ?? {}) }));
+  if (hit) {
+    const grow = `min(0px, (100% - ${v(hit.token)}) / 2)`;
+    css += block(`${rootIf('')}::after`, [['content', '""'], ['position', 'absolute'], ['inset-inline', grow], ['inset-block', grow]]);
+  }
+  if (declared.includes('disabled')) css += block(select('disabled').map(rootIf).join(',\n'), [['cursor', 'not-allowed']]);
+  // High contrast mode drops fills and shadows, so a filled control with no border loses its shape.
+  // Before the state rules, so a focus ring still replaces this line.
+  for (const part of new Set(bindings.filter((b) => b.property === 'background' && !partOf(b.part).startsWith('::')).map((b) => b.part))) {
+    css += inside('(forced-colors: active)', block(rootIf('') + partOf(part), [['outline', '1px solid'], ['outline-offset', '-1px']]));
+  }
+  for (const { selector, hover, decls } of rules.values()) {
     if (!decls.length) continue;
-    css += `\n${sel} {\n` + decls.map(([p, val]) => `  ${p}: ${val};`).join('\n') + '\n}\n';
+    css += '\n' + (hover ? inside('(hover: hover)', block(selector, decls)) : block(selector, decls));
   }
   return css;
 }

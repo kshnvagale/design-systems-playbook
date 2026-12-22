@@ -5,6 +5,8 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
+export { aliasTarget, aliasesIn, hexOf, rgbOf, alphaOf, over, luminance, contrast } from './color.mjs';
+
 const ALIAS = /^\{([^}]+)\}$/;
 
 export function readJson(path) {
@@ -148,6 +150,20 @@ export function contextsOf(dir, { shipped = false } = {}) {
   return { manifest: { modifiers }, combos };
 }
 
+// The tokens one platform gets. A token keeps one name everywhere; where the value has to differ
+// (naming.md, `size.target.min`: 44pt on iOS, 48dp on Android) it says so in
+// $extensions["org.design-systems-playbook"].platforms: { "android": "{size.48}" }.
+export const PLATFORMS = ['web', 'ios', 'android'];
+export function platformValues(token) {
+  return token.$extensions?.[EXT]?.platforms ?? {};
+}
+export function flatFor(flat, platform) {
+  return Object.fromEntries(Object.entries(flat).map(([name, tok]) => {
+    const own = platformValues(tok)[platform];
+    return [name, own === undefined ? tok : { ...tok, $value: own }];
+  }));
+}
+
 export function contextLabel(sel) {
   return Object.values(sel).join('-') || 'default';
 }
@@ -172,55 +188,7 @@ export function resolveValue(flat, value, seen = []) {
   return value;
 }
 
-export function aliasTarget(value) {
-  const m = typeof value === 'string' && value.match(ALIAS);
-  return m ? m[1] : null;
-}
-
-export function aliasesIn(value, acc = []) {
-  const t = aliasTarget(value);
-  if (t) acc.push(t);
-  else if (value && typeof value === 'object') for (const v of Object.values(value)) aliasesIn(v, acc);
-  return acc;
-}
-
 // ---- value helpers ---------------------------------------------------------
-
-export function hexOf(color) {
-  if (typeof color === 'string') return normalizeHex(color);
-  if (color?.hex) return normalizeHex(color.hex);
-  if (color?.colorSpace === 'srgb' && Array.isArray(color.components)) {
-    const [r, g, b] = color.components.map((c) => Math.round(Math.min(1, Math.max(0, c)) * 255));
-    return '#' + [r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('');
-  }
-  throw new Error(`Unsupported color value ${JSON.stringify(color)} (use sRGB components or hex)`);
-}
-
-function normalizeHex(h) {
-  let s = h.trim().toLowerCase();
-  if (/^#[0-9a-f]{3}$/.test(s)) s = '#' + [...s.slice(1)].map((c) => c + c).join('');
-  if (!/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(s)) throw new Error(`Bad hex color ${h}`);
-  return s;
-}
-
-export function rgbOf(color) {
-  const h = hexOf(color);
-  return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-}
-
-// WCAG 2.x relative luminance and contrast ratio.
-export function luminance(color) {
-  const [r, g, b] = rgbOf(color).map((v) => {
-    const c = v / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-export function contrast(a, b) {
-  const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (l1 + 0.05) / (l2 + 0.05);
-}
 
 export function px(dim) {
   if (typeof dim === 'number') return dim;

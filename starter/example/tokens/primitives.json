@@ -81,6 +81,12 @@
         "unit": "px"
       }
     },
+    "48": {
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      }
+    },
     "512": {
       "$value": {
         "value": 512,

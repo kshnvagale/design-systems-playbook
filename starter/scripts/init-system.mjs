@@ -38,6 +38,12 @@ const plan = new Map(); // target path -> { from } or { text }
 for (const t of TOOLS) for (const f of walk(join(starter, t))) plan.set(relative(starter, f), { from: f });
 plan.delete('scripts/init-system.mjs');
 for (const s of SYSTEM) for (const f of walk(join(starter, 'example', s))) plan.set(relative(join(starter, 'example'), f), { from: f });
+// The example's React Button waits for the Core gate, so its page starts as plain HTML.
+for (const f of [...plan.keys()].filter((f) => /^preview\/.*\.tsx$/.test(f))) {
+  plan.delete(f);
+  const script = `specs/${f.slice('preview/'.length, -'.tsx'.length)}.keyboard.json`;
+  plan.set(script, { text: readFileSync(plan.get(script).from, 'utf8').replaceAll(f, f.replace(/tsx$/, 'html')) });
+}
 
 const template = (f) => readFileSync(join(starter, 'templates', f), 'utf8').replaceAll('{{NAME}}', name).replaceAll('{{PACKAGE}}', pkg);
 plan.set('CLAUDE.md', { text: template('CLAUDE.template.md') });
@@ -45,6 +51,8 @@ plan.set('PROGRESS.md', { text: template('PROGRESS.md') });
 plan.set('eslint.config.js', { text: template('eslint.config.js') });
 plan.set('.github/workflows/verify.yml', { text: template('verify.yml') });
 plan.set('src/components/.gitkeep', { text: '' });
+plan.set('tsconfig.json', { text: template('tsconfig.json') });
+plan.set('src/env.d.ts', { text: template('env.d.ts') });
 
 const registry = JSON.parse(readFileSync(join(starter, 'example/registry/registry.json'), 'utf8').replaceAll('@brand/ui', pkg));
 Object.assign(registry.system, { name, skill, platforms, ...(androidPackage ? { androidPackage } : {}) });
@@ -70,12 +78,13 @@ plan.set('package.json', {
       'skill:check': 'node scripts/generate-skill.mjs . --repo --check',
       gates: 'node scripts/check-tokens.mjs . && node scripts/check-bindings.mjs . && node scripts/check-brands.mjs . && node scripts/check-registry.mjs . && node scripts/check-layers.mjs registry/registry.json src/components',
       'progress:check': 'node scripts/check-progress.mjs .',
+      typecheck: 'tsc',
       lint: 'eslint --no-error-on-unmatched-pattern src',
       a11y: 'node a11y/check-a11y.mjs .',
-      verify: 'npm run foundations:check && npm run tokens:check && npm run skill:check && npm run gates && npm run progress:check && npm run lint',
+      verify: 'npm run foundations:check && npm run tokens:check && npm run skill:check && npm run gates && npm run progress:check && npm run typecheck && npm run lint',
       mcp: 'node mcp/server.mjs .',
     },
-    devDependencies: { ...base.devDependencies, typescript: '^5.9.0', 'typescript-eslint': '^8.46.0' },
+    devDependencies: { ...base.devDependencies, 'typescript-eslint': '^8.46.0' },
   }, null, 2) + '\n',
 });
 

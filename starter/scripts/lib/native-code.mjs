@@ -8,11 +8,16 @@
 //                 function of the component's options and state, every case resolved at build
 //                 time to a semantic token accessor, never a literal.
 //
-// Native shadows are not emitted yet: a CSS blur has no one-to-one native elevation. Elevation
-// bindings are listed in a comment in each generated file so they are not silently dropped.
+//   Shadows:      a list of layers. A layer whose colour differs by theme is a themed colour like any
+//                 other; layers are matched across themes by their geometry.
+//   Motion:       a transition is a SwiftUI Animation and a DsTransition (Compose easing and
+//                 milliseconds). Pass nothing instead when the user asks for reduced motion.
+//
+// A property with no native form is listed in a comment in the generated file, never dropped
+// silently.
 
-import { resolve, px, aliasesIn } from './tokens.mjs';
-import { lookup } from '../check-bindings.mjs';
+import { resolve, px, hexOf, aliasesIn } from './tokens.mjs';
+import { lookup, optionCombos, stateSets, setName, appliesTo } from './bindings.mjs';
 
 const EXT = 'org.design-systems-playbook';
 const pascal = (s) => s.split(/[-.]/).map((w) => w[0].toUpperCase() + w.slice(1)).join('');
@@ -78,111 +83,220 @@ export function kotlinTypography(flat) {
   return f + '}\n\n' + s;
 }
 
-// ---- bindings -----------------------------------------------------------------------------
+// ---- shadows and motion -------------------------------------------------------------------
 
-function optionCombos(options) {
-  let out = [{}];
-  for (const [opt, spec] of Object.entries(options ?? {})) out = out.flatMap((c) => spec.values.map((v) => ({ ...c, [opt]: v })));
-  return out;
-}
+const ofType = (flat, ...types) => Object.keys(flat).filter((n) => flat[n].tier === 'semantic' && types.includes(flat[n].$type)).sort();
+const ms = (d) => (typeof d === 'object' ? (d.unit === 's' ? d.value * 1000 : d.value) : parseFloat(d) * (/[^m]s$/.test(d) ? 1000 : 1));
 
-function shape(spec, platform) {
-  const states = (spec.states ?? [{ name: 'default' }]).filter((s) => !s.platforms || s.platforms.includes(platform)).map((s) => s.name);
-  const options = Object.entries(spec.options ?? {}).filter(([, o]) => o.values.length);
-  const pairs = [];
-  for (const b of spec.bindings ?? []) if (!pairs.some((p) => p.part === b.part && p.property === b.property)) pairs.push({ part: b.part, property: b.property });
-  return { states, options, pairs };
-}
-
-function cases(spec, flat, part, property, states) {
-  const out = [];
-  for (const combo of optionCombos(spec.options)) for (const state of states) {
-    const b = lookup(spec.bindings, part, property, combo, state);
-    out.push({ combo, state, token: b?.token ?? null, type: b ? flat[b.token]?.$type : null });
+// { token: [{ x, y, blur, spread, inset, name, colors: { theme: hex } }] }. `name` is the themed
+// colour each platform gets for the layer. A theme that has no such layer gets a clear one.
+export function shadowLayers(flats) {
+  const themes = Object.keys(flats);
+  const out = {};
+  for (const token of ofType(flats[themes[0]], 'shadow')) {
+    const layers = [];
+    for (const theme of themes) {
+      const free = [...layers];
+      for (const s of [resolve(flats[theme], token)].flat()) {
+        const geo = { x: px(s.offsetX), y: px(s.offsetY), blur: px(s.blur), spread: px(s.spread ?? 0), inset: s.inset === true };
+        const known = free.findIndex((l) => Object.keys(geo).every((k) => l[k] === geo[k]));
+        let layer = known < 0 ? null : free.splice(known, 1)[0];
+        if (!layer) {
+          layer = { ...geo, name: `color.${token}.${layers.length + 1}`, colors: Object.fromEntries(themes.map((t) => [t, '#00000000'])) };
+          layers.push(layer);
+        }
+        layer.colors[theme] = hexOf(s.color);
+      }
+    }
+    out[token] = layers;
   }
   return out;
 }
 
-const NATIVE_TYPES = ['color', 'dimension', 'typography'];
+const swiftColor = (name) => `.ds${pascal(name.replace(/^color\./, ''))}`;
+const kotlinColor = (name) => `colors.${camel(name.replace(/^color\./, '').split('.'))}`;
+const float = (n) => `${+Number(n).toFixed(4)}f`;
+
+export function swiftShadows(flat, shadows) {
+  if (!Object.keys(shadows).length) return '';
+  let s = '/// One layer of a shadow token. `blur` is the CSS blur: SwiftUI takes half of it as a radius.\n';
+  s += 'public struct DSShadow: Sendable {\n    public let color: Color\n    public let x, y, blur, spread: CGFloat\n    public let inset: Bool\n}\n\npublic enum DSShadows {\n';
+  for (const [token, layers] of Object.entries(shadows)) {
+    s += `    /// ${flat[token].$description ?? token}\n    public static var ${camel(token.split('.'))}: [DSShadow] {\n`;
+    s += layers.length ? `        [\n${layers.map((l) => `            DSShadow(color: ${swiftColor(l.name)}, x: ${l.x}, y: ${l.y}, blur: ${l.blur}, spread: ${l.spread}, inset: ${l.inset}),\n`).join('')}        ]\n` : '        []\n';
+    s += '    }\n';
+  }
+  return s + '}\n';
+}
+
+export function kotlinShadows(flat, shadows) {
+  if (!Object.keys(shadows).length) return '';
+  let s = '/** One layer of a shadow token, for Modifier.dropShadow, or innerShadow when [inset]. */\n';
+  s += '@Immutable\ndata class DsShadow(val color: Color, val x: Dp, val y: Dp, val blur: Dp, val spread: Dp, val inset: Boolean)\n\nobject DsShadows {\n';
+  for (const [token, layers] of Object.entries(shadows)) {
+    s += `    /** ${flat[token].$description ?? token} */\n`;
+    const list = layers.map((l) => `        DsShadow(${kotlinColor(l.name)}, x = ${l.x}.dp, y = ${l.y}.dp, blur = ${l.blur}.dp, spread = ${l.spread}.dp, inset = ${l.inset}),\n`).join('');
+    s += `    fun ${camel(token.split('.'))}(${list ? '' : '@Suppress("UNUSED_PARAMETER") '}colors: DsColors): List<DsShadow> = ${list ? `listOf(\n${list}    )` : 'emptyList()'}\n`;
+  }
+  return s + '}\n';
+}
+
+// Members of DSTokens / DsMotion for every number, duration, easing and transition token.
+export function swiftMotion(flat) {
+  const line = (name, type, value) => `    public static let ${camel(name.split('.'))}: ${type} = ${value}\n`;
+  return ofType(flat, 'number', 'duration', 'cubicBezier', 'transition').map((name) => {
+    const v = resolve(flat, name);
+    switch (flat[name].$type) {
+      case 'number': return line(name, 'Double', v);
+      case 'duration': return line(name, 'TimeInterval', ms(v) / 1000);
+      case 'cubicBezier': return line(name, 'UnitCurve', `.bezier(startControlPoint: UnitPoint(x: ${v[0]}, y: ${v[1]}), endControlPoint: UnitPoint(x: ${v[2]}, y: ${v[3]}))`);
+      default: return line(name, 'Animation', `.timingCurve(${v.timingFunction.join(', ')}, duration: ${ms(v.duration) / 1000})${ms(v.delay ?? '0ms') ? `.delay(${ms(v.delay) / 1000})` : ''}`);
+    }
+  }).join('');
+}
+
+export function kotlinMotion(flat) {
+  const numbers = ofType(flat, 'number');
+  const motion = ofType(flat, 'duration', 'cubicBezier', 'transition');
+  let s = '';
+  if (numbers.length) s += `object DsNumbers {\n${numbers.map((n) => `    const val ${camel(n.split('.'))}: Float = ${float(resolve(flat, n))}\n`).join('')}}\n\n`;
+  if (!motion.length) return s;
+  s += '/** A motion token: `animateColorAsState(color, m.spec())`. */\n@Immutable\ndata class DsTransition(val durationMillis: Int, val delayMillis: Int, val easing: Easing) {\n';
+  s += '    fun <T> spec(): TweenSpec<T> = tween(durationMillis, delayMillis, easing)\n}\n\nobject DsMotion {\n';
+  for (const name of motion) {
+    const v = resolve(flat, name);
+    const curve = (c) => `CubicBezierEasing(${c.map(float).join(', ')})`;
+    const [type, value] = {
+      duration: () => ['Int', Math.round(ms(v))],
+      cubicBezier: () => ['Easing', curve(v)],
+      transition: () => ['DsTransition', `DsTransition(${Math.round(ms(v.duration))}, ${Math.round(ms(v.delay ?? '0ms'))}, ${curve(v.timingFunction)})`],
+    }[flat[name].$type]();
+    s += `    val ${camel(name.split('.'))}: ${type} = ${value}\n`;
+  }
+  return s + '}\n';
+}
+
+// ---- bindings -----------------------------------------------------------------------------
+
+const SWIFT = {
+  color: ['Color', swiftColor],
+  dimension: ['CGFloat', (t) => `DSTokens.${camel(t.split('.'))}`],
+  typography: ['Font', (t) => `.ds${pascal(t.split('.').slice(1).join('-'))}`],
+  shadow: ['[DSShadow]', (t) => `DSShadows.${camel(t.split('.'))}`],
+  number: ['Double', (t) => `DSTokens.${camel(t.split('.'))}`],
+  duration: ['TimeInterval', (t) => `DSTokens.${camel(t.split('.'))}`],
+  transition: ['Animation', (t) => `DSTokens.${camel(t.split('.'))}`],
+};
+const KOTLIN = {
+  color: ['Color', kotlinColor],
+  dimension: ['Dp', (t) => `DsDimens.${camel(t.split('.'))}`],
+  typography: ['TextStyle', (t) => `DsTypography.${camel(t.split('.').slice(1))}`],
+  shadow: ['List<DsShadow>', (t) => `DsShadows.${camel(t.split('.'))}(colors)`],
+  number: ['Float', (t) => `DsNumbers.${camel(t.split('.'))}`],
+  duration: ['Int', (t) => `DsMotion.${camel(t.split('.'))}`],
+  transition: ['DsTransition', (t) => `DsMotion.${camel(t.split('.'))}`],
+};
+
+// Everything both languages need about a spec on one platform: its options and states, and per
+// part x property the token for every combination.
+function shape(spec, platform, flat) {
+  const options = Object.entries(spec.options ?? {}).filter(([, o]) => o.values.length);
+  const sets = stateSets(spec, platform);
+  const dims = [...options.map(([name, o]) => ({ name, values: o.values })), ...(sets.length > 1 ? [{ name: 'state', values: sets.map(setName) }] : [])];
+  const bindings = (spec.bindings ?? []).filter((b) => appliesTo(b, platform));
+  const pairs = [...new Set(bindings.map((b) => `${b.part}|${b.property}`))].map((key) => {
+    const [part, property] = key.split('|');
+    const cells = optionCombos(Object.fromEntries(options)).flatMap((combo) => sets.map((set) => ({
+      at: { ...combo, state: setName(set) },
+      token: lookup(bindings, part, property, combo, set, { states: spec.states, platform })?.token ?? null,
+    })));
+    const token = cells.find((c) => c.token)?.token;
+    return { part, property, cells, type: flat[token]?.$type };
+  });
+  return { options, dims, pairs };
+}
+
+// The smallest decision that picks the token: a dimension that changes nothing is skipped, and
+// values with the same answer share a branch. Returns a token (or null), or { dim, branches }.
+function decide(cells, dims) {
+  if (cells.every((c) => c.token === cells[0].token)) return cells[0].token;
+  const [dim, ...rest] = dims;
+  const branches = [];
+  for (const value of dim.values) {
+    const next = decide(cells.filter((c) => c.at[dim.name] === value), rest);
+    const same = branches.find((b) => JSON.stringify(b.next) === JSON.stringify(next));
+    same ? same.values.push(value) : branches.push({ values: [value], next });
+  }
+  return branches.length === 1 ? branches[0].next : { dim: dim.name, branches };
+}
+
+const swiftCase = (v) => (v === 'default' ? '`default`' : camel([v]));
 
 export function swiftBindings(spec, flat) {
   const C = pascal(spec.component);
-  const { states, options, pairs } = shape(spec, 'ios');
+  const { options, dims, pairs } = shape(spec, 'ios', flat);
+  const states = dims.find((d) => d.name === 'state')?.values;
   let s = `// Generated from specs/${spec.component}.bindings.json by build-tokens.mjs. Do not edit.\nimport SwiftUI\n\n`;
-  for (const [opt, o] of options) s += `public enum DS${C}${pascal(opt)}: String, CaseIterable, Sendable {\n${o.values.map((v) => `    case ${camel([v])}`).join('\n')}\n}\n\n`;
-  if (states.length > 1) s += `public enum DS${C}State: CaseIterable, Sendable {\n${states.map((st) => `    case ${st === 'default' ? '`default`' : camel([st])}`).join('\n')}\n}\n\n`;
-  const params = [...options.map(([opt]) => `${camel([opt])}: DS${C}${pascal(opt)}`), ...(states.length > 1 ? [`state: DS${C}State`] : [])];
+  for (const [opt, o] of options) s += `public enum DS${C}${pascal(opt)}: String, CaseIterable, Sendable {\n${o.values.map((v) => `    case ${swiftCase(v)}`).join('\n')}\n}\n\n`;
+  if (states) s += `public enum DS${C}State: CaseIterable, Sendable {\n${states.map((v) => `    case ${swiftCase(v)}`).join('\n')}\n}\n\n`;
+  const params = dims.map((d) => `${camel([d.name])}: DS${C}${pascal(d.name)}`).join(', ');
   const skipped = [];
   s += `public enum DS${C}Tokens {\n`;
-  for (const { part, property } of pairs) {
-    const all = cases(spec, flat, part, property, states).filter((c) => c.token);
-    const type = all[0]?.type;
-    if (!NATIVE_TYPES.includes(type)) {
+  for (const { part, property, cells, type } of pairs) {
+    if (!SWIFT[type]) {
       skipped.push(`${part}.${property}`);
       continue;
     }
-    const swiftType = { color: 'Color', dimension: 'CGFloat', typography: 'Font' }[type];
-    const expr = (t) => type === 'color' ? `.ds${pascal(t.replace(/^color\./, ''))}`
-      : type === 'typography' ? `.ds${pascal(t.split('.').slice(1).join('-'))}`
-      : `DSTokens.${camel(t.split('.'))}`;
+    const [swiftType, expr] = SWIFT[type];
+    const value = (t) => (t ? expr(t) : 'nil');
+    const write = (node, pad) => {
+      if (node === null || typeof node === 'string') return `${pad}return ${value(node)}\n`;
+      return `${pad}switch ${camel([node.dim])} {\n${node.branches.map((b) => {
+        const head = `${pad}case ${b.values.map((v) => `.${v === 'default' ? v : camel([v])}`).join(', ')}:`;
+        return typeof b.next === 'object' && b.next ? `${head}\n${write(b.next, pad + '    ')}` : `${head} return ${value(b.next)}\n`;
+      }).join('')}${pad}}\n`;
+    };
+    const ret = cells.every((c) => c.token) ? swiftType : `${swiftType}?`;
     const fn = camel([part, property]);
-    const total = optionCombos(spec.options).length * states.length;
-    const optional = all.length < total;
-    const ret = optional ? `${swiftType}?` : swiftType;
-    if (!params.length) {
-      s += `    public static var ${fn}: ${ret} { ${expr(all[0].token)} }\n`;
-      continue;
-    }
-    const keyOf = (c) => [...options.map(([opt]) => `.${camel([c.combo[opt]])}`), ...(states.length > 1 ? [`.${c.state === 'default' ? 'default' : camel([c.state])}`] : [])];
-    const subject = [...options.map(([opt]) => camel([opt])), ...(states.length > 1 ? ['state'] : [])];
-    const tuple = (xs) => (xs.length === 1 ? xs[0] : `(${xs.join(', ')})`);
-    s += `    public static func ${fn}(${params.join(', ')}) -> ${ret} {\n        switch ${tuple(subject)} {\n`;
-    for (const c of all) s += `        case ${tuple(keyOf(c))}: return ${expr(c.token)}\n`;
-    if (optional) s += '        default: return nil\n';
-    s += '        }\n    }\n';
+    const tree = decide(cells, dims);
+    if (!dims.length) s += `    public static var ${fn}: ${ret} { ${value(tree)} }\n`;
+    else if (typeof tree === 'string') s += `    public static func ${fn}(${params}) -> ${ret} { ${value(tree)} }\n`;
+    else s += `    public static func ${fn}(${params}) -> ${ret} {\n${write(tree, '        ')}    }\n`;
   }
   s += '}\n';
-  if (skipped.length) s += `\n// Not emitted on iOS yet: ${skipped.join(', ')} (no one-to-one native mapping).\n`;
+  if (skipped.length) s += `\n// Not emitted on iOS: ${skipped.join(', ')} (no native form for its $type).\n`;
   return s;
 }
 
 export function kotlinBindings(spec, flat, pkg) {
   const C = pascal(spec.component);
-  const { states, options, pairs } = shape(spec, 'android');
-  let s = `// Generated from specs/${spec.component}.bindings.json by build-tokens.mjs. Do not edit.\npackage ${pkg}\n\n`;
-  s += 'import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.text.TextStyle\nimport androidx.compose.ui.unit.Dp\n\n';
-  for (const [opt, o] of options) s += `enum class Ds${C}${pascal(opt)} { ${o.values.map((v) => pascal(v)).join(', ')} }\n\n`;
-  if (states.length > 1) s += `enum class Ds${C}State { ${states.map((st) => pascal(st)).join(', ')} }\n\n`;
-  const params = [...options.map(([opt]) => `${camel([opt])}: Ds${C}${pascal(opt)}`), ...(states.length > 1 ? [`state: Ds${C}State`] : [])];
+  const { options, dims, pairs } = shape(spec, 'android', flat);
+  const states = dims.find((d) => d.name === 'state')?.values;
+  let s = `// Generated from specs/${spec.component}.bindings.json by build-tokens.mjs. Do not edit.\n`;
+  s += '// Every function takes the same options, so a component can pass what it has; some ignore a few.\n@file:Suppress("UNUSED_PARAMETER")\n\n';
+  s += `package ${pkg}\n\nimport androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.text.TextStyle\nimport androidx.compose.ui.unit.Dp\n\n`;
+  for (const [opt, o] of options) s += `enum class Ds${C}${pascal(opt)} { ${o.values.map(pascal).join(', ')} }\n\n`;
+  if (states) s += `enum class Ds${C}State { ${states.map(pascal).join(', ')} }\n\n`;
+  const params = dims.map((d) => `${camel([d.name])}: Ds${C}${pascal(d.name)}`);
   const skipped = [];
   s += `object Ds${C}Tokens {\n`;
-  for (const { part, property } of pairs) {
-    const all = cases(spec, flat, part, property, states).filter((c) => c.token);
-    const type = all[0]?.type;
-    if (!NATIVE_TYPES.includes(type)) {
+  for (const { part, property, cells, type } of pairs) {
+    if (!KOTLIN[type]) {
       skipped.push(`${part}.${property}`);
       continue;
     }
-    const kType = { color: 'Color', dimension: 'Dp', typography: 'TextStyle' }[type];
-    const expr = (t) => type === 'color' ? `colors.${camel(t.replace(/^color\./, '').split('.'))}`
-      : type === 'typography' ? `DsTypography.${camel(t.split('.').slice(1))}`
-      : `DsDimens.${camel(t.split('.'))}`;
+    const [kotlinType, expr] = KOTLIN[type];
+    const write = (node, pad) => {
+      if (node === null || typeof node === 'string') return node ? expr(node) : 'null';
+      return `when (${camel([node.dim])}) {\n${node.branches.map((b) => `${pad}    ${b.values.map((v) => `Ds${C}${pascal(node.dim)}.${pascal(v)}`).join(', ')} -> ${write(b.next, pad + '    ')}\n`).join('')}${pad}}`;
+    };
+    const ret = cells.every((c) => c.token) ? kotlinType : `${kotlinType}?`;
     const fn = camel([part, property]);
-    const total = optionCombos(spec.options).length * states.length;
-    const optional = all.length < total;
-    const ret = optional ? `${kType}?` : kType;
-    const fnParams = [...(type === 'color' ? ['colors: DsColors'] : []), ...params];
-    const cond = (c) => [...options.map(([opt]) => `${camel([opt])} == Ds${C}${pascal(opt)}.${pascal(c.combo[opt])}`), ...(states.length > 1 ? [`state == Ds${C}State.${pascal(c.state)}`] : [])].join(' && ');
-    if (!params.length) {
-      s += type === 'color' ? `    fun ${fn}(colors: DsColors): ${ret} = ${expr(all[0].token)}\n` : `    val ${fn}: ${ret} get() = ${expr(all[0].token)}\n`;
-      continue;
-    }
-    s += `    fun ${fn}(${fnParams.join(', ')}): ${ret} = when {\n`;
-    for (const c of all) s += `        ${cond(c)} -> ${expr(c.token)}\n`;
-    s += optional ? '        else -> null\n' : `        else -> error("${spec.component}.${fn}: no binding")\n`;
-    s += '    }\n';
+    const all = [...(['color', 'shadow'].includes(type) ? ['colors: DsColors'] : []), ...params];
+    const body = write(decide(cells, dims), '    ');
+    s += all.length ? `    fun ${fn}(${all.join(', ')}): ${ret} = ${body}\n` : `    val ${fn}: ${ret} get() = ${body}\n`;
   }
   s += '}\n';
-  if (skipped.length) s += `\n// Not emitted on Android yet: ${skipped.join(', ')} (no one-to-one native mapping).\n`;
+  if (skipped.length) s += `\n// Not emitted on Android: ${skipped.join(', ')} (no native form for its $type).\n`;
   return s;
 }

@@ -1,59 +1,76 @@
 /* Generated from specs/button.bindings.json by build-tokens.mjs. Do not edit. */
-:where(.ds-button) {
+.ds-button.ds-button {
   box-sizing: border-box;
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
 }
-:where(.ds-button:disabled),
-:where(.ds-button[aria-disabled="true"]) {
+.ds-button.ds-button::after {
+  content: "";
+  position: absolute;
+  inset-inline: min(0px, (100% - var(--ds-size-target-min)) / 2);
+  inset-block: min(0px, (100% - var(--ds-size-target-min)) / 2);
+}
+.ds-button.ds-button:where(:disabled),
+.ds-button.ds-button:where([aria-disabled="true"]) {
   cursor: not-allowed;
 }
+@media (forced-colors: active) {
+  .ds-button.ds-button {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
+}
 
-:where(.ds-button) {
+.ds-button.ds-button {
   border-radius: var(--ds-radius-control);
   border-width: var(--ds-border-width-control);
   border-style: solid;
   box-shadow: var(--ds-elevation-shadow-control);
+  transition: background-color var(--ds-motion-control-fade), color var(--ds-motion-control-fade);
 }
 
-:where(.ds-button[data-variant="primary"]) {
+.ds-button.ds-button:where([data-variant="primary"]) {
   background-color: var(--ds-color-background-accent);
   color: var(--ds-color-text-on-accent);
   border-color: var(--ds-color-border-accent);
 }
 
-:where(.ds-button[data-size="md"]) {
+.ds-button.ds-button:where([data-size="md"]) {
   font-family: var(--ds-type-label-md-font-family);
   font-size: var(--ds-type-label-md-font-size);
   font-weight: var(--ds-type-label-md-font-weight);
   line-height: var(--ds-type-label-md-line-height);
   padding-inline: var(--ds-space-inset-md);
+  padding-block: var(--ds-space-inset-sm);
   min-block-size: var(--ds-size-control-md);
 }
 
-:where(.ds-button[data-variant="primary"]:hover) {
-  background-color: var(--ds-color-background-accent-hover);
+@media (hover: hover) {
+  .ds-button.ds-button:where([data-variant="primary"]:hover:not(:disabled, [aria-disabled="true"])) {
+    background-color: var(--ds-color-background-accent-hover);
+  }
 }
 
-:where(.ds-button:focus-visible) {
+.ds-button.ds-button:where(:focus-visible) {
   outline-color: var(--ds-color-border-focus);
   outline-width: var(--ds-border-width-focus);
   outline-style: solid;
   outline-offset: 2px;
 }
 
-:where(.ds-button[data-variant="primary"]:focus-visible) {
+.ds-button.ds-button:where([data-variant="primary"]:focus-visible) {
   background-color: var(--ds-color-background-accent);
 }
 
-:where(.ds-button[data-variant="primary"]:active) {
+.ds-button.ds-button:where([data-variant="primary"]:active:not(:disabled, [aria-disabled="true"])) {
   background-color: var(--ds-color-background-accent-pressed);
 }
 
-:where(.ds-button:disabled),
-:where(.ds-button[aria-disabled="true"]) {
+.ds-button.ds-button:where(:disabled),
+.ds-button.ds-button:where([aria-disabled="true"]) {
   background-color: var(--ds-color-background-disabled);
   color: var(--ds-color-text-disabled);
 }
