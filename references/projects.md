@@ -98,6 +98,38 @@ Finishing
 - If iOS cannot be built here, say so and leave the pull request in draft.
 ```
 
+### Updating the playbook later
+
+The repo holds two copies: the playbook in `.claude/skills/`, and the tools the setup command
+copied to the root. Update both in one pull request, before new token or component work starts.
+Do not rerun the setup command; it refuses, because the files exist.
+
+1. Replace the skill folder with the latest version, and write the new version in the commit
+   message:
+   ```bash
+   rm -rf .claude/skills/design-systems-playbook
+   git clone --depth 1 https://github.com/kshnvagale/design-systems-playbook .claude/skills/design-systems-playbook
+   git -C .claude/skills/design-systems-playbook rev-parse --short HEAD   # the version
+   rm -rf .claude/skills/design-systems-playbook/.git
+   ```
+2. See what changed in the starter:
+   ```bash
+   git add -A .claude/skills/design-systems-playbook
+   git diff --cached -- .claude/skills/design-systems-playbook/starter
+   ```
+3. Carry those changes to the root:
+   - **Tools** (`scripts/`, `a11y/`, `mcp/`, `schemas/`, `eslint-plugin/`, `codemods/`,
+     `coverage/`): copy each changed file over the root copy, except `init-system.mjs`. If your
+     team edited the root copy, such as the ramp tables in `generate-foundations.mjs`, apply the
+     change by hand and keep the edit.
+   - **`templates/verify.yml`**: the same, to `.github/workflows/verify.yml`.
+   - **`package.json`**: install the changed dependency versions with `npm i -D`. Keep your
+     scripts.
+   - **`example/`**: never copy it over your tokens, specs or registry. Read the change and
+     apply it only if it fixes something you still use from the example.
+4. Run `npm run tokens:build`, `npm run verify` and `npm run a11y`, and commit the result.
+5. If "Project instructions to paste" changed, paste the new block into Project settings.
+
 ---
 
 ## Who is the orchestrator

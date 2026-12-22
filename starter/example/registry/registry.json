@@ -12,7 +12,7 @@
     {
       "id": "button",
       "layer": "atom",
-      "status": "stable",
+      "status": "beta",
       "purpose": "Triggers an action that changes state. Not for navigation.",
       "when": [
         "Submitting, confirming or applying a change",
@@ -59,26 +59,7 @@
           "android": "Role.Button"
         },
         "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
-        "tested": [
-          {
-            "at": "keyboard",
-            "with": "Chrome 131",
-            "date": "2026-12-01",
-            "result": "pass"
-          },
-          {
-            "at": "NVDA",
-            "with": "Firefox 133",
-            "date": "2026-12-01",
-            "result": "pass"
-          },
-          {
-            "at": "VoiceOver iOS",
-            "with": "Safari iOS 19",
-            "date": "2026-12-01",
-            "result": "pass"
-          }
-        ]
+        "tested": []
       },
       "platforms": {
         "web": {
