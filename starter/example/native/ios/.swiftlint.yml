@@ -1,0 +1,35 @@
+# SwiftLint floor for code that uses the design system (native-build.md, "Lint second").
+# Regex cannot see types; structural rules (a control with no system style, two primary
+# buttons) belong in a SwiftSyntax checker. Each rule has a line in LintFixtures/Violations.swift
+# that must fire and one in LintFixtures/Clean.swift that must not (verify-mac.sh checks both).
+only_rules:
+  - custom_rules
+excluded:
+  - Sources/DSComponents
+  - Tests
+custom_rules:
+  ds_raw_color:
+    name: "Raw colour"
+    regex: '(\bColor\((red|white|hue|\.sRGB|hex)\s*:)|(\bUIColor\((red|white|hue)\s*:)|(#colorLiteral)|(\bColor\(\s*"#)'
+    message: "Use a semantic colour (.dsTextDefault). If no token fits, report a gap."
+    severity: error
+  ds_system_color:
+    name: "System palette colour"
+    regex: '\.(foregroundStyle|foregroundColor|background|tint|fill|stroke)\(\s*(Color)?\.(red|blue|green|orange|yellow|pink|purple|gray|black|white|primary|secondary|accentColor)\b'
+    message: "System colours bypass the brand. Use a semantic colour (.dsTextDefault)."
+    severity: error
+  ds_raw_padding:
+    name: "Raw spacing"
+    regex: '\.padding\(\s*(\.[a-zA-Z]+\s*,\s*)?[0-9]+(\.[0-9]+)?\s*\)'
+    message: "Use a spacing token (DSTokens.spaceInsetMd)."
+    severity: error
+  ds_fixed_font:
+    name: "Fixed font size"
+    regex: '\.font\(\s*\.system\(\s*size\s*:|Font\.system\(\s*size\s*:|\.custom\([^)]*size\s*:\s*[0-9]+\s*\)'
+    message: "Fixed sizes ignore Dynamic Type. Use a type role (.dsBodyMd)."
+    severity: error
+  ds_raw_radius:
+    name: "Raw corner radius"
+    regex: 'cornerRadius\s*:?\s*\(?\s*[0-9]+'
+    message: "Use a radius token (DSTokens.radiusControl)."
+    severity: error

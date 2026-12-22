@@ -17,7 +17,7 @@ npm run mcp       # the example's MCP server on stdio
 | Tool | Command | Reference it implements |
 |---|---|---|
 | Foundations generator | `node scripts/generate-foundations.mjs <dir> [--check]` | `rebrand.md` rule 4, `foundations-playground.md`. Each `tokens/brands/<name>.params.json` (seed colour, neutral tint, typeface, base size and ratio, radius, border, shadow) becomes `tokens/brands/<name>.json`: OKLCH ramps for light and dark, text-on-fill colours picked by a contrast check, type scale, radii, shadows. Emits only the primitives the semantic layer points at. `--check` fails on a hand edit |
-| Token build | `node scripts/build-tokens.mjs <dir> [--check]` | `tokens.md`, `native-build.md`, `token-bindings.md`. Reads the DTCG 2025.10 Resolver file; CSS custom properties, one generated stylesheet per component from its bindings file, iOS `.xcassets` colorsets plus Swift accessors, a Kotlin `DsColors` per theme, and resolved JSON out. Primitives never reach an output; test-only brands are never built. `--check` is the token drift gate |
+| Token build | `node scripts/build-tokens.mjs <dir> [--check]` | `tokens.md`, `native-build.md`, `token-bindings.md`. Reads the DTCG 2025.10 Resolver file; CSS custom properties, one generated stylesheet per component from its bindings file, iOS `.xcassets` colorsets plus Swift accessors and type roles (`Font.custom(_:size:relativeTo:)`, so Dynamic Type scales them), a Kotlin `DsColors` per theme with a `DsTheme` and `DsTypography` in sp, one `DS<C>Tokens.swift` and `Ds<C>Tokens.kt` per bindings file (state x variant x size to a semantic accessor, never a literal), and resolved JSON out. Primitives never reach an output; test-only brands are never built. `--check` is the token drift gate |
 | Token gates | `node scripts/check-tokens.mjs <dir>` | `naming.md`, `token-bindings.md` N1-N3, plus alias, orphan-primitive and contrast checks in every context |
 | Binding gates | `node scripts/check-bindings.mjs <dir>` | `token-bindings.md` B1, B2, B3, B5 |
 | Second-brand gate | `node scripts/check-brands.mjs <dir>` | `rebrand.md` second-brand test: a test-only brand exists (SB1), brand files match their params (SB2), every visual binding moves when the brand does (SB3). The token and binding gates already run in every brand and theme |
@@ -30,6 +30,7 @@ npm run mcp       # the example's MCP server on stdio
 | ESLint plugin | `eslint-plugin/` | `ai-agents.md` enforcement: no raw values, registry-only imports, no raw element a component replaces |
 | Codemod | `npx jscodeshift -t codemods/migrate.cjs --migration=<json> src/` | `maintenance.md` section 1: component moves, prop renames with value maps, token renames, all from data |
 | Page coverage | `node coverage/measure.mjs <url> [--min 70]` | `governance.md`, Razorpay Blade's % Page Coverage. Components must render `data-ds-component` |
+| Native verify (Mac) | `example/native/verify-mac.sh [ios\|android]` | `native-build.md` "The native verify command". iOS: a Swift package (`example/Package.swift`) with `DSButton` on the generated tokens, swift-snapshot-testing in light, dark, accessibility-XXXL and RTL, and SwiftLint custom rules with a fixture per rule. Android: a Gradle project (`example/native/android`) with `DsButton` on compose-foundation (no Material on the classpath), Roborazzi snapshots on Robolectric with accessibility checks, and a Konsist test that keeps product code to the system, fixture-tested. Needs Xcode, SwiftLint and the Android SDK; the cloud runs only the checks on the generated code (`test/native*.test.mjs`) |
 | Pseudo-locale | `node scripts/pseudo-locale.mjs <messages.json> --locale en-XA\|ar-XB` | `i18n.md`. Only if localization is in scope |
 
 ## The example system
@@ -86,8 +87,11 @@ says so with `"brand": "fixed"` and a reason, or the second-brand gate fails it.
 
 ## Limits, stated
 
-- The native outputs cover colors and dimensions. Type roles on native map to platform text
-  styles (`native-design.md`) and are left to the native emitters.
+- The native outputs cover colors, dimensions, type roles and per-component bindings.
+  Elevation is not emitted on native yet; each generated binding file names what it skipped.
+  Only Button has a native component; Dialog has generated bindings and no native view.
+- `verify-mac.sh` needs a Mac with Xcode and the Android SDK. Record snapshot references once
+  with `RECORD=1`, review the images and commit them; later runs fail on any pixel change.
 - The ramp generator is a starting point, not Radix: lightness per step is a fixed table,
   steps 9 and 10 are solved from the seed until text on them passes 4.5:1. Tune the tables
   in `generate-foundations.mjs` at the Foundations gate, then lock them.
