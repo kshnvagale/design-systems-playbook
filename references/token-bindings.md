@@ -281,7 +281,7 @@ is cross-artifact, the category `build-architecture.md` says agents fail most.
 | B4 | No token outside its binding | Platform source references tokens only through generated component code; a component token used in another component fails |
 | B5 | Full visual set | Every visible part binds the full visual set for its kind (container: background, border-color, border-width, radius, elevation, padding; text part: color, typography), even where the value is `0`. A missing property is a rebrand that needs code (`rebrand.md`) |
 | D1 | Generated drift | CSS, Swift, Kotlin and the Figma payload equal a clean rebuild |
-| D2 | Figma drift | Figma variables (names, modes, code syntax, scopes) equal the generated payload; component instances bind only allowed variables |
+| D2 | Design tool drift | Figma variables (names, modes, code syntax, scopes) equal the generated payload; component instances bind only allowed variables. On Elyx, the generated `.elyx` token files equal a clean rebuild and `elyx diagnostics` passes (`designer-library.md`) |
 
 **Fixture-test every gate.** A primitive in `token`, a missing `pressed`, a failing pair and
 a camelCase segment must each be observed to fail before the gate is trusted.

@@ -59,6 +59,10 @@ Both things are true at once. **Design without any visual medium is currently a 
 workflow, not the emerging default.** What is dying is the sequential handoff, not the
 canvas.
 
+**Elyx is the other option this playbook supports.** It keeps designs as plain text in the repo
+and reached 1.0 in December 2026, too recently for any adoption evidence. The user chooses between
+it and Figma: `designer-library.md`.
+
 ## Why raw Figma data is the wrong thing to feed an agent, even via MCP
 
 A second, independent Curtis finding, and arguably the more actionable one. From

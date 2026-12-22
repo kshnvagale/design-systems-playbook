@@ -568,4 +568,5 @@ component is built, not what it is.
 ---
 
 Once the gates have passed, continue in `handoff.md`:
-Storybook, the progress file, and the generated skill file.
+Storybook, the progress file, and the generated skill file. The Elyx or Figma library for
+designers is `designer-library.md`.

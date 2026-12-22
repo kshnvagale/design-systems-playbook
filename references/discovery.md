@@ -147,7 +147,7 @@ brackets). Each one changes the build, so none is optional:
   decides asset catalogs vs code for iOS colors.]
 - *App release cadence?* [Weekly or biweekly train. It sets the design system's release and
   deprecation windows.]
-- *Figma plan tier?* [Ask. Code Connect for web plus iOS plus Android needs Organization or
+- *Figma plan tier, if they chose Figma in 7a?* [Ask. Code Connect for web plus iOS plus Android needs Organization or
   Enterprise.]
 - *EU users or a regulated sector?* [Ask. The EU Accessibility Act and EN 301 549 apply to
   apps delivering covered services.]
@@ -215,6 +215,22 @@ documentation. See `ai-agents.md`.
 Also ask: *Tailwind, CSS-in-JS, vanilla CSS, something else?* If Tailwind, aligning
 primitive-tier naming to its conventions is a legitimate default because it reduces the
 model's fight with its own training prior.
+
+### 7a. Which tool will designers use the system in: Elyx or Figma?
+
+Ask: *Once the code is ready, designers get the same system in their design tool. Do you want
+that in Elyx or in Figma?* Give the trade-off in the same breath:
+
+- **Elyx:** design files live in the Git repo beside the code, and the real React components
+  appear on the canvas. Designers work through branches and pull requests, native components
+  still have to be drawn, and the tool only reached 1.0 in December 2026.
+- **Figma:** live co-editing and the tool most designers already know. Components are redrawn
+  and kept in step with the code.
+- **Not sure yet, or no design tool needed:** both are fine answers.
+
+This picks the tool, not the source of truth, which stays in code either way. With no answer,
+record it as open and ask again when the components are built. `designer-library.md` has the
+full comparison and both build paths.
 
 ### 8. What already exists that you are not allowed to change?
 
@@ -567,6 +583,7 @@ Do not block on discovery. State the assumption and proceed.
 | Dark mode | Required eventually, so semantic layer designed for it |
 | Stack | React plus Tailwind, headless primitives underneath |
 | Who writes code | Both humans and agents |
+| Design tool | Leave open; ask again once the components are built (`designer-library.md`) |
 | Maintainers | One to two people, part-time, until proven otherwise |
 | Token count target | 60-85 colour primitives (`color.md`) plus non-colour scales (`tokens.md`); 60-120 semantic |
 | Visual direction | Restrained, border-separated, medium density. State this and ask for a reference to correct it. |
@@ -588,7 +605,7 @@ Asking too much is its own failure. These are decisions to make, not questions t
 - **"Modal or Dialog?"** Decide from ARIA.
 - **"Should we use a headless library?"** Yes, unless there is a stated constraint.
 - **"Figma or code as source of truth?"** Decide: code or a neutral spec, with the design
-  tool as a view onto it.
+  tool as a view onto it. *Which* design tool, Elyx or Figma, is theirs to choose (7a).
 - **"Which components should we build?"** Derive from inventory plus prevalence data. Do
   not ask the user to list them from memory; that produces a wish list, not evidence.
 

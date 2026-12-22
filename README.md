@@ -27,10 +27,10 @@ so cost scales with what you actually use:
 | Level | Loads | Cost |
 |---|---|---|
 | Metadata (name, description) | Always, in the system prompt | ~120 tokens |
-| `SKILL.md` | When the request matches | ~9,000 tokens |
+| `SKILL.md` | When the request matches | ~9,300 tokens |
 | A reference file | Only when routed to and read | 0 until opened |
 
-A typical task lands around 10-15k tokens. All the files at once is ~145k, which only
+A typical task lands around 10-15k tokens. All the files at once is ~149k, which only
 happens on a full end-to-end build across every platform.
 
 ## Map
@@ -74,6 +74,8 @@ happens on a full end-to-end build across every platform.
               foundations-playground.md  live controls that tune the tokens
               preview.md              staged gates: Foundations, Core, System, Templates,
                                       and "what changed" on every new round
+              designer-library.md     Elyx or Figma: the user chooses, and the library is
+                                      generated from the finished code
               handoff.md              Storybook, PROGRESS.md and its live progress map,
                                       generated skill file
 
@@ -110,6 +112,7 @@ discover (platforms: web / iOS / Android / all; options for taste questions) -> 
          -> ask about templates, collect page list and real content
          -> templates preview                                  -> TEMPLATES GATE
          -> build from scratch: React / SwiftUI / Compose -> enforcement -> Storybook or catalog app
+         -> designer library: Elyx or Figma
          -> recipes and golden screens -> generated skill
          -> ship -> held-out test
 ```
@@ -191,7 +194,7 @@ routed from `SKILL.md` and listed in the map above, and the sizes stated here ar
 other files should defer rather than restate. This has already caused one real failure.
 
 **`SKILL.md` is longer than the 5,000-token budget `handoff.md` sets for generated skills**
-(about 9,000 tokens, 389 lines). That is a deliberate choice for this playbook: its fast
+(about 9,300 tokens, 396 lines). That is a deliberate choice for this playbook: its fast
 decision table is what stops an agent from skipping the references, and it stays under the
 500-line guide. `tools/check-playbook.mjs` fails CI when the sizes stated here drift more
 than 15% from the files.
