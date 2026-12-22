@@ -100,6 +100,7 @@ for components that do not exist.
 | `references/rebrand.md` | **Surviving a rebrand:** what tokens carry and what they cannot, the four rules (bind every visual property, intent-named props, role-named type, derived brand inputs), the second-brand test, shipping a new brand mode |
 | `references/ai-agents.md` | Agent-consumable delivery, enforcement, specs-as-data, Figma's real position |
 | `references/orchestration.md` | Running the build with subagents: what to parallelize, ownership, verification |
+| `references/projects.md` | **Running the build in a Claude Code Project** or across several cloud sessions: setup, thread split, gates closed by a merge, why repo hooks do not run there |
 | `references/style-board.md` | **The Direction gate:** the commentable style board, reference sources (Mobbin MCP, Pinterest), the six rounds, live sketches, expressive moments |
 | `references/foundations-playground.md` | **The Foundations gate's playground:** bounded live controls that re-run the token generator in the page, live contrast, presets, locking settings into `foundations.params.json` |
 | `references/preview.md` | The staged gates (Direction, Foundations, Core, System, Templates, Device check), the growing preview, and each gate's questions |
@@ -112,7 +113,7 @@ for components that do not exist.
 | `references/agent-context.md` | Agent-ready on every platform: the context package, recipes and golden screens, the MCP surface, the render-and-compare loop, steering native agents off system defaults |
 | `references/accessibility.md` | **Testing accessibility beyond automation:** the APG pattern per component, keyboard tests, the screen reader matrix, what `stable` requires, recording passes in the registry |
 | `references/i18n.md` | **Only if discovery opted in** to several languages, RTL or non-Latin scripts: logical properties, what flips, text expansion, type per script, pseudo-locales |
-| `starter/README.md` | **Runnable tools:** token build and drift check, token, binding and registry gates, layer audit, ESLint rules, codemod, page coverage, pseudo-locale. Copy, do not rewrite |
+| `starter/README.md` | **Runnable tools:** one command that sets up a new repo, token build and drift check, token, binding and registry gates, layer audit, ESLint rules, codemod, page coverage, pseudo-locale. Copy, do not rewrite |
 | `references/audit.md` | **Auditing an existing system.** Intake (ask for the repo), procedure, report template, migration |
 | `references/evaluation.md` | Whether the system works, and whether it is sufficient |
 
@@ -274,6 +275,7 @@ this table, apply that test to the row you touched.
 | What goes in the HTML preview? | Everything you **decided to include** after reviewing the inventory. Deferring in the React build order never means omitting from the preview. `preview.md` |
 | Which components are required? | **The base set: 21 components** (`components.md`), with the same name, anatomy, variants and states on web, iOS and Android. Never excluded, only "not applicable" where the table says so. |
 | Which components must you review? | The rest of the canonical inventory in `components.md`, 73 items. It is a **review instrument**: include or exclude each with a reason. Not a build order. `components.md` |
+| Building in a Claude Code Project? | Read `projects.md` before the first thread. Threads share only what is merged, and repo hooks do not run in cloud threads. |
 | Two agents, one file? | Never. If two could write it, only the orchestrator writes it. |
 | Deprecate or rename something after launch? | **Ship the migration with it:** a lint rule (warn, then error at removal), a codemod for mechanical changes, an alias, a changelog entry with before and after. `maintenance.md` |
 | Is a visual change breaking? | If it can change an adopter's contrast or layout, yes: major. Contained inside the component's box: minor. `maintenance.md` |

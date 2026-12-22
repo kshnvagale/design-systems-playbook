@@ -91,7 +91,8 @@ and from it you generate:
 
 ```
 <brand>-design-system/
-├── AGENTS.md                         # router, ≤150 lines; CLAUDE.md points here
+├── AGENTS.md                         # router, ≤150 lines
+├── CLAUDE.md                         # imports it: a line reading @AGENTS.md
 ├── registry/                         # THE SOURCE for every agent-facing format
 │   ├── components/button.json        # one file per component, all platforms
 │   ├── recipes/settings-screen.json  # slots, rhythm, density, states, variations
@@ -99,6 +100,7 @@ and from it you generate:
 │   └── rules.json                    # stable IDs, statement, check type, linter rule, fixture
 ├── specs/button.spec.md              # judgment JSON cannot hold
 ├── specs/button.bindings.json        # token-bindings.md
+├── .claude/skills/<brand>-ui/        # generated copy of the next folder, for Claude Code
 ├── .agents/skills/<brand>-ui/
 │   ├── SKILL.md                      # <5,000 tokens: hard rules, the loop, philosophy,
 │   │                                 #   component NAMES per platform, token names, scales

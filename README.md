@@ -19,7 +19,7 @@ so cost scales with what you actually use:
 | `SKILL.md` | When the request matches | ~9,000 tokens |
 | A reference file | Only when routed to and read | 0 until opened |
 
-A typical task lands around 10-15k tokens. All the files at once is ~141k, which only
+A typical task lands around 10-15k tokens. All the files at once is ~145k, which only
 happens on a full end-to-end build across every platform.
 
 ## Map
@@ -42,6 +42,8 @@ happens on a full end-to-end build across every platform.
                                       text expansion, type per script, pseudo-locales
 
 3. BUILD      orchestration.md        fan out to subagents, verify on return
+              projects.md             running the build in a Claude Code Project: setup,
+                                      thread split, gates closed by a merge
               build-architecture.md   file shape, layer boundaries, the verify gate,
                                       packaging the web library for many teams
               native-build.md         tokens to Swift/Kotlin, component APIs, catalog app,
@@ -51,7 +53,8 @@ happens on a full end-to-end build across every platform.
                                       recipes, golden screens, MCP, render-and-compare loop
               agent-hooks.md          agent hooks: the verify checks at edit time, starter
                                       scripts, shipping hooks for several agents
-              ../starter/             runnable tools: foundations generator, token build,
+              ../starter/             runnable tools: new-repo setup, foundations
+                                      generator, token build, gate-approval check,
                                       gates, second-brand test, a11y checks, skill
                                       generator, MCP server, lint rules, codemod, page
                                       coverage, pseudo-locale, with tests
@@ -109,7 +112,8 @@ boundaries, spec existence, token drift, semantic headings, anchor integrity), a
 Storybook with a story per variant and state, a `PROGRESS.md` tracking every item, and a
 generated skill file so the system can be used without rediscovering it.
 
-The tools the references describe ship as working code in `starter/`: a foundations
+The tools the references describe ship as working code in `starter/`: a command that
+sets up a new repo passing its own checks, a check on the approval gates, a foundations
 generator that turns a few brand inputs into tokens, a token build that reads a DTCG 2025.10
 Resolver file and writes CSS (tokens and per-component binding code), iOS and Android outputs
 with a drift check, the token, binding, second-brand and registry gates, axe-core and
