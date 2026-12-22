@@ -10,14 +10,15 @@
 # to ~/Library/Android/sdk). The first time, run with RECORD=1 to write the snapshot
 # references, look at the images, commit them; every later run compares against them.
 set -euo pipefail
-cd "$(dirname "$0")/.."            # the system dir: starter/example
+cd "$(dirname "$0")/.."            # the repo root, or starter/example in the playbook
+tools=scripts; [ -d scripts ] || tools=../scripts   # inside the playbook, the tools sit one level up
 what="${1:-all}"
 record="${RECORD:-0}"
 step() { printf '\n== %s\n' "$*"; }
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 
 step "Generated code is current (same check as CI)"
-node ../scripts/build-tokens.mjs . --check
+node "$tools/build-tokens.mjs" . --check
 
 ios() {
   command -v xcodebuild >/dev/null || fail "xcodebuild not found: install Xcode"

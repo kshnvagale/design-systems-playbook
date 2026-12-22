@@ -15,7 +15,8 @@
 // approved. What this cannot know is who typed "passed": the person approves by merging that change.
 //
 // --web expects one folder per component, named by registry id (default src/components).
-// --native expects files named after the component, such as DSButton.swift or DsButton.kt.
+// --native expects files named after the component, such as DSButton.swift or DsButton.kt. Code that
+// several components share goes in a folder called support, which is not read as a component.
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -61,7 +62,7 @@ const visible = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => !f.st
 function nativeFiles(dir, acc = []) {
   for (const f of visible(dir)) {
     const p = join(dir, f);
-    if (statSync(p).isDirectory()) nativeFiles(p, acc);
+    if (statSync(p).isDirectory()) f.toLowerCase() !== 'support' && nativeFiles(p, acc);
     else if (/\.(swift|kt)$/.test(f) && !/(Tokens|Tests?)\.(swift|kt)$/.test(f)) acc.push(p);
   }
   return acc;

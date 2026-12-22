@@ -36,7 +36,7 @@ if (!target || target.startsWith('--') || !name || !/^@[a-z0-9-]+\/[a-z0-9-]+$/.
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const plan = new Map(); // target path -> { from } or { text }
 for (const t of TOOLS) for (const f of walk(join(starter, t))) plan.set(relative(starter, f), { from: f });
-plan.delete('scripts/init-system.mjs');
+for (const f of ['scripts/init-system.mjs', 'scripts/add-native.mjs']) plan.delete(f); // these run from the starter
 for (const s of SYSTEM) for (const f of walk(join(starter, 'example', s))) plan.set(relative(join(starter, 'example'), f), { from: f });
 // The example's React Button waits for the Core gate, so its page starts as plain HTML.
 for (const f of [...plan.keys()].filter((f) => /^preview\/.*\.tsx$/.test(f))) {

@@ -5,7 +5,8 @@ plugins {
 
 android {
     namespace = "com.brand.feature.sample"
-    compileSdk = 36
+    // Compose 1.13 needs API 37.1 or later to compile against (checkDebugAarMetadata says so).
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig { minSdk = 24 }
 }
 

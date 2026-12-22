@@ -76,3 +76,26 @@ test('init rejects an unknown platform and a bad Android package', () => {
   assert.equal(init(fresh(), ...ACME, '--android-package', 'Acme').status, 2);
   assert.equal(init(fresh(), ...ACME, '--platforms', 'web', '--android-package', 'com.acme.ds').status, 2);
 });
+
+test('add-native waits for Foundations, then adds a native starter under the project\'s own names', () => {
+  const d = fresh();
+  init(d, ...ACME, '--platforms', 'web,ios,android', '--android-package', 'com.acme.ds.tokens');
+  const add = (...a) => spawnSync('node', [join(starter, 'scripts/add-native.mjs'), d, ...a], { encoding: 'utf8' });
+  assert.match(add().stderr, /Foundations gate is not passed/);
+  assert.ok(!existsSync(join(d, 'native')));
+  const progress = join(d, 'PROGRESS.md');
+  writeFileSync(progress, readFileSync(progress, 'utf8')
+    .replace('| Direction | not started | | |', '| Direction | passed | 2026-12-01 | https://example.com/1 |')
+    .replace('| Foundations | not started | | |', '| Foundations | passed | 2026-12-02 | https://example.com/2 |')
+    .replace('Core components: none yet', 'Core components: button'));
+  const r = add();
+  assert.equal(r.status, 0, r.stderr);
+  const kt = readFileSync(join(d, 'native/android/ds-components/src/main/kotlin/com/acme/ds/components/DsButton.kt'), 'utf8');
+  assert.match(kt, /^package com\.acme\.ds\.components$/m);
+  assert.match(kt, /^import com\.acme\.ds\.tokens\.DsTheme$/m);
+  assert.match(readFileSync(join(d, 'Package.swift'), 'utf8'), /name: "AcmeDesignSystem"/);
+  assert.equal(sh(d, 'grep -rlE "com.brand|com/brand|ExampleDesign" native Package.swift').stdout, '');
+  assert.equal(sh(d, 'node scripts/check-progress.mjs . --native native/ios/Sources/DSComponents --native native/android/ds-components/src/main').status, 0);
+  assert.match(JSON.parse(readFileSync(join(d, 'package.json'), 'utf8')).scripts['progress:check'], /--native native\/ios.* --native native\/android/);
+  assert.match(add().stderr, /nothing written/);
+});
