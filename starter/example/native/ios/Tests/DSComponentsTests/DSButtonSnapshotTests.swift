@@ -19,17 +19,17 @@ final class DSButtonSnapshotTests: XCTestCase {
     private let configs: [(String, UITraitCollection)] = [
         ("light", UITraitCollection(userInterfaceStyle: .light)),
         ("dark", UITraitCollection(userInterfaceStyle: .dark)),
-        ("light-AX5", UITraitCollection(traitsFrom: [
-            UITraitCollection(userInterfaceStyle: .light),
-            UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge),
-        ])),
-        ("dark-rtl", UITraitCollection(traitsFrom: [
-            UITraitCollection(userInterfaceStyle: .dark),
-            UITraitCollection(layoutDirection: .rightToLeft),
-        ])),
+        ("light-AX5", UITraitCollection {
+            $0.userInterfaceStyle = .light
+            $0.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        }),
+        ("dark-rtl", UITraitCollection {
+            $0.userInterfaceStyle = .dark
+            $0.layoutDirection = .rightToLeft
+        }),
     ]
 
-    private func states() -> some View {
+    @MainActor private func states() -> some View {
         VStack(spacing: DSTokens.spaceGapMd) {
             Button("Pay now") {}.buttonStyle(.ds(.primary))
             Button("Unavailable") {}.buttonStyle(.ds(.primary)).disabled(true)
@@ -38,20 +38,19 @@ final class DSButtonSnapshotTests: XCTestCase {
         .background(Color.dsBackgroundCanvas)
     }
 
-    func testButtonStates() {
+    @MainActor func testButtonStates() {
         for (name, traits) in configs {
             assertSnapshot(of: states(), as: .image(layout: .sizeThatFits, traits: traits), named: name)
         }
     }
 
     /// Text must scale: at AX5 the label is far taller than at the default size.
-    func testLabelFollowsDynamicType() {
-        let host = { (category: UIContentSizeCategory) -> CGFloat in
-            let controller = UIHostingController(rootView: Button("Pay now") {}.buttonStyle(.ds(.primary)))
-            controller.traitOverrides.preferredContentSizeCategory = category
-            return controller.sizeThatFits(in: CGSize(width: 400, height: 1000)).height
+    @MainActor func testLabelFollowsDynamicType() {
+        let height = { @MainActor (size: DynamicTypeSize) -> CGFloat in
+            let button = Button("Pay now") {}.buttonStyle(.ds(.primary)).environment(\.dynamicTypeSize, size)
+            return UIHostingController(rootView: button).sizeThatFits(in: CGSize(width: 400, height: 1000)).height
         }
-        XCTAssertGreaterThan(host(.accessibilityExtraExtraExtraLarge), host(.large) * 1.5)
+        XCTAssertGreaterThan(height(.accessibility5), height(.large) * 1.5)
     }
 }
 #endif

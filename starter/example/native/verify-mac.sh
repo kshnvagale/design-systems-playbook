@@ -37,7 +37,13 @@ ios() {
     TEST_RUNNER_SNAPSHOT_RECORD=1 xcodebuild test-without-building "${on[@]}" || true
   fi
   step "iOS: snapshot tests"
-  TEST_RUNNER_SNAPSHOT_RECORD=0 xcodebuild test-without-building "${on[@]}"
+  local results
+  results="$(mktemp -d)/tests.xcresult"
+  if ! TEST_RUNNER_SNAPSHOT_RECORD=0 xcodebuild test-without-building "${on[@]}" -resultBundlePath "$results"; then
+    # -quiet names the failed tests; this says why.
+    xcrun xcresulttool get test-results summary --path "$results" | grep -E '"(testName|failureText)"' || true
+    fail "iOS tests failed"
+  fi
 
   step "iOS: SwiftLint rules pass on clean code"
   (cd native/ios && swiftlint lint --quiet --strict --config .swiftlint.yml LintFixtures/Clean.swift)
