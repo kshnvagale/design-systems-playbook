@@ -28,14 +28,19 @@ where the agent posts references and options, and the user comments directly on 
 or component they mean, with the artifact's built-in comment tool.
 
 - **One artifact, many rounds.** Each round is a new labelled section on the same canvas.
-  Earlier rounds stay visible, so both the user and the agent can look back at what was
-  picked and why.
+- **Archive a round once the next one is confirmed**, if the canvas is getting heavy. Save it as
+  `design/archive/round-<n>.html`, and leave on the canvas its approved picks, its note and a link
+  to the file. Reply to or resolve its open comments first: they lose their target.
 - **Comments are the input.** "Like this button", "too busy", "this radius, that colour".
   A comment pinned to an image is unambiguous in a way a chat message about "the third one"
   is not. The agent reads the comment threads, replies in them, and posts the next round.
 - **The agent summarises each round on the canvas** as a short note: what it read from the
   comments, as decisions ("pill buttons, filled primary, borderless inputs on a tinted
   surface"). The user confirms or corrects the note. Nothing moves on unconfirmed.
+- **Silence is not a pick.** The note lists apart the values the agent proposed and nobody
+  commented on, and asks for one yes to all of them or a named change. They go into the decisions
+  table as `proposed`, and become `accepted` with that yes. A value the user chose is `picked`.
+  The difference tells a later agent which looks someone cared about.
 - **Keep a portable copy.** Save the final board as one self-contained HTML file in the
   system's repo (`design/style-board.html`) with the decisions note, so people outside
   Claude can open it and the record outlives the conversation. The starter packs a page and its
@@ -49,14 +54,20 @@ Where artifacts are not available, build the same canvas as a single HTML file a
 feedback in chat, referring to each option by its label. The method matters more than the
 tool.
 
-## Sources: ask in discovery which ones they have
+## Sources: real screens first
+
+**Real app screenshots go on the board before anything the agent drew.** Start with the user's own
+product, then references. If you have neither, ask for them and wait for the answer: an agent-made
+option shown first becomes the look everyone reacts to. Only when the user says there are none does
+a round open with agent-made options, and the round's note says so. Ask in discovery which of
+these they have:
 
 | Source | How the agent uses it | Notes |
 |---|---|---|
 | **Mobbin** | Through Mobbin's MCP server, the agent searches real app screens and flows by pattern ("onboarding", "paywall", "settings") and platform | Paid plans only, in beta. The library holds 621,500+ screens and 142,200+ flows from shipped apps. Set it up before the board starts (below). |
 | **Pinterest** | The user shares a board or pins; the agent places them on the canvas | Assume no programmatic access. Good for mood, illustration and expressive moments; weaker for dense product UI. |
-| **Their own product** | Screens of what exists today, placed in a separate "what is" lane | Evidence, not aspiration. Never mix it with the reference lanes (`discovery.md`, question 10). |
-| **Agent-made options** | When there are no references for a round, the agent renders 3 or 4 concrete treatments itself | Always possible, so a missing reference never blocks a round. |
+| **Their own product** | Screens of what exists today, placed first, in a separate "what is" lane | Evidence, not aspiration. Never mix it with the reference lanes (`discovery.md`, question 10). |
+| **Agent-made options** | Drawn after the real screens, to fill what they leave open: 3 or 4 concrete treatments | Always possible, so once the user has said there is no reference, a round is never blocked. |
 
 **Setting up Mobbin.** It needs three things, and each one fails on its own:
 
@@ -78,7 +89,7 @@ material. Never ship them, trace them, or copy their assets or copy into the sys
 
 ## The rounds
 
-Six rounds, in this order. Each shows **3 or 4 options side by side**, each labelled with a
+Six rounds for a full system, in this order; a small scope takes fewer (below). Each shows **3 or 4 options side by side**, each labelled with a
 letter and one line saying what it decides. One option is always the safe default. Where it
 helps, add one example of what to avoid: people find the negative easier to name.
 
@@ -95,9 +106,31 @@ That is about 25 components, grouped so each round is judgeable in one sitting. 
 component at a time is too slow; everything at once is too much to judge. Components not on
 the board follow from the foundations and from these.
 
+**Rounds 2 to 5 show each component on its own,** cut out of its screen and large enough to judge,
+beside the screen it came from. A whole screen hides the radius, the weight and the spacing being
+decided. Show it once per platform in scope, as it looks there: the same button on web, iOS and
+Android.
+
 **On native, show iOS and Android options separately wherever the chrome differs** (round 4
 especially). Native chrome stays native; the board decides the content layer
 (`native-design.md`).
+
+### A small scope takes fewer rounds
+
+For about ten components or fewer, or when adding to a system that already has a direction, run
+two: **whole screens**, then **one round with every component in scope**. Add the expressive round
+only if a moment is in scope. When a direction already exists, the first round only confirms it.
+
+**Any round can be skipped with the user's yes**, when nothing in scope belongs to it or an earlier
+answer already decided it. Offer it with the reason. A skipped round still leaves decisions behind,
+so say where each comes from. Record every round in `design/direction.md`:
+
+| Round | Status | Date | Decided by |
+|---|---|---|---|
+| Whole screens | approved | 2026-08-18 | Picks A and C |
+| Actions, inputs and content | merged | 2026-08-19 | One round, 6 components in scope |
+| Overlays and navigation | skipped | 2026-08-19 | None in scope |
+| Expressive moments | skipped | 2026-08-19 | User: no moments in version 1; motion stays standard |
 
 ### After a round is approved, show it live
 
@@ -131,8 +164,11 @@ The Direction gate passes when the user approves the decisions note. It records:
    visual philosophy down"). The board is now the evidence behind each sentence.
 2. **A decisions table**: radius language, density, separation, neutral temperature, brand
    colour role, type direction, control sizing, focus treatment, motion personality,
-   expressive budget. One line each, with the option picked and the round it came from.
-3. **The approved picks**, linked to their place on the board.
+   expressive budget. One line each, with the value, its status (`picked`, `accepted` or
+   `proposed`) and the round it came from. No line may still say `proposed` when the gate passes.
+3. **The approved picks**, linked to their place on the board, with a light and a dark capture of
+   each in `design/picks/`, and a recording where it moves. Every later gate is compared with
+   these (`preview.md`).
 4. **What was rejected and why.** Rejections are as useful to a later agent as approvals.
 
 Save it as `design/direction.md` in the system's repo, beside the exported board, and tick
@@ -158,11 +194,12 @@ the starting position of every control in the playground (`foundations-playgroun
   gone when the conversation ends.
 - Showing only whole screens. "I like this app" never decided a button radius; that is why
   rounds 2 to 5 exist.
+- Opening a round with agent-made options while the user's own screens sit unasked for.
 - Using marketing pages or Dribbble shots as references for a dense product UI without
   saying so. Ask which surface each reference represents (`discovery.md`, question 10a).
 - Treating the live sketches as the system. They skip tokens; the Core gate exists to
   rebuild them properly.
-- Skipping the expressive round, then improvising every success screen later.
+- Dropping the expressive round without recording it, then improvising every success screen later.
 
 ## Sources
 

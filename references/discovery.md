@@ -291,7 +291,8 @@ Ask for artifacts, not adjectives, and ask where they can come from:
 - *Do you have a Mobbin plan?* [Ask. Its MCP server, on paid plans, lets the agent pull
   real app screens and flows onto the style board itself.]
 - *A Pinterest board, or screenshots you have saved?* [Ask. Share the board or the images.]
-- *Your current product?* [Screens of what exists, kept apart from the references.]
+- *Your current product?* [Ask for screenshots, even rough ones. They go on the board first, kept
+  apart from the references. Do not draw options until you have them or a clear "there are none".]
 
 These feed the **style board** (`style-board.md`), the Direction gate where the user
 comments on references and options on a shared canvas before any token exists. Questions
