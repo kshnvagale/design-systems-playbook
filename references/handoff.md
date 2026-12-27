@@ -112,7 +112,7 @@ Core components: button, icon-button, text-input, select, checkbox, card
 
 ## Phase 1: Direction
 - [x] Discovery summary approved
-- [x] Style board: 6 rounds, decisions note confirmed
+- [x] Style board: 5 rounds, 1 skipped (reason in design/direction.md), decisions note confirmed
 - [x] Visual philosophy written (5 statements), design/direction.md
 - [x] DIRECTION GATE APPROVED 2026-08-19
 
@@ -129,6 +129,7 @@ Core components: button, icon-button, text-input, select, checkbox, card
 - [x] 3 real screens mapped to the inventory: 4 gaps, all settled
 - [x] Core components (13/13), reference section for the fan-out
 - [x] The 3 screens rebuilt with them: 1 gap, settled
+- [x] Compared with the board, light, dark and motion: 3 differences, 2 fixed, 1 approved
 - [x] CORE GATE APPROVED 2026-08-22
 - [x] Atoms (24/24)
 - [x] Molecules (27/27)

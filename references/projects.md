@@ -227,8 +227,8 @@ that is a change to approved work, not part of the group.
 
 ## Gates in a Project
 
-1. The lead publishes the preview as an artifact, links it in the thread, and sets the gate to
-   `in review`.
+1. The lead compares the preview with the approved board (`preview.md`), publishes it as an
+   artifact with the list of differences, links it in the thread, and sets the gate to `in review`.
 2. The person comments on the artifact and sends each comment to Claude (the **Send to Claude**
    box, or `@claude`). Claude can reply to and resolve only threads activated that way
    ([artifacts](https://code.claude.com/docs/en/artifacts)).
