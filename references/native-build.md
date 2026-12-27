@@ -298,7 +298,8 @@ rules. It is the order above with the registry-parity and preview steps still to
 `node <starter>/scripts/add-native.mjs <repo>` copies the native starter into your repo once the
 Foundations gate has passed (`projects.md`, "Native"). In a cloud environment
 `native/android/setup-sdk.sh` installs the Android SDK, so the Android half runs there; the iOS
-half needs a Mac.
+half needs a Mac, so `add-native.mjs` installs a workflow that runs it on GitHub's when an iOS file
+changes (cost and setup in `projects.md`, "Native").
 
 **Run the lint step per file while agents work.** A `PostToolUse` hook can run SwiftLint
 on a changed `.swift` file and the design-system lint on a changed `.kt` module, so the

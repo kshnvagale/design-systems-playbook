@@ -37,3 +37,40 @@ jobs:
       - name: Starter tests (every gate fails on its fixture)
         working-directory: starter
         run: npm test
+
+  # The starter's Swift, compiled and tested by the script a real repo gets. The example has no
+  # committed snapshot references, so this records them and then compares a second run with them.
+  ios-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      ios: ${{ steps.diff.outputs.ios }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$BASE" ] && files=$(git diff --name-only "$BASE...HEAD" 2>/dev/null) && ! grep -qE '^(starter/example/(Package\.swift$|build/ios/|native/ios/|native/verify-mac\.sh$)|\.github/workflows/playbook\.yml$)' <<<"$files"; then
+            echo "ios=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ios=true" >> "$GITHUB_OUTPUT"
+          fi
+  ios:
+    needs: ios-changes
+    if: ${{ !cancelled() && needs.ios-changes.outputs.ios != 'false' }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: command -v swiftlint || brew install swiftlint
+      - name: Build, snapshot tests and SwiftLint fixtures
+        working-directory: starter/example
+        env:
+          IOS_SIMULATOR: iPhone 17
+          RECORD: '1'
+        run: ./native/verify-mac.sh ios

@@ -77,6 +77,19 @@ test('init rejects an unknown platform and a bad Android package', () => {
   assert.equal(init(fresh(), ...ACME, '--platforms', 'web', '--android-package', 'com.acme.ds').status, 2);
 });
 
+test('the iOS workflow is installed with iOS, and only then', () => {
+  for (const [platforms, installed] of [['web,ios', true], ['web,android', false]]) {
+    const d = fresh();
+    init(d, ...ACME, '--platforms', platforms, ...(installed ? [] : ['--android-package', 'com.acme.ds.tokens']));
+    const progress = join(d, 'PROGRESS.md');
+    writeFileSync(progress, readFileSync(progress, 'utf8').replace('| Foundations | not started | | |', '| Foundations | passed | 2026-12-02 | https://example.com/2 |'));
+    const r = spawnSync('node', [join(starter, 'scripts/add-native.mjs'), d], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(existsSync(join(d, '.github/workflows/verify-ios.yml')), installed, platforms);
+    if (installed) assert.match(r.stdout, /macOS minutes/);
+  }
+});
+
 test('add-native waits for Foundations, then adds a native starter under the project\'s own names', () => {
   const d = fresh();
   init(d, ...ACME, '--platforms', 'web,ios,android', '--android-package', 'com.acme.ds.tokens');
