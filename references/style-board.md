@@ -166,7 +166,9 @@ The Direction gate passes when the user approves the decisions note. It records:
    colour role, type direction, control sizing, focus treatment, motion personality,
    expressive budget. One line each, with the value, its status (`picked`, `accepted` or
    `proposed`) and the round it came from. No line may still say `proposed` when the gate passes.
-3. **The approved picks**, linked to their place on the board.
+3. **The approved picks**, linked to their place on the board, with a light and a dark capture of
+   each in `design/picks/`, and a recording where it moves. Every later gate is compared with
+   these (`preview.md`).
 4. **What was rejected and why.** Rejections are as useful to a later agent as approvals.
 
 Save it as `design/direction.md` in the system's repo, beside the exported board, and tick

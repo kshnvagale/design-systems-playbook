@@ -353,6 +353,29 @@ Every gate asks for a decision, not vague feedback. Where a question is about ta
 (`discovery.md`). Fix what the answers say, re-present, and record the approval in
 `PROGRESS.md` before moving on.
 
+### Before asking for approval: compare with the board
+
+At the Foundations, Core and System gates, the agent puts the approved board and the preview side
+by side and lists every difference **before** the user is asked anything. An approved look gets
+lost in small steps, each of which seems fine on its own, and a preview judged alone looks
+finished.
+
+1. **Pair every approved pick** in `design/direction.md` with the same component and state in the
+   preview. A pick with no counterpart yet is listed as "comes at the System gate", not left out.
+2. **Capture both at the same size**, in light and in dark, at rest and in each state the board
+   showed.
+3. **Play motion side by side.** Compare what moves, how long, the curve, whether it repeats, and
+   where it comes to rest. A still cannot show a lost animation: record both, or capture the
+   start, the middle and the end.
+4. **List every difference**, however small: fill, gradient, border, shadow, radius, type,
+   spacing, colour, motion. Look at the pixels, not at the token names. A bound token can still
+   resolve to nothing.
+5. **Fix it, or ask.** A difference is either corrected or put to the user as a named change with
+   its reason. Never report "matches the board" without the list.
+
+Publish the pairs and the list at the top of the preview, so the user checks them instead of
+remembering the board. An empty list names the pairs that were compared.
+
 ### Direction gate: the style board
 
 Real screens, references and options on a commentable canvas, in up to six rounds, ending in the visual
@@ -428,7 +451,7 @@ check** on a phone. Nobody should wait until the full system to touch a real com
 
 **Ask:**
 
-1. Do these match what you picked on the style board?
+1. Here are the approved picks beside the build, and every difference. Which are not acceptable?
 2. Are any states missing or wrong: pressed, focus, disabled, error, loading? Is any gap on
    the rebuilt screens still open?
 3. Are the component names right?
