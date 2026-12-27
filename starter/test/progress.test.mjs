@@ -8,7 +8,8 @@ import { starter } from './helpers.mjs';
 import { parseProgress, checkGates, GATES } from '../scripts/check-progress.mjs';
 
 const script = join(starter, 'scripts/check-progress.mjs');
-const progress = (passed, core = 'none yet') => `# X\n\n## Gates\n\n| Gate | Status | Approved | Preview |\n|---|---|---|---|\n${GATES.map((g) => (passed.includes(g) ? `| ${g} | passed | 2026-01-02 | https://example.com/p |` : `| ${g} | not started | | |`)).join('\n')}\n\nCore components: ${core}\n\n## Decisions\n`;
+const progress = (passed, core = 'none yet', groups = []) => `# X\n\n## Gates\n\n| Gate | Status | Approved | Preview |\n|---|---|---|---|\n${GATES.map((g) => (passed.includes(g) ? `| ${g} | passed | 2026-01-02 | https://example.com/p |` : `| ${g} | not started | | |`)).join('\n')}\n\nCore components: ${core}\n\n## Component groups\n\n| Group | Components | Status | Approved | Preview |\n|---|---|---|---|---|\n${groups.join('\n')}\n\n## Decisions\n`;
+const group = (name, components, status = 'passed') => `| ${name} | ${components} | ${status} | ${status === 'passed' ? '2026-01-03 | https://example.com/p' : ' | '} |`;
 
 function repo(files) {
   const d = mkdtempSync(join(tmpdir(), 'ds-progress-'));
@@ -39,7 +40,7 @@ test('G1 to G3: a missing row, an unknown status, a missing date or link, and a 
   assert.match(errs(progress(['Direction', 'Core'])), /G3 Core is passed but Foundations is not/);
 });
 
-test('G4: web core components need Core, the rest need System', () => {
+test('G4: web core components need Core, the rest need System and an approved group', () => {
   const three = ['Direction', 'Foundations', 'Core'];
   const files = { 'src/components/button/button.tsx': '', 'src/components/card/card.tsx': '' };
   const early = run(repo({ ...files, 'PROGRESS.md': progress(['Direction', 'Foundations'], 'button') }));
@@ -48,7 +49,41 @@ test('G4: web core components need Core, the rest need System', () => {
   const core = run(repo({ ...files, 'PROGRESS.md': progress(three, 'button') }));
   assert.match(core.stderr, /card needs the System gate/);
   assert.doesNotMatch(core.stderr, /button needs/);
-  assert.equal(run(repo({ ...files, 'PROGRESS.md': progress([...three, 'System'], 'button') })).status, 0);
+  const system = (...groups) => run(repo({ ...files, 'PROGRESS.md': progress([...three, 'System'], 'button', groups) }));
+  assert.equal(system(group('First', '`card`, input')).status, 0);
+  for (const r of [system(), system(group('First', 'input')), system(group('First', 'input'), group('Second', 'card', 'in review'))]) {
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /card is in no approved group/);
+    assert.doesNotMatch(r.stderr, /button/);
+  }
+});
+
+test('G6: a passed group needs a date, a preview link and the System gate; a status must be known', () => {
+  const errs = (passed, row) => checkGates(parseProgress(progress(passed, 'button', [row]))).join('\n');
+  const four = ['Direction', 'Foundations', 'Core', 'System'];
+  assert.equal(errs(four, group('First', 'card')), '');
+  assert.match(errs(four, group('First', 'card').replace('2026-01-03', '')), /G6 First .* date/);
+  assert.match(errs(four, group('First', 'card').replace('https://example.com/p', '')), /G6 First .* preview link/);
+  assert.match(errs(four, group('First', 'card', 'nearly')), /G6 First: unknown status/);
+  assert.match(errs(four, group('First', '')), /G6 First lists no components/);
+  assert.match(errs(four.slice(0, 3), group('First', 'card')), /G6 First is passed but System is not/);
+});
+
+test('--base: a branch cannot approve a group and build it in the same change', () => {
+  const four = ['Direction', 'Foundations', 'Core', 'System'];
+  const d = repo({ 'PROGRESS.md': progress(four, 'button') });
+  git(d, 'init', '-q', '-b', 'main');
+  git(d, 'add', '-A');
+  git(d, 'commit', '-qm', 'base');
+  write(d, { 'PROGRESS.md': progress(four, 'button', [group('Second', 'card')]), 'src/components/card/card.tsx': '' });
+  assert.equal(run(d).status, 0);
+  assert.match(run(d, '--base', 'main').stderr, /card is in no approved group .*on main/);
+});
+
+test('the CI check reads approvals from the default branch, also for a pull request based on another branch', () => {
+  const yml = readFileSync(join(starter, 'templates/verify.yml'), 'utf8');
+  assert.match(yml, /BASE: origin\/\$\{\{ github\.event\.repository\.default_branch \}\}/);
+  assert.doesNotMatch(yml, /github\.base_ref/);
 });
 
 test('G4: the native core batch needs Foundations only; generated tokens and tests are ignored', () => {

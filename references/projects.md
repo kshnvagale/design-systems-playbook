@@ -23,7 +23,7 @@ From the docs ([Projects](https://code.claude.com/docs/en/claude-projects)):
 | Hooks, permission rules and `env` in `.claude/settings.json` | **No** | CI is the gate (below) |
 | `.mcp.json` servers | **No** | Use connectors on the claude.ai account, or run the server's checks as commands |
 | The project chat and other threads | Not automatically | Write decisions in the repo |
-| Another thread's unmerged branch | No: a thread starts from the default branch | A gate closes when its pull request merges |
+| Another thread's unmerged branch | No: a thread starts from the default branch | A gate closes when its pull request merges. A thread that needs unmerged work follows "Merging in order" |
 
 A thread running on the person's own computer through Remote Control is the exception: it uses
 that machine's settings, hooks included, but starts without the project's memory files loaded.
@@ -61,7 +61,9 @@ that machine's settings, hooks included, but starts without the project's memory
    settings. GitHub offers this on public repos on every plan, and on private repos only on a
    paid plan
    ([protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)).
-   Without it, a red check does not stop a merge: whoever merges looks for the green check.
+   Turn on **Require branches to be up to date before merging** with it, or two green pull
+   requests can break main together. Without required checks, neither rule stops a merge: whoever
+   merges looks for the green check and a branch that is not behind main.
 6. Paste the project instructions below into Project settings. Do this before the first thread if
    threads are doing the setup.
 7. Connect the reference sources the style board will use to the claude.ai account, because
@@ -100,6 +102,11 @@ Gates
 Finishing
 - Hooks do not run in cloud threads. Run npm run verify and paste its result.
 - Commit and push often. One pull request per thread. I merge.
+- A branch that starts from another open pull request uses that branch as its base, and says so in
+  the first line of its description.
+- When main moves, merge it into your open branch, run npm run tokens:build and npm run verify,
+  commit what changed and push. Say when the branch is ready to merge.
+- Build only components in a group marked passed in PROGRESS.md on main.
 - Cloud threads cannot build iOS. The verify-ios check does; do not call an iOS change done until
   it is green. If that check is not set up, say "iOS not built" in the pull request and add it to
   Open gaps in PROGRESS.md.
@@ -141,6 +148,9 @@ Do not rerun the setup command; it refuses, because the files exist.
      apply it only if it fixes something you still use from the example. The Gradle and Swift
      project files that `add-native.mjs` copied come from `example/native/`: carry fixes to those.
 4. Run `npm run tokens:build`, `npm run verify` and `npm run a11y`, and commit the result.
+   If `progress:check` says a component is in no approved group, add the "Component groups" table
+   from `starter/templates/PROGRESS.md` and list the components the person has already approved,
+   with the date and link of that approval. Ask about any you cannot find an approval for.
 5. If "Project instructions to paste" changed, paste the new block into Project settings.
 
 ---
@@ -165,7 +175,7 @@ more than subagents. Use threads for work the person wants to review separately.
 | Tokens and Foundations preview | 1 | Foundations gate. If the designer's tool is still open, this thread asks again now |
 | Core preparation | 1 lead | Specs, bindings, registry entries and regenerated files for the core components. The preview, the gates and native code are all made from them. With native in scope, the native starter too ("Native" below) |
 | Core preview, and core components on native | 1, or 1 per platform | Core gate, judged on the preview and, for native, on a device |
-| System preview | 1 | System gate |
+| System preview | 1 | System gate, and the first row of "Component groups" |
 | Batch preparation | 1 lead | Specs, bindings, registry entries and regenerated files for every component in the batch |
 | Component build, web core components first | 2, then 3-5 once the first pair merges cleanly | One pull request per thread |
 | Batch close | The same lead | `PROGRESS.md` ticked after checking the files, and the merged components added to the designer library |
@@ -179,8 +189,38 @@ source, test and snapshot files), so there is nothing left to collide. The keybo
 check opens the page it names. A component thread that needs a registry change
 reports it to the lead.
 
-If a generated file does conflict, never merge it by hand. Resolve the source, run
-`npm run tokens:build`, and commit the result.
+### Merging in order
+
+Two pull requests can both be green and still break main: each was checked without the other, so
+the generated files, or the code that uses them, no longer match. Merge one at a time:
+
+1. **Order.** The lead's shared files first, then the component pull requests, then the batch
+   close. A pull request based on another branch merges after that branch. The lead lists the
+   order in its thread.
+2. **Bring the next one up to date.** Its thread merges main into the branch, runs
+   `npm run tokens:build` and `npm run verify`, commits what changed and pushes. If a generated
+   file conflicts, never merge it by hand: resolve the source and rebuild.
+3. **Merge when it is green, then wait for `verify` on main.** If main is red, fix that before
+   merging anything else.
+
+**Work that needs an unmerged pull request** branches from that pull request's branch and uses it
+as the base, so the review shows only the new work. When the first one merges, change the base to
+main and repeat step 2. A gate or group approved only on an unmerged branch still counts as not
+approved: CI reads approvals from the default branch.
+
+### Growing in groups after the System gate
+
+The System gate approves the components in its preview, not every component added later. Each
+later group repeats the last part of the build, without reopening the gates:
+
+1. The lead adds the group to "Component groups" in `PROGRESS.md` as `in review`, prepares its
+   specs, bindings and registry entries, and adds the components to the same preview.
+2. The person approves the group in that thread. On native, a Device check follows its build.
+3. The lead records `passed`, the date and the link. Once that is merged, component threads start.
+
+`npm run progress:check` refuses code for a component that is neither a core component nor in a
+passed group. If a group needs a new token or changes an approved component, say so in its review:
+that is a change to approved work, not part of the group.
 
 ---
 
@@ -211,8 +251,8 @@ In cloud threads it does nothing, silently. What replaces it:
 - **The same command in GitHub Actions**, required to merge. This is the gate. On a private repo
   without a paid GitHub plan it cannot be required, so the person checks it is green first.
 - **`scripts/check-progress.mjs`**, which fails a pull request that contains component code
-  before its gate has passed. In CI it reads the approvals from the main branch, so one change
-  cannot approve a gate and use it. It cannot tell who typed `passed`, which is why the person
+  before its gate has passed, or code for a component in no approved group. In CI it reads the
+  approvals from the main branch, so one change cannot approve a gate and use it. It cannot tell who typed `passed`, which is why the person
   merges those pull requests themselves.
 
 ## Native

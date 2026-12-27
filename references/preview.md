@@ -452,7 +452,8 @@ Ask:
 but the density is wrong," fix it in the preview and re-present. Iterating one file is
 cheap. Iterating 70 components on three platforms is not.
 
-Record the approval. It is the point at which the visual language and the scope both stop
+Record the approval, and list the approved components as the first row of "Component groups" in
+`PROGRESS.md`; later groups follow `projects.md`, "Growing in groups after the System gate". It is the point at which the visual language and the scope both stop
 being negotiable and become a contract.
 
 **Native apps: the HTML preview stays the place to judge completeness, even for a

@@ -96,6 +96,13 @@ Updated: 2026-08-27 | Phase: components
 
 Core components: button, icon-button, text-input, select, checkbox, card
 
+## Component groups
+
+| Group | Components | Status | Approved | Preview |
+|---|---|---|---|---|
+| First | tabs, toast, dialog, table | passed | 2026-08-26 | https://claude.ai/artifact/... |
+| Dates | calendar, date-picker | in review | | https://claude.ai/artifact/... |
+
 ## Decisions
 
 | Date | Gate | Decision |
@@ -145,7 +152,7 @@ Core components: button, icon-button, text-input, select, checkbox, card
 approval that lives only in chat is lost at the next session, and a preview with no recorded
 link gets published twice. `starter/templates/PROGRESS.md` is the empty version, and
 `starter/scripts/check-progress.mjs` reads it: a passed gate needs a date and a link, gates pass
-in order, and component code may not exist before its gate. It reads the `design:` field from the
+in order, and component code may not exist before its gate or outside an approved group. It reads the `design:` field from the
 component lines under a `## Build` heading, which is where the template puts them.
 
 Carry per-component detail (variants, states, story, a11y) rather than a bare tick. A

@@ -8,10 +8,13 @@
 // G2  a passed gate has an approval date and a preview link
 // G3  gates pass in order: Direction, Foundations, Core, System, Templates
 // G4  no component code before its gate: core components need Core on web and Foundations on
-//     native (the first native batch is what the Core gate judges); every other one needs System
+//     native (the first native batch is what the Core gate judges); every other one needs System,
+//     and a passed group that lists it under "Component groups"
 // G5  when the registry names a design tool (system.designTool), each ticked component under Build
 //     says "design: yes" or "design: no" (handoff.md). "no" passes, because the design version is
 //     made after the code merges, and is counted in the summary so it is not forgotten
+// G6  a component group has a known status and lists its components; a passed one has an approval
+//     date and a preview link, and the System gate has passed
 //
 // With --base, G4 reads the approvals from PROGRESS.md at that ref, so a pull request cannot
 // approve a gate and use the approval in the same change. No PROGRESS.md there means nothing is
@@ -28,21 +31,30 @@ import { join, basename } from 'node:path';
 export const GATES = ['Direction', 'Foundations', 'Core', 'System', 'Templates'];
 const STATUSES = ['not started', 'in review', 'changes requested', 'passed', 'skipped'];
 
+const sectionOf = (text, title) => text.split(/^## /m).slice(1).find((s) => s.split('\n')[0].trim() === title) ?? '';
+const rows = (section) => section.split('\n').map((line) => line.split('|').slice(1, -1).map((c) => c.trim()));
+const names = (list) => list.split(',').map((c) => c.replaceAll('`', '').trim()).filter(Boolean);
+
 export function parseProgress(text) {
   const gates = {};
-  const section = text.split(/^## /m).find((s) => /^Gates\s*$/m.test(s.split('\n')[0])) ?? '';
-  for (const line of section.split('\n')) {
-    const cells = line.split('|').slice(1, -1).map((c) => c.trim());
+  for (const cells of rows(sectionOf(text, 'Gates'))) {
     if (cells.length < 4 || !GATES.includes(cells[0])) continue;
     gates[cells[0]] = { status: cells[1].toLowerCase(), approved: cells[2], preview: cells[3] };
   }
+  const groups = rows(sectionOf(text, 'Component groups'))
+    .filter((cells) => cells.length >= 5 && cells[0] !== 'Group' && !/^[-: ]*$/.test(cells[0]))
+    .map(([name, components, status, approved, preview]) => ({ name, components: names(components), status: status.toLowerCase(), approved, preview }));
   const line = text.match(/^Core components:(.*)$/m)?.[1].trim() ?? '';
-  const core = /^none/i.test(line) ? [] : line.split(',').map((c) => c.replaceAll('`', '').trim()).filter(Boolean);
-  return { gates, core };
+  const core = /^none/i.test(line) ? [] : names(line);
+  return { gates, core, groups };
 }
 
-export function checkGates({ gates }) {
+export function checkGates({ gates, groups }) {
   const errors = [];
+  const evidence = (rule, name, e) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(e.approved)) errors.push(`${rule} ${name} is passed without an approval date (YYYY-MM-DD)`);
+    if (!/https?:\/\/|\]\([^)]+\)/.test(e.preview)) errors.push(`${rule} ${name} is passed without a preview link`);
+  };
   for (const g of GATES) {
     const e = gates[g];
     if (!e) {
@@ -52,10 +64,16 @@ export function checkGates({ gates }) {
     if (!STATUSES.includes(e.status)) errors.push(`G1 ${g}: unknown status "${e.status}"`);
     if (e.status === 'skipped' && g !== 'Templates') errors.push(`G1 ${g} cannot be skipped`);
     if (e.status !== 'passed') continue;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(e.approved)) errors.push(`G2 ${g} is passed without an approval date (YYYY-MM-DD)`);
-    if (!/https?:\/\/|\]\([^)]+\)/.test(e.preview)) errors.push(`G2 ${g} is passed without a preview link`);
+    evidence('G2', g, e);
     const open = GATES.slice(0, GATES.indexOf(g)).find((p) => gates[p]?.status !== 'passed');
     if (open) errors.push(`G3 ${g} is passed but ${open} is not`);
+  }
+  for (const e of groups) {
+    if (!STATUSES.includes(e.status) || e.status === 'skipped') errors.push(`G6 ${e.name}: unknown status "${e.status}"`);
+    if (!e.components.length) errors.push(`G6 ${e.name} lists no components`);
+    if (e.status !== 'passed') continue;
+    evidence('G6', e.name, e);
+    if (gates.System?.status !== 'passed') errors.push(`G6 ${e.name} is passed but System is not`);
   }
   return errors;
 }
@@ -64,7 +82,7 @@ export function checkGates({ gates }) {
 export function checkDesign(text, ids, designTool) {
   const errors = [];
   const waiting = [];
-  const section = text.split(/^## /m).find((s) => /^Build\s*$/m.test(s.split('\n')[0])) ?? '';
+  const section = sectionOf(text, 'Build');
   for (const [, tick, rest] of section.matchAll(/^\s*- \[([ xX])\] (.+)$/gm)) {
     const id = rest.split(/\s{2,}|\s+\w+:/)[0].replaceAll('`', '').trim().toLowerCase().replaceAll(' ', '-');
     if (!ids.includes(id) || tick === ' ') continue;
@@ -107,12 +125,14 @@ export function componentsIn({ web = [], native = [], ids = [] }) {
   return found;
 }
 
-export function checkCode({ gates, core }, components) {
+export function checkCode({ gates, core, groups }, components) {
   const passed = (g) => gates[g]?.status === 'passed';
+  const approved = new Set(groups.filter((g) => g.status === 'passed').flatMap((g) => g.components));
   const errors = [];
   for (const c of components) {
     const need = !core.includes(c.id) ? 'System' : c.platform === 'native' ? 'Foundations' : 'Core';
     if (!passed(need)) errors.push(`G4 ${c.path}: ${c.id} needs the ${need} gate, which is not passed`);
+    else if (need === 'System' && !approved.has(c.id)) errors.push(`G4 ${c.path}: ${c.id} is in no approved group under "Component groups" in PROGRESS.md`);
   }
   return errors;
 }
@@ -151,7 +171,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     // ls-tree tells "not there" (nothing approved) apart from a failed read, which must not pass as either.
     approvals = git('ls-tree', '--name-only', base, './PROGRESS.md').trim()
       ? parseProgress(git('show', `${base}:./PROGRESS.md`))
-      : { gates: {}, core: [] };
+      : { gates: {}, core: [], groups: [] };
   }
   const registry = join(dir, 'registry', 'registry.json');
   const { components: entries = [], system } = existsSync(registry) ? JSON.parse(readFileSync(registry, 'utf8')) : {};
