@@ -9,7 +9,7 @@ export const example = join(starter, 'example');
 // A throwaway copy of the example system, edited by `mutate(dir)`.
 export function fixture(mutate = () => {}) {
   const dir = mkdtempSync(join(tmpdir(), 'ds-fixture-'));
-  cpSync(example, dir, { recursive: true });
+  cpSync(example, dir, { recursive: true, filter: (f) => !f.endsWith('node_modules') }); // Vitest keeps a cache there
   mutate(dir);
   return dir;
 }

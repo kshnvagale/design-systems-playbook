@@ -71,6 +71,45 @@ test('K3 accepts a text field ring drawn around its box, and not the box shadow 
   assert.ok(has(bare, 'K3 dialog [light] step 1'));
 });
 
+// One focusable swatch in a box, with the ring drawn however `css` says.
+const ringErrors = async (css, body = '<span class="box"><button id="open">Blue</button></span>', steps = [{ press: 'Tab', expect: { focused: '#open', focusVisible: true } }]) => {
+  const d = fixture((d) => {
+    writeFileSync(join(d, 'preview', 'dialog.html'), `<!doctype html><html lang="en"><title>Ring</title><style>.box { display: inline-flex; padding: 8px; } button, input { border: 0; outline: 0; min-height: 24px; color: #000; background: #fff; } ${css}</style><main><h1>Ring</h1>${body}</main></html>`);
+    writeFileSync(join(d, 'specs', 'dialog.keyboard.json'), JSON.stringify({ component: 'dialog', page: 'preview/dialog.html', steps }));
+  });
+  return (await checkA11y(d, { chromium })).errors.filter((e) => e.startsWith('K3 dialog [light]'));
+};
+
+test('K3 wants exactly one ring: two fail', { skip }, async () => {
+  const field = '<label for="open">Amount</label> <span class="box"><input id="open"></span>';
+  const twice = await Promise.all([
+    ringErrors('#open:focus-visible { outline: 2px solid #000; box-shadow: 0 0 0 4px #05f; }'),
+    ringErrors('#open:focus-visible { outline: 2px solid #000; } .box:focus-within { box-shadow: 0 0 0 2px #05f; }'),
+    ringErrors('#open:focus-visible { outline: auto; } .box:focus-within { outline: 2px solid #05f; }', field),
+    ringErrors('#open { position: relative; } #open:focus-visible { outline: 2px solid #000; } #open:focus-visible::after { content: ""; position: absolute; inset: -6px; outline: 2px solid #05f; }'),
+  ]);
+  for (const [i, errors] of twice.entries()) {
+    assert.equal(errors.length, 1, `case ${i}: ${errors}`);
+    assert.match(errors[0], /2 focus rings/);
+  }
+});
+
+test('K3 does not take a resting shadow for a ring', { skip }, async () => {
+  const errors = await ringErrors('#open { box-shadow: 0 1px 2px #000; }');
+  assert.match(errors.join(), /no visible focus indicator/);
+});
+
+test('K3 accepts one ring next to a gap, a resting shadow, a clear outline or a selected look', { skip }, async () => {
+  const swatch = '<button id="open" aria-pressed="false" onclick="this.setAttribute(\'aria-pressed\', true)">Blue</button>';
+  const once = await Promise.all([
+    ringErrors('#open:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #05f; outline: 2px solid transparent; }'),
+    ringErrors('#open { box-shadow: 0 1px 2px #000; } #open:focus-visible { outline: 2px solid #05f; }'),
+    ringErrors('#open { position: relative; } #open:focus-visible::after { content: ""; position: absolute; inset: -4px; outline: 2px solid #05f; }'),
+    ringErrors('#open[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #000; } #open:focus-visible { outline: 2px solid #05f; }', swatch, [{ press: 'Tab' }, { press: 'Enter', expect: { focused: '#open', activated: '#open', focusVisible: true } }]),
+  ]);
+  assert.deepEqual(once, [[], [], [], []]);
+});
+
 test('K4 fails a dialog that is not modal: focus escapes behind it and Escape does nothing', { skip }, async () => {
   const d = fixture((d) => {
     const p = join(d, 'preview', 'dialog.html');

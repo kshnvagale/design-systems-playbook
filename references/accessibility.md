@@ -46,7 +46,7 @@ happens) before the component is built. That table is what layer 3 tests and lay
 Every interactive component gets a Playwright test file that drives the keyboard only:
 
 1. **Reach it.** Tab reaches it once, in visual order; Shift+Tab leaves it backwards.
-2. **See it.** The focus ring is visible (`focus-visible`) and not hidden behind sticky
+2. **See it.** Exactly one focus ring is visible (`focus-visible`) and not hidden behind sticky
    headers or sheets (WCAG 2.2 [Focus Not Obscured](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum)).
 3. **Use it.** Every key in the spec's keyboard table does what the table says. Enter and
    Space on buttons; arrows inside composites (tabs, radio groups, menus, listboxes) with one

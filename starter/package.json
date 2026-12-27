@@ -5,7 +5,7 @@
   "description": "Runnable reference tools for the design systems playbook: foundations generator, token build, gates, second-brand test, accessibility checks, generated agent skill, MCP server, lint rules, codemod, coverage, pseudo-locale.",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": "^22.22.2 || ^24.15.0 || >=26"
   },
   "scripts": {
     "foundations:build": "node scripts/generate-foundations.mjs example",
@@ -16,13 +16,17 @@
     "skill:check": "node scripts/generate-skill.mjs example --check",
     "gates": "node scripts/check-tokens.mjs example && node scripts/check-bindings.mjs example && node scripts/check-brands.mjs example && node scripts/check-registry.mjs example",
     "a11y": "node a11y/check-a11y.mjs example",
-    "verify": "npm run foundations:check && npm run tokens:check && npm run skill:check && npm run gates && npm run typecheck",
+    "verify": "npm run foundations:check && npm run tokens:check && npm run skill:check && npm run gates && npm run typecheck && npm run test:components",
     "test": "node --test test/*.test.mjs",
+    "test:components": "vitest run --root example",
     "mcp": "node mcp/server.mjs example",
     "typecheck": "tsc -p example/tsconfig.json"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "ajv": "^8.17.1",
@@ -30,9 +34,11 @@
     "esbuild": "^0.28.2",
     "eslint": "^9.0.0 || ^10.0.0",
     "jscodeshift": "^17.0.0",
+    "jsdom": "^31.3.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "typescript": "^5.9.0",
+    "vitest": "^5.1.2",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   }

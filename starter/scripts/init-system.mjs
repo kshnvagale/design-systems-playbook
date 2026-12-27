@@ -51,6 +51,7 @@ plan.set('PROGRESS.md', { text: template('PROGRESS.md') });
 plan.set('eslint.config.js', { text: template('eslint.config.js') });
 plan.set('.github/workflows/verify.yml', { text: template('verify.yml') });
 plan.set('src/components/.gitkeep', { text: '' });
+plan.set('vitest.config.ts', { from: join(starter, 'example/vitest.config.ts') });
 plan.set('tsconfig.json', { text: template('tsconfig.json') });
 plan.set('src/env.d.ts', { text: template('env.d.ts') });
 
@@ -79,9 +80,10 @@ plan.set('package.json', {
       gates: 'node scripts/check-tokens.mjs . && node scripts/check-bindings.mjs . && node scripts/check-brands.mjs . && node scripts/check-registry.mjs . && node scripts/check-layers.mjs registry/registry.json src/components',
       'progress:check': 'node scripts/check-progress.mjs .',
       typecheck: 'tsc',
+      test: 'vitest run --passWithNoTests',
       lint: 'eslint --no-error-on-unmatched-pattern src',
       a11y: 'node a11y/check-a11y.mjs .',
-      verify: 'npm run foundations:check && npm run tokens:check && npm run skill:check && npm run gates && npm run progress:check && npm run typecheck && npm run lint',
+      verify: 'npm run foundations:check && npm run tokens:check && npm run skill:check && npm run gates && npm run progress:check && npm run typecheck && npm test && npm run lint',
       mcp: 'node mcp/server.mjs .',
     },
     devDependencies: { ...base.devDependencies, 'typescript-eslint': '^8.46.0' },

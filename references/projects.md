@@ -143,7 +143,8 @@ Do not rerun the setup command; it refuses, because the files exist.
    - **`templates/verify.yml`** and, with iOS, **`templates/verify-ios.yml`**: the same, to
      `.github/workflows/`.
    - **`package.json`**: install the changed dependency versions with `npm i -D`. Keep your
-     scripts.
+     scripts, and add new ones, such as `test`, to `verify` as `init-system.mjs` writes them. Its
+     `vitest.config.ts` comes from `starter/example/`.
    - **`example/`**: never copy it over your tokens, specs or registry. Read the change and
      apply it only if it fixes something you still use from the example. The Gradle and Swift
      project files that `add-native.mjs` copied come from `example/native/`: carry fixes to those.

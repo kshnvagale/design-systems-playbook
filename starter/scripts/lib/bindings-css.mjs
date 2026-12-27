@@ -100,6 +100,9 @@ function transitionOf(spec, bindings, motion) {
   return [['transition', props.map((p) => `${p} ${v(motion.token)}`).join(', ')]];
 }
 
+// Without these inside, padding and a border make the part bigger than the token says.
+const SIZED = ['min-height', 'min-width', 'max-width', 'padding-inline', 'padding-block', 'border-width'];
+
 const block = (selector, decls) => `${selector} {\n${decls.map(([p, val]) => `  ${p}: ${val};`).join('\n')}\n}\n`;
 const inside = (query, css) => `@media ${query} {\n${css.replace(/^(?=.)/gm, '  ')}}\n`;
 
@@ -144,6 +147,10 @@ export function bindingsCss(spec) {
   const hit = spec.web?.hitArea && bindings.find((b) => b.property === 'min-hit-area');
   if (spec.web?.hitArea && !hit) throw new Error(`${spec.component}: web.hitArea needs a min-hit-area binding`);
   css += block(rootIf(''), Object.entries({ 'box-sizing': 'border-box', ...(hit ? { position: 'relative' } : {}), ...(spec.web?.base ?? {}) }));
+  // box-sizing is not inherited, and a system cannot count on the app having a reset.
+  for (const part of new Set(bindings.filter((b) => SIZED.includes(b.property) && b.part !== 'focus-ring').map((b) => partOf(b.part)))) {
+    if (part) css += block(rootIf('') + part, [['box-sizing', 'border-box']]);
+  }
   if (hit) {
     const grow = `min(0px, (100% - ${v(hit.token)}) / 2)`;
     css += block(`${rootIf('')}::after`, [['content', '""'], ['position', 'absolute'], ['inset-inline', grow], ['inset-block', grow]]);

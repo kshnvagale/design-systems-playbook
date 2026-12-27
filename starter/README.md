@@ -2,7 +2,7 @@
 
 The references describe a token build, gates, lint rules, a codemod and a coverage meter.
 This folder ships working versions of them, with tests, so a team or an agent copies and
-adapts instead of rewriting them from prose. Everything here runs on Node 20+.
+adapts instead of rewriting them from prose. Everything here runs on Node 22.22 or later.
 
 ```
 npm install
@@ -26,7 +26,7 @@ If you got this folder from an installed skill, copy it out first, then run
 | Token gates | `node scripts/check-tokens.mjs <dir>` | `naming.md`, `token-bindings.md` N1-N3, plus alias, orphan-primitive and contrast checks in every context |
 | Binding gates | `node scripts/check-bindings.mjs <dir>` | `token-bindings.md` B1, B2, B3, B5, B6 |
 | Second-brand gate | `node scripts/check-brands.mjs <dir>` | `rebrand.md` second-brand test: a test-only brand exists (SB1), brand files match their params (SB2), every visual binding moves when the brand does (SB3). The token and binding gates already run in every brand and theme |
-| Accessibility checks | `node a11y/check-a11y.mjs <dir>` | `accessibility.md` layers 2 and 3: axe-core with the WCAG 2.0 to 2.2 A and AA rules, then each `specs/<id>.keyboard.json` (the APG keyboard model as data: focus order, Enter and Space, visible focus), in every shipped theme. A page is `.html`, or `.tsx` that shows the real React component; once a component exists its page must import it. Also measures text over gradients and images, waits for fades to finish, and checks `design/preview.html` when there is one |
+| Accessibility checks | `node a11y/check-a11y.mjs <dir>` | `accessibility.md` layers 2 and 3: axe-core with the WCAG 2.0 to 2.2 A and AA rules, then each `specs/<id>.keyboard.json` (the APG keyboard model as data: focus order, Enter and Space, exactly one visible focus ring), in every shipped theme. A page is `.html`, or `.tsx` that shows the real React component; once a component exists its page must import it. Also measures text over gradients and images, waits for fades to finish, and checks `design/preview.html` when there is one |
 | Skill generator | `node scripts/generate-skill.mjs <dir> [--check]` | `handoff.md` section 3, `agent-context.md`. Writes the system's own `SKILL.md`, `references/components-<platform>.md`, `references/tokens.md` and an `AGENTS.md` router from the registry and tokens, with the hard rules verbatim and the hand-written judgment from `skill/handwritten.md` copied in and marked. Every component and semantic token name inline, details in references. `--check` fails when the registry or tokens moved and the skill did not. `--repo` writes to the places agents look in a real repo, `.claude/skills/` included |
 | Repo setup | `node scripts/init-system.mjs <repo> --name <name> --package <@scope/pkg>` | `projects.md`. Sets up a new system repo; see "Setting up a real repo" |
 | Native setup | `node scripts/add-native.mjs <repo> [--ios] [--android]` | `projects.md`, "Native". After the Foundations gate, copies the Swift package and Gradle build into a real repo, renames the example packages and points the gate check at the native folders. With iOS it also installs `.github/workflows/verify-ios.yml`, which builds and tests the package on a GitHub Mac when an iOS file changes |
@@ -59,7 +59,8 @@ tokens/dark.json                    overrides for the dark context, same names
 icons/<name>.svg                    one per icon, plus icons.json for the ones that mirror
 specs/<id>.bindings.json            one per component
 specs/<id>.keyboard.json            the component's APG keyboard script
-src/components/button/              the React Button, on the generated CSS
+src/components/button/              the React Button, on the generated CSS, and its test
+vitest.config.ts                    the component test runner; init-system.mjs copies it
 preview/<id>.html or .tsx           the page the accessibility checks open; .tsx shows the real component
 registry/registry.json              the allowlist, plus "system": name, skill name, source of truth
 skill/handwritten.md                philosophy, judgment calls, traps: the part no generator writes
@@ -105,7 +106,8 @@ Then:
    paid GitHub plan (`projects.md`, "Setup, once").
 2. Components go in `src/components/<id>/`, one folder per registry id, and each brings its own
    `preview/<id>.tsx`. For native, run `add-native.mjs` once the Foundations gate has passed.
-3. `verify` already checks types. Add your component tests to it when the first component lands (`build-architecture.md`).
+3. Put component tests in `src/components/<id>/<id>.test.tsx`. `verify` runs them with Vitest and
+   Testing Library in jsdom; copy the shape of `example/src/components/button/button.test.tsx`.
 4. Point the agent hooks (`agent-hooks.md`) at the same commands.
 5. Every breaking change adds a `migrations/<version>.json` for the codemod and a lint rule
    (`maintenance.md`).

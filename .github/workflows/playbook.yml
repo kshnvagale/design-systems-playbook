@@ -52,7 +52,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          if [ -n "$BASE" ] && files=$(git diff --name-only "$BASE...HEAD" 2>/dev/null) && ! grep -qE '^(starter/example/(Package\.swift$|build/ios/|native/ios/|native/verify-mac\.sh$)|\.github/workflows/playbook\.yml$)' <<<"$files"; then
+          if [ -n "$BASE" ] && files=$(git diff --name-only "$BASE...HEAD" 2>/dev/null) && ! grep -qE '^(starter/example/(Package\.swift$|build/ios/|native/ios/|native/verify-mac\.sh$)|starter/scripts/lib/native-code\.mjs$|starter/test/reserved\.test\.mjs$|\.github/workflows/playbook\.yml$)' <<<"$files"; then
             echo "ios=false" >> "$GITHUB_OUTPUT"
           else
             echo "ios=true" >> "$GITHUB_OUTPUT"
@@ -67,6 +67,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      - name: Swift generated from option names that are keywords parses
+        working-directory: starter
+        run: npm ci && node --test test/reserved.test.mjs
       - run: command -v swiftlint || brew install swiftlint
       - name: Build, snapshot tests and SwiftLint fixtures
         working-directory: starter/example
