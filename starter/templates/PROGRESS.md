@@ -1,7 +1,7 @@
 # {{NAME}} design system: progress
 
-The build's state file. Only the lead writes it. `npm run progress:check` reads the Gates table
-and the `Core components` line, so keep their format.
+The build's state file. Only the lead writes it. `npm run progress:check` reads the Gates table,
+the `Core components` line and the Component groups table, so keep their format.
 
 The tokens, Button and Dialog in this repo are the starter's example. Replace the values at the
 Foundations gate and review both components at the Core gate; they are not approved.
@@ -20,6 +20,15 @@ link), or `skipped` (Templates only). A gate counts for other threads once this 
 | Templates | not started | | |
 
 Core components: none yet
+
+## Component groups
+
+Every other component, by registry name, in the group whose preview was approved. The first group
+is the one the System gate approves. Statuses are the same as above; a component is built only once
+its group has `passed` here.
+
+| Group | Components | Status | Approved | Preview |
+|---|---|---|---|---|
 
 ## Decisions
 

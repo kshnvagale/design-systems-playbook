@@ -71,7 +71,7 @@ if (before) {
   pkg.scripts['progress:check'] = [before, ...dirs.filter((d) => !before.includes(d)).map((d) => `--native ${d}`)].join(' ');
   writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
 }
-console.log(`wrote ${plan.size} native files to ${target}. Put button on the "Core components" line in PROGRESS.md, or progress:check asks for the System gate.`);
+console.log(`wrote ${plan.size} native files to ${target}. Put button on the "Core components" line in PROGRESS.md, or progress:check asks for the System gate and an approved group.`);
 if (want.includes('android')) console.log('Android: cd native/android && ./setup-sdk.sh (a sandbox with no SDK), then ./gradlew :ds-components:recordRoborazziDebug, look at the images and commit them.');
 if (want.includes('ios')) console.log('iOS: RECORD=1 ./native/verify-mac.sh ios, on a Mac. .github/workflows/verify-ios.yml runs the same checks on a GitHub Mac; make its `ios` job a required check. On a private repo macOS minutes cost about ten times Linux ones.');
 if (!before) console.log(`package.json has no progress:check script; add ${dirs.map((d) => `--native ${d}`).join(' ')} where you run check-progress.mjs.`);
