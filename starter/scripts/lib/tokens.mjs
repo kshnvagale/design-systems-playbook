@@ -4,8 +4,9 @@
 
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { aliasTarget, aliasesIn } from './color.mjs';
 
-export { aliasTarget, aliasesIn, hexOf, rgbOf, alphaOf, over, luminance, contrast } from './color.mjs';
+export { aliasTarget, aliasesIn, hexOf, rgbOf, alphaOf, over, luminance, contrast, gradientColors } from './color.mjs';
 
 const ALIAS = /^\{([^}]+)\}$/;
 
@@ -186,6 +187,26 @@ export function resolveValue(flat, value, seen = []) {
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, resolveValue(flat, v, seen)]));
   }
   return value;
+}
+
+// ---- gradients -------------------------------------------------------------
+// A DTCG gradient is a list of { color, position } and says nothing about direction. The angle rides in
+// $extensions["org.design-systems-playbook"].gradient.angle, in CSS degrees: 0 points up, 90 right,
+// 180 down. An empty list means no gradient. Returns { angle, stops } or throws with the reason.
+export function gradientOf(flat, name) {
+  const stops = resolve(flat, name);
+  const stop = (why) => { throw new Error(`${name}: ${why}`); };
+  if (!Array.isArray(stops)) stop('a gradient is a list of { "color", "position" } stops, or [] for none');
+  if (!stops.length) return { angle: 0, stops };
+  let angle;
+  for (let at = name; at && angle === undefined; at = aliasTarget(flat[at].$value)) angle = flat[at].$extensions?.[EXT]?.gradient?.angle;
+  if (typeof angle !== 'number') stop(`a DTCG gradient has no direction; add $extensions["${EXT}"].gradient.angle in CSS degrees, such as 180 for top to bottom`);
+  if (stops.length < 2) stop('a gradient needs at least two stops');
+  for (const [i, s] of stops.entries()) {
+    if (!s?.color || typeof s.position !== 'number' || s.position < 0 || s.position > 1) stop('every stop needs a color and a position from 0 to 1');
+    if (i && s.position < stops[i - 1].position) stop('stops go in order of position');
+  }
+  return { angle, stops };
 }
 
 // ---- value helpers ---------------------------------------------------------

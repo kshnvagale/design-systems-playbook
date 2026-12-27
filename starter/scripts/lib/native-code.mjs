@@ -10,14 +10,15 @@
 //
 //   Shadows:      a list of layers. A layer whose colour differs by theme is a themed colour like any
 //                 other; layers are matched across themes by their geometry.
+//   Gradients:    stops as themed colours plus the CSS angle, drawn as CSS draws them at any size.
 //   Motion:       a transition is a SwiftUI Animation and a DsTransition (Compose easing and
 //                 milliseconds). Pass nothing instead when the user asks for reduced motion.
 //
 // A property with no native form is listed in a comment in the generated file, never dropped
 // silently.
 
-import { resolve, px, hexOf, aliasesIn } from './tokens.mjs';
-import { lookup, optionCombos, stateSets, setName, appliesTo } from './bindings.mjs';
+import { resolve, gradientOf, px, hexOf, aliasesIn } from './tokens.mjs';
+import { lookup, optionCombos, stateSets, setName, appliesTo, NONE, PROPERTY_TYPES } from './bindings.mjs';
 
 const EXT = 'org.design-systems-playbook';
 const pascal = (s) => s.split(/[-.]/).map((w) => w[0].toUpperCase() + w.slice(1)).join('');
@@ -141,6 +142,86 @@ export function kotlinShadows(flat, shadows) {
   return s + '}\n';
 }
 
+// { token: { angle, stops: [{ position, name, colors: { theme: hex } }] } }. The stops line up across
+// themes. A theme with no gradient draws the same stops fully clear.
+export function gradientLayers(flats) {
+  const themes = Object.keys(flats);
+  const out = {};
+  for (const token of ofType(flats[themes[0]], 'gradient')) {
+    const each = themes.map((t) => gradientOf(flats[t], token));
+    const drawn = each.filter((g) => g.stops.length);
+    const [first = each[0]] = drawn;
+    const same = (g) => g.angle === first.angle && g.stops.length === first.stops.length && g.stops.every((s, i) => s.position === first.stops[i].position);
+    if (!drawn.every(same)) throw new Error(`${token}: the stops, their positions and the angle must be the same in every theme; change only the colours`);
+    out[token] = {
+      angle: first.angle,
+      stops: first.stops.map((s, i) => ({ position: s.position, name: `color.${token}.stop-${i + 1}`, colors: Object.fromEntries(themes.map((t, k) => [t, each[k].stops.length ? hexOf(each[k].stops[i].color) : `${hexOf(s.color).slice(0, 7)}00`])) })),
+    };
+  }
+  return out;
+}
+
+export function swiftGradients(flat, gradients) {
+  if (!Object.keys(gradients).length) return '';
+  let s = `/// A linear gradient token. \`angle\` is the CSS angle: 0 points up, 90 right, 180 down.
+public struct DSGradient: Sendable {
+    public let stops: [Gradient.Stop]
+    public let angle: Double
+
+    public init(stops: [Gradient.Stop], angle: Double) {
+        self.stops = stops
+        self.angle = angle
+    }
+
+    /// The gradient as CSS draws it in a box of this size. With no stops there is nothing to draw.
+    public func linear(in size: CGSize) -> LinearGradient {
+        let turn = angle * Double.pi / 180
+        let width = Double(max(size.width, 1)), height = Double(max(size.height, 1))
+        let half = (abs(width * sin(turn)) + abs(height * cos(turn))) / 2
+        let dx = sin(turn) * half / width, dy = -cos(turn) * half / height
+        return LinearGradient(stops: stops, startPoint: UnitPoint(x: 0.5 - dx, y: 0.5 - dy), endPoint: UnitPoint(x: 0.5 + dx, y: 0.5 + dy))
+    }
+}
+
+public enum DSGradients {
+`;
+  for (const [token, { angle, stops }] of Object.entries(gradients)) {
+    s += `    /// ${flat[token].$description ?? token}\n    public static var ${camel(token.split('.'))}: DSGradient {\n`;
+    s += `        DSGradient(stops: [${stops.length ? `\n${stops.map((x) => `            Gradient.Stop(color: ${swiftColor(x.name)}, location: ${x.position}),\n`).join('')}        ` : ''}], angle: ${angle})\n    }\n`;
+  }
+  return s + '}\n';
+}
+
+export function kotlinGradients(flat, gradients) {
+  if (!Object.keys(gradients).length) return '';
+  let s = `@Immutable
+data class DsGradientStop(val position: Float, val color: Color)
+
+/** A linear gradient token. [angle] is the CSS angle: 0 points up, 90 right, 180 down. */
+@Immutable
+data class DsGradient(val stops: List<DsGradientStop>, val angle: Float) {
+    /** The gradient as CSS draws it, sized to what it fills. Null when there is nothing to draw. */
+    fun brush(): Brush? = if (stops.isEmpty()) null else object : ShaderBrush() {
+        override fun createShader(size: Size): Shader {
+            val turn = Math.toRadians(angle.toDouble())
+            val half = (abs(size.width * sin(turn)) + abs(size.height * cos(turn))) / 2
+            val reach = Offset((sin(turn) * half).toFloat(), (-cos(turn) * half).toFloat())
+            val center = Offset(size.width / 2, size.height / 2)
+            return LinearGradientShader(center - reach, center + reach, stops.map { it.color }, stops.map { it.position })
+        }
+    }
+}
+
+object DsGradients {
+`;
+  for (const [token, { angle, stops }] of Object.entries(gradients)) {
+    const list = stops.map((x) => `        DsGradientStop(${float(x.position)}, ${kotlinColor(x.name)}),\n`).join('');
+    s += `    /** ${flat[token].$description ?? token} */\n`;
+    s += `    fun ${camel(token.split('.'))}(${list ? '' : '@Suppress("UNUSED_PARAMETER") '}colors: DsColors): DsGradient = DsGradient(${list ? `listOf(\n${list}    )` : 'emptyList()'}, ${float(angle)})\n`;
+  }
+  return s + '}\n';
+}
+
 // Members of DSTokens / DsMotion for every number, duration, easing and transition token.
 export function swiftMotion(flat) {
   const line = (name, type, value) => `    public static let ${camel(name.split('.'))}: ${type} = ${value}\n`;
@@ -183,6 +264,7 @@ const SWIFT = {
   dimension: ['CGFloat', (t) => `DSTokens.${camel(t.split('.'))}`],
   typography: ['Font', (t) => `.ds${pascal(t.split('.').slice(1).join('-'))}`],
   shadow: ['[DSShadow]', (t) => `DSShadows.${camel(t.split('.'))}`],
+  gradient: ['DSGradient', (t) => `DSGradients.${camel(t.split('.'))}`],
   number: ['Double', (t) => `DSTokens.${camel(t.split('.'))}`],
   duration: ['TimeInterval', (t) => `DSTokens.${camel(t.split('.'))}`],
   transition: ['Animation', (t) => `DSTokens.${camel(t.split('.'))}`],
@@ -192,10 +274,16 @@ const KOTLIN = {
   dimension: ['Dp', (t) => `DsDimens.${camel(t.split('.'))}`],
   typography: ['TextStyle', (t) => `DsTypography.${camel(t.split('.').slice(1))}`],
   shadow: ['List<DsShadow>', (t) => `DsShadows.${camel(t.split('.'))}(colors)`],
+  gradient: ['DsGradient', (t) => `DsGradients.${camel(t.split('.'))}(colors)`],
   number: ['Float', (t) => `DsNumbers.${camel(t.split('.'))}`],
   duration: ['Int', (t) => `DsMotion.${camel(t.split('.'))}`],
   transition: ['DsTransition', (t) => `DsMotion.${camel(t.split('.'))}`],
 };
+
+// "token": "none", per type. No transition is no value at all: the change is instant.
+const SWIFT_NONE = { color: 'Color.clear', dimension: '0', shadow: '[]', gradient: 'DSGradient(stops: [], angle: 0)', duration: '0', transition: 'nil' };
+const KOTLIN_NONE = { color: 'Color.Transparent', dimension: 'Dp(0f)', shadow: 'emptyList()', gradient: 'DsGradient(emptyList(), 0f)', duration: '0', transition: 'null' };
+const always = (cells, type) => cells.every((c) => c.token && !(c.token === NONE && type === 'transition'));
 
 // Everything both languages need about a spec on one platform: its options and states, and per
 // part x property the token for every combination.
@@ -210,8 +298,8 @@ function shape(spec, platform, flat) {
       at: { ...combo, state: setName(set) },
       token: lookup(bindings, part, property, combo, set, { states: spec.states, platform })?.token ?? null,
     })));
-    const token = cells.find((c) => c.token)?.token;
-    return { part, property, cells, type: flat[token]?.$type };
+    const token = cells.find((c) => c.token && c.token !== NONE)?.token;
+    return { part, property, cells, type: token ? flat[token]?.$type : [PROPERTY_TYPES[property]].flat()[0] };
   });
   return { options, dims, pairs };
 }
@@ -248,7 +336,7 @@ export function swiftBindings(spec, flat) {
       continue;
     }
     const [swiftType, expr] = SWIFT[type];
-    const value = (t) => (t ? expr(t) : 'nil');
+    const value = (t) => (t === NONE ? SWIFT_NONE[type] : t ? expr(t) : 'nil');
     const write = (node, pad) => {
       if (node === null || typeof node === 'string') return `${pad}return ${value(node)}\n`;
       return `${pad}switch ${camel([node.dim])} {\n${node.branches.map((b) => {
@@ -256,7 +344,7 @@ export function swiftBindings(spec, flat) {
         return typeof b.next === 'object' && b.next ? `${head}\n${write(b.next, pad + '    ')}` : `${head} return ${value(b.next)}\n`;
       }).join('')}${pad}}\n`;
     };
-    const ret = cells.every((c) => c.token) ? swiftType : `${swiftType}?`;
+    const ret = always(cells, type) ? swiftType : `${swiftType}?`;
     const fn = camel([part, property]);
     const tree = decide(cells, dims);
     if (!dims.length) s += `    public static var ${fn}: ${ret} { ${value(tree)} }\n`;
@@ -287,12 +375,12 @@ export function kotlinBindings(spec, flat, pkg) {
     }
     const [kotlinType, expr] = KOTLIN[type];
     const write = (node, pad) => {
-      if (node === null || typeof node === 'string') return node ? expr(node) : 'null';
+      if (node === null || typeof node === 'string') return node === NONE ? KOTLIN_NONE[type] : node ? expr(node) : 'null';
       return `when (${camel([node.dim])}) {\n${node.branches.map((b) => `${pad}    ${b.values.map((v) => `Ds${C}${pascal(node.dim)}.${pascal(v)}`).join(', ')} -> ${write(b.next, pad + '    ')}\n`).join('')}${pad}}`;
     };
-    const ret = cells.every((c) => c.token) ? kotlinType : `${kotlinType}?`;
+    const ret = always(cells, type) ? kotlinType : `${kotlinType}?`;
     const fn = camel([part, property]);
-    const all = [...(['color', 'shadow'].includes(type) ? ['colors: DsColors'] : []), ...params];
+    const all = [...(['color', 'shadow', 'gradient'].includes(type) ? ['colors: DsColors'] : []), ...params];
     const body = write(decide(cells, dims), '    ');
     s += all.length ? `    fun ${fn}(${all.join(', ')}): ${ret} = ${body}\n` : `    val ${fn}: ${ret} get() = ${body}\n`;
   }

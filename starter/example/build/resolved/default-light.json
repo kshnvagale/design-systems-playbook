@@ -28,6 +28,7 @@
   "color.text.on-accent": "#fcfcfc",
   "elevation.shadow.control": [],
   "elevation.shadow.overlay": [],
+  "gradient.control.fill": [],
   "motion.control.fade": {
     "duration": {
       "value": 100,

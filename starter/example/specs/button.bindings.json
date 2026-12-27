@@ -23,6 +23,8 @@
     { "part": "container", "property": "background", "when": { "variant": "primary" }, "state": "focus", "token": "color.background.accent" },
     { "part": "container", "property": "background", "when": { "variant": "primary" }, "state": "pressed", "token": "color.background.accent.pressed" },
     { "part": "container", "property": "background", "state": "disabled", "token": "color.background.disabled" },
+    { "part": "container", "property": "gradient", "token": "gradient.control.fill" },
+    { "part": "container", "property": "gradient", "state": "disabled", "token": "none" },
     { "part": "label", "property": "color", "when": { "variant": "primary" }, "token": "color.text.on-accent" },
     { "part": "label", "property": "color", "state": "disabled", "token": "color.text.disabled" },
     { "part": "label", "property": "typography", "when": { "size": "md" }, "token": "type.label.md" },

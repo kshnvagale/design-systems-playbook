@@ -32,6 +32,7 @@ public struct DSButtonStyle: ButtonStyle {
             .padding(.horizontal, t.paddingInline)
             .padding(.vertical, t.paddingBlock)
             .frame(minHeight: t.minHeight)
+            .background { DSGradientLayer(t.gradient, in: shape) }
             .background(shape.fill(t.background))
             .background { DSShadowLayers(t.shadows, in: shape) }
             .overlay(shape.strokeBorder(t.borderColor, lineWidth: t.borderWidth))
@@ -50,13 +51,14 @@ public struct DSButtonStyle: ButtonStyle {
     private struct Resolved {
         let font: Font, labelColor: Color, background: Color, borderColor: Color
         let radius: CGFloat, borderWidth: CGFloat, paddingInline: CGFloat, paddingBlock: CGFloat, minHeight: CGFloat, hitArea: CGFloat
-        let shadows: [DSShadow], motion: Animation
+        let gradient: DSGradient, shadows: [DSShadow], motion: Animation
         let focusRing: (color: Color, width: CGFloat)?
 
         init(variant v: DSButtonVariant, size s: DSButtonSize, state st: DSButtonState) {
             font = DSButtonTokens.labelTypography(variant: v, size: s, state: st)
             labelColor = DSButtonTokens.labelColor(variant: v, size: s, state: st)
             background = DSButtonTokens.containerBackground(variant: v, size: s, state: st)
+            gradient = DSButtonTokens.containerGradient(variant: v, size: s, state: st)
             borderColor = DSButtonTokens.containerBorderColor(variant: v, size: s, state: st)
             radius = DSButtonTokens.containerRadius(variant: v, size: s, state: st)
             borderWidth = DSButtonTokens.containerBorderWidth(variant: v, size: s, state: st)

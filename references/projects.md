@@ -131,7 +131,8 @@ Do not rerun the setup command; it refuses, because the files exist.
      such as the ramp tables in `scripts/lib/foundations.mjs`, apply the change by hand and keep
      the edit.
    - **Generated code can change shape** when `build-tokens.mjs` or its libraries do. Look at the
-     diff in `build/`, and at each native component that calls the generated functions.
+     diff in `build/`, and at each native component that calls the generated functions. A build that
+     adds `Icons.xcassets` needs it beside `Colors.xcassets` in `Package.swift`.
    - **`templates/verify.yml`** and, with iOS, **`templates/verify-ios.yml`**: the same, to
      `.github/workflows/`.
    - **`package.json`**: install the changed dependency versions with `npm i -D`. Keep your

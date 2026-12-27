@@ -5,7 +5,7 @@
 //   figma   one DTCG file per resolver context. Figma's import makes a variable mode of each file
 //           (https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables) and takes
 //           px dimensions, one font name, durations in seconds, numbers and strings. A type role
-//           becomes its parts; shadows and easing have no variable type and stay effect styles.
+//           becomes its parts; shadows, gradients and easing have no variable type and stay styles.
 //   elyx    colors, lengths, numbers and strings as `tokens { }` groups. Groups cannot nest, so
 //           `color.background.accent.hover` is `background-accent-hover` in `colors`. Dark values
 //           go in a sibling file on the `appearance` context, and a size that differs on a native

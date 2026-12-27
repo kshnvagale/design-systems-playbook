@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.brand.ds.components.support.dsGradient
 import com.brand.ds.components.support.dsShadow
 import com.brand.ds.tokens.DsButtonSize
 import com.brand.ds.tokens.DsButtonState
@@ -89,6 +90,7 @@ fun DsButton(
                 .dsShadow(t.containerElevation(colors, variant, size, state), shape)
                 .clip(shape)
                 .background(background, shape)
+                .dsGradient(t.containerGradient(colors, variant, size, state), shape)
                 .then(border)
                 .defaultMinSize(minHeight = t.containerMinHeight(variant, size, state))
                 .padding(horizontal = t.containerPaddingInline(variant, size, state), vertical = t.containerPaddingBlock(variant, size, state)),

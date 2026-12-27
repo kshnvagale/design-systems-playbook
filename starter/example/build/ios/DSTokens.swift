@@ -64,3 +64,30 @@ public enum DSShadows {
         []
     }
 }
+
+/// A linear gradient token. `angle` is the CSS angle: 0 points up, 90 right, 180 down.
+public struct DSGradient: Sendable {
+    public let stops: [Gradient.Stop]
+    public let angle: Double
+
+    public init(stops: [Gradient.Stop], angle: Double) {
+        self.stops = stops
+        self.angle = angle
+    }
+
+    /// The gradient as CSS draws it in a box of this size. With no stops there is nothing to draw.
+    public func linear(in size: CGSize) -> LinearGradient {
+        let turn = angle * Double.pi / 180
+        let width = Double(max(size.width, 1)), height = Double(max(size.height, 1))
+        let half = (abs(width * sin(turn)) + abs(height * cos(turn))) / 2
+        let dx = sin(turn) * half / width, dy = -cos(turn) * half / height
+        return LinearGradient(stops: stops, startPoint: UnitPoint(x: 0.5 - dx, y: 0.5 - dy), endPoint: UnitPoint(x: 0.5 + dx, y: 0.5 + dy))
+    }
+}
+
+public enum DSGradients {
+    /// Gradient drawn over the fill of a control. None today; bound so a rebrand can add one.
+    public static var gradientControlFill: DSGradient {
+        DSGradient(stops: [], angle: 0)
+    }
+}

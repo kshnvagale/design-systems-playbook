@@ -143,11 +143,14 @@ Name durations by **step** when a control can speed the whole scale up or down
 (`foundations-playground.md`): `motion.duration.3` stays true at any speed, `motion.duration.150`
 does not. The starter uses steps.
 
-**Gradients have no portable token.** The DTCG
+**A gradient token needs an angle the standard does not have.** The DTCG
 [gradient type](https://w3c.github.io/cg-reports/design-tokens/CG-FINAL-format-20251028/#gradient)
-holds colors and stops, not a direction or a shape, so it cannot be turned into CSS, Swift or Kotlin without inventing one.
-The starter's build stops with that explanation. Make each stop a color token and keep the
-geometry in the component.
+holds colors and stops, not a direction. The starter reads the direction from
+`$extensions["org.design-systems-playbook"].gradient.angle`, in CSS degrees (180 is top to bottom),
+and draws the same linear gradient on web, iOS and Android; other tools ignore the extension. Name
+it by role, `gradient.control.fill`. Every stop aliases a color token, themes change only the
+colors, and `[]` means no gradient. Radial and conic gradients are not covered: keep those in the
+component, with color tokens for the stops.
 
 Atlassian's motion naming is the model for intent tokens: `motion.popup.enter` names where
 a value is used, so you retune the curve without touching component code. Expose the

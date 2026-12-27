@@ -23,6 +23,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
+import { readIcons } from './lib/icons.mjs';
 import { loadTokens, contextsOf, contextLabel, resolve, hexOf, readJson, flatFor, platformValues } from './lib/tokens.mjs';
 
 export const HARD_RULES = (where) => `- The design system is defined in \`${where}\`. That is the source of truth.
@@ -38,6 +39,7 @@ const fmt = (type, v) => {
   if (type === 'color') return hexOf(v);
   if (type === 'dimension') return typeof v === 'object' ? `${v.value}${v.unit}` : String(v);
   if (type === 'shadow') return Array.isArray(v) && !v.length ? 'none' : 'shadow';
+  if (type === 'gradient') return v.length ? v.map((s) => `${hexOf(s.color)} ${+(s.position * 100).toFixed(2)}%`).join(' to ') : 'none';
   if (type === 'typography') return `${(Array.isArray(v.fontFamily) ? v.fontFamily[0] : v.fontFamily)} ${fmt('dimension', v.fontSize)}/${v.lineHeight} ${v.fontWeight}`;
   if (type === 'transition') return [v.duration, v.timingFunction, v.delay].filter(Boolean).map((x) => (Array.isArray(x) ? fmt('cubicBezier', x) : fmt('duration', x))).join(' ');
   if (type === 'duration') return typeof v === 'object' ? `${v.value}${v.unit}` : String(v);
@@ -86,6 +88,8 @@ export function generateSkill(dir) {
   for (const [g, names] of Object.entries(groups)) {
     s += `**${g}**\n\n` + names.map((n) => `- \`${n}\`: ${md(flat[n].$description ?? '')}`).join('\n') + '\n\n';
   }
+  const icons = readIcons(dir);
+  if (icons.length) s += `## Icons\n\nEvery icon that exists. Never draw one or import one from elsewhere: ${icons.map((i) => `\`${i.name}\``).join(', ')}.\n\n`;
   s += `## Contexts\n\nSet by the app, never by a component: ${Object.entries(manifest.modifiers).map(([m, spec]) => `\`${m}\` (${Object.keys(spec.contexts).filter((c) => !spec.testOnly.includes(c)).join(', ')})`).join(', ')}.\n`;
   files[`${base}/SKILL.md`] = s;
 

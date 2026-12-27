@@ -24,6 +24,12 @@ public enum DSButtonTokens {
         case .disabled: return .dsBackgroundDisabled
         }
     }
+    public static func containerGradient(variant: DSButtonVariant, size: DSButtonSize, state: DSButtonState) -> DSGradient {
+        switch state {
+        case .default, .focus, .pressed: return DSGradients.gradientControlFill
+        case .disabled: return DSGradient(stops: [], angle: 0)
+        }
+    }
     public static func labelColor(variant: DSButtonVariant, size: DSButtonSize, state: DSButtonState) -> Color {
         switch state {
         case .default, .focus, .pressed: return .dsTextOnAccent
