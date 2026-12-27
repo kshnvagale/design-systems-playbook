@@ -50,7 +50,7 @@ The artifact set, in build order:
 | Phase | Artifacts | Done when |
 |---|---|---|
 | **Discovery** | Written context summary, corrected by the user. Stated assumptions. Which reference sources the style board will use. | The user has confirmed or corrected it, explicitly |
-| **Direction** (`style-board.md`) | A style board: one commentable artifact canvas of references and options in six rounds (screens, actions and inputs, content, overlays and navigation, feedback and data, expressive moments), with live sketches after each approved round. Visual philosophy in 3-5 falsifiable sentences and a decisions table in `design/direction.md`. | **Direction gate** passed |
+| **Direction** (`style-board.md`) | A style board: one commentable artifact canvas of references and options, real app screens first, in up to six rounds (screens, actions and inputs, content, overlays and navigation, feedback and data, expressive moments), with live sketches after each approved round. Visual philosophy in 3-5 falsifiable sentences and a decisions table in `design/direction.md`. | **Direction gate** passed |
 | **Foundations** | `tokens.json` (DTCG). A **deterministic build script** compiling it to CSS custom properties and any platform outputs. Color ramps, type roles, spacing, radius, motion, elevation. Contrast audit across every token pairing in every theme. Rendered as the first section of the preview. | Contrast audit passes; **Foundations gate** passed |
 | **Core** | The key components from the style board, built on the tokens in the preview, every variant and state. On native, the first batch and the catalog app. | **Core gate** passed; first **Device check** on native |
 | **Preview** (`preview.md`) | **One self-contained HTML file that grows to the COMPLETE inventory**, published as a commentable artifact, sectioned by atomic layer, fully interactive, motion running, every variant and state, theme toggle, real content, the company logo, plus one composed screen as a sanity check. | Every component that will exist is visible and judgeable |
@@ -183,9 +183,9 @@ fields" passes.
 2. **Interface inventory** of the live product, cross-disciplinary, time-boxed. Before the
    component list is final, **map two or three real screens to it** and list the gaps.
    `components.md`
-3. **Direction gate: the style board.** One commentable artifact canvas, six rounds of
-   references and options, live sketches of each approved round, and an expressive-moments
-   round. Ends in the visual philosophy and a decisions table. `style-board.md`
+3. **Direction gate: the style board.** One commentable artifact canvas, up to six
+   rounds (two for a small scope) of real screens, references and options, live sketches of
+   each approved round, and an expressive-moments round. Ends in the visual philosophy and a decisions table. `style-board.md`
 4. **Visual language.** Type roles and scale, grid and breakpoints, density per surface,
    icon grid and stroke, motion intent, voice, all from the approved direction. Do this
    *with* tokens, not after. `visual-language.md`
@@ -272,6 +272,7 @@ this table, apply that test to the row you touched.
 | Ask for the logo? | **Always, explicitly.** SVG, all lockups, and a dark-background version. A one-color logo breaks in dark mode. |
 | An answer is vague, clashes, or the user is unsure? | **Agent unsure**: probe with a short why, how or what, at most two levels, with a default. **User unsure** on taste: show options, the style board or the playground, then iterate. `discovery.md` |
 | Judge foundations how? | **In a playground**: bounded controls on generator parameters, every foundation and component updating live, contrast checked live. Never a free colour picker. `foundations-playground.md` |
+| Ready to ask for a gate's approval? | **Compare the approved board and the preview side by side first**, light, dark and motion, and list every difference. `preview.md` |
 | Second round of feedback? | **Open with what changed**: a change list linked to the comments, markers in place, before and after, a token diff. `preview.md` |
 | How many approval gates? | **Five, named for what they judge:** Direction, Foundations, Core, System, Templates. Plus a Device check on native after every batch. Never number them. `preview.md` |
 | Optimise for iPhone Duo? | Ask in the native batch; yes if you ship on iOS. Side bars, reserved regions, two widths. `native-design.md` |
