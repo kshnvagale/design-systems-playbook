@@ -173,8 +173,8 @@ more than subagents. Use threads for work the person wants to review separately.
 | Setup | 1 | The repo, and a CI run seen to fail on purpose |
 | Discovery and style board | 1 | Direction gate, `design/direction.md`, the platforms in the registry, and the designer's tool if the person has chosen one |
 | Tokens and Foundations preview | 1 | Foundations gate. If the designer's tool is still open, this thread asks again now |
-| Core preparation | 1 lead | Specs, bindings, registry entries and regenerated files for the core components. The preview, the gates and native code are all made from them. With native in scope, the native starter too ("Native" below) |
-| Core preview, and core components on native | 1, or 1 per platform | Core gate, judged on the preview and, for native, on a device |
+| Core preparation | 1 lead | Two or three real screens mapped to the component list, with their gaps settled. Specs, bindings, registry entries and regenerated files for the core components. The preview, the gates and native code are all made from them. With native in scope, the native starter too ("Native" below) |
+| Core preview, the mapped screens rebuilt, and core components on native | 1, or 1 per platform | Core gate, judged on the preview and, for native, on a device |
 | System preview | 1 | System gate |
 | Batch preparation | 1 lead | Specs, bindings, registry entries and regenerated files for every component in the batch |
 | Component build, web core components first | 2, then 3-5 once the first pair merges cleanly | One pull request per thread |

@@ -417,8 +417,10 @@ memory, so it cannot miss a change the agent forgot it made.
 the approved tokens in the preview shell, with every variant and state, interactive, in
 both themes. These are usually the base-set atoms and molecules everything else reuses:
 button, icon button, text field, select, checkbox, radio, switch, card, list row, badge,
-alert, dialog, tabs. Add one small composed fragment (a form, a list) so they are seen
-together.
+alert, dialog, tabs. Show them together too: **rebuild the two or three real screens mapped
+before the component list was final** (`components.md`), next to the originals, with a labelled box
+where a later component belongs. List every difference and gap (`evaluation.md`, L2) and settle
+each one before asking for approval. These are a test of the system, not page templates.
 
 **On native, the catalog app starts here** (`native-build.md`). Build these components as
 the first native batch, ship the catalog app to a test track, and hold the first **Device
@@ -427,7 +429,8 @@ check** on a phone. Nobody should wait until the full system to touch a real com
 **Ask:**
 
 1. Do these match what you picked on the style board?
-2. Are any states missing or wrong: pressed, focus, disabled, error, loading?
+2. Are any states missing or wrong: pressed, focus, disabled, error, loading? Is any gap on
+   the rebuilt screens still open?
 3. Are the component names right?
 4. Native: do they feel native on the device, at the largest text size?
 
