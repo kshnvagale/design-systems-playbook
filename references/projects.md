@@ -175,7 +175,7 @@ more than subagents. Use threads for work the person wants to review separately.
 | Tokens and Foundations preview | 1 | Foundations gate. If the designer's tool is still open, this thread asks again now |
 | Core preparation | 1 lead | Specs, bindings, registry entries and regenerated files for the core components. The preview, the gates and native code are all made from them. With native in scope, the native starter too ("Native" below) |
 | Core preview, and core components on native | 1, or 1 per platform | Core gate, judged on the preview and, for native, on a device |
-| System preview | 1 | System gate, and the first row of "Component groups" |
+| System preview | 1 | System gate |
 | Batch preparation | 1 lead | Specs, bindings, registry entries and regenerated files for every component in the batch |
 | Component build, web core components first | 2, then 3-5 once the first pair merges cleanly | One pull request per thread |
 | Batch close | The same lead | `PROGRESS.md` ticked after checking the files, and the merged components added to the designer library |
