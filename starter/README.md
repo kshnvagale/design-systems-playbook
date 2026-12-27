@@ -6,7 +6,7 @@ adapts instead of rewriting them from prose. Everything here runs on Node 20+.
 
 ```
 npm install
-npm test          # 114 tests, including a fixture that makes every gate fail on purpose
+npm test          # every tool's tests, including a fixture that makes every gate fail on purpose
 npm run verify    # foundations, token and skill drift; token, binding, second-brand and registry gates
 npm run a11y      # axe-core and the keyboard scripts on Button and Dialog, every theme (needs Playwright)
 npm run mcp       # the example's MCP server on stdio
@@ -28,7 +28,7 @@ If you got this folder from an installed skill, copy it out first, then run
 | Accessibility checks | `node a11y/check-a11y.mjs <dir>` | `accessibility.md` layers 2 and 3: axe-core with the WCAG 2.0 to 2.2 A and AA rules, then each `specs/<id>.keyboard.json` (the APG keyboard model as data: focus order, Enter and Space, visible focus), in every shipped theme. A page is `.html`, or `.tsx` that shows the real React component; once a component exists its page must import it. Also measures text over gradients and images, waits for fades to finish, and checks `design/preview.html` when there is one |
 | Skill generator | `node scripts/generate-skill.mjs <dir> [--check]` | `handoff.md` section 3, `agent-context.md`. Writes the system's own `SKILL.md`, `references/components-<platform>.md`, `references/tokens.md` and an `AGENTS.md` router from the registry and tokens, with the hard rules verbatim and the hand-written judgment from `skill/handwritten.md` copied in and marked. Every component and semantic token name inline, details in references. `--check` fails when the registry or tokens moved and the skill did not. `--repo` writes to the places agents look in a real repo, `.claude/skills/` included |
 | Repo setup | `node scripts/init-system.mjs <repo> --name <name> --package <@scope/pkg>` | `projects.md`. Sets up a new system repo; see "Setting up a real repo" |
-| Native setup | `node scripts/add-native.mjs <repo> [--ios] [--android]` | `projects.md`, "Native". After the Foundations gate, copies the Swift package and Gradle build into a real repo, renames the example packages and points the gate check at the native folders |
+| Native setup | `node scripts/add-native.mjs <repo> [--ios] [--android]` | `projects.md`, "Native". After the Foundations gate, copies the Swift package and Gradle build into a real repo, renames the example packages and points the gate check at the native folders. With iOS it also installs `.github/workflows/verify-ios.yml`, which builds and tests the package on a GitHub Mac when an iOS file changes |
 | Portable page | `node scripts/inline-html.mjs <page.html> <out.html> [--fonts]` | `style-board.md`. One self-contained file; leaves fonts out and lists them unless told otherwise |
 | Gate approvals | `node scripts/check-progress.mjs <dir> [--base <ref>] [--native <dir>]` | `preview.md`, `projects.md`. Reads the Gates table in `PROGRESS.md`: a passed gate has a date and a link (G2), gates pass in order (G3), no component code exists before its gate (G4), and with a design tool chosen each finished component says whether its design version exists (G5). With `--base`, approvals are read from that ref, so one change cannot approve a gate and use it |
 | MCP server | `node mcp/server.mjs <dir>` | `agent-context.md` MCP surface: `list_components`, `get_component`, `find_tokens` (by intent, or by a hex an agent was about to hardcode), `validate` (the CI ESLint rules, not a copy) and `report_gap` (appends to `GAPS.md`). Reads the files on every call; logs every call, misses included, to stderr |
@@ -38,7 +38,7 @@ If you got this folder from an installed skill, copy it out first, then run
 | ESLint plugin | `eslint-plugin/` | `ai-agents.md` enforcement: no raw values, registry-only imports, no raw element a component replaces |
 | Codemod | `npx jscodeshift -t codemods/migrate.cjs --migration=<json> src/` | `maintenance.md` section 1: component moves, prop renames with value maps, token renames, all from data |
 | Page coverage | `node coverage/measure.mjs <url> [--min 70]` | `governance.md`, Razorpay Blade's % Page Coverage. Components must render `data-ds-component` |
-| Native verify (Mac) | `example/native/verify-mac.sh [ios\|android]` | `native-build.md` "The native verify command". iOS: a Swift package (`example/Package.swift`) with `DSButton` on the generated tokens, swift-snapshot-testing in light, dark, accessibility-XXXL and RTL, and SwiftLint custom rules with a fixture per rule. Android: a Gradle project (`example/native/android`) with `DsButton` on compose-foundation (no Material on the classpath), Roborazzi snapshots on Robolectric with Google's accessibility checks, and a Konsist test that keeps product code to the system, fixture-tested. Needs Xcode, SwiftLint and the Android SDK. The Android half also runs in a cloud environment after `native/android/setup-sdk.sh` (`projects.md`); this repo's CI runs only the checks on the generated code (`test/native*.test.mjs`) |
+| Native verify (Mac) | `example/native/verify-mac.sh [ios\|android]` | `native-build.md` "The native verify command". iOS: a Swift package (`example/Package.swift`) with `DSButton` on the generated tokens, swift-snapshot-testing in light, dark, accessibility-XXXL and RTL, and SwiftLint custom rules with a fixture per rule. Android: a Gradle project (`example/native/android`) with `DsButton` on compose-foundation (no Material on the classpath), Roborazzi snapshots on Robolectric with Google's accessibility checks, and a Konsist test that keeps product code to the system, fixture-tested. Needs Xcode, SwiftLint and the Android SDK. The Android half also runs in a cloud environment after `native/android/setup-sdk.sh` (`projects.md`); this repo's CI builds the iOS half on a Mac when its files change, and checks only the generated code for Android (`test/native*.test.mjs`) |
 | Pseudo-locale | `node scripts/pseudo-locale.mjs <messages.json> --locale en-XA\|ar-XB` | `i18n.md`. Only if localization is in scope |
 
 ## The example system
@@ -113,11 +113,12 @@ Then:
 - The native outputs cover colors, dimensions, type roles, shadows, motion and per-component
   bindings. Gradients are not a token here, and the build says why (`naming.md`).
   Only Button has a React and a native component; Dialog has generated bindings and a test page.
-- The Swift code is checked by reading it, not by compiling it in CI. Run `verify-mac.sh ios`.
+- This repo's CI compiles the Swift, records snapshots and compares a second run with them. No
+  references are committed for the example, so nobody has approved how they look.
 - On Android the focus ring is drawn around the button inside its own box, so a button near the
   minimum tap size takes a few dp more room while it has keyboard focus.
 - The Figma token files follow the documented import format and have not been imported into Figma.
-- `verify-mac.sh` needs a Mac with Xcode and the Android SDK. Record snapshot references once
+- `verify-mac.sh` needs a Mac with Xcode, or the Android SDK. Record snapshot references once
   with `RECORD=1`, review the images and commit them; later runs fail on any pixel change.
 - The ramp generator is a starting point, not Radix: lightness per step is a fixed table,
   steps 9 and 10 are solved from the seed until text on them passes 4.5:1. Tune the tables

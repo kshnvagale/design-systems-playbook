@@ -9,6 +9,7 @@
 # Android a JDK 17+ plus the Android SDK (Android Studio installs both; ANDROID_HOME defaults
 # to ~/Library/Android/sdk). The first time, run with RECORD=1 to write the snapshot
 # references, look at the images, commit them; every later run compares against them.
+# IOS_SIMULATOR="iPhone 17" picks the simulator; without it, the first iPhone found.
 set -euo pipefail
 cd "$(dirname "$0")/.."            # the repo root, or starter/example in the playbook
 tools=scripts; [ -d scripts ] || tools=../scripts   # inside the playbook, the tools sit one level up
@@ -23,15 +24,20 @@ node "$tools/build-tokens.mjs" . --check
 ios() {
   command -v xcodebuild >/dev/null || fail "xcodebuild not found: install Xcode"
   command -v swiftlint >/dev/null || fail "swiftlint not found: brew install swiftlint"
-  local sim
-  sim="$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [^(]+' | sed 's/ *$//')"
+  local sim="${IOS_SIMULATOR:-}"
+  [ -n "$sim" ] || sim="$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [^(]+' | sed 's/ *$//')"
   [ -n "$sim" ] || fail "no available iPhone simulator: add one in Xcode > Settings > Components"
 
-  step "iOS: build and snapshot tests on $sim"
-  TEST_RUNNER_SNAPSHOT_RECORD="$record" xcodebuild test \
-    -scheme ExampleDesignSystem-Package \
-    -destination "platform=iOS Simulator,name=$sim" \
-    -quiet
+  local on=(-scheme ExampleDesignSystem-Package -destination "platform=iOS Simulator,name=$sim" -quiet)
+  step "iOS: build on $sim"
+  xcodebuild build-for-testing "${on[@]}"
+  if [ "$record" = "1" ]; then
+    step "iOS: record snapshot references"
+    # Recording always reports a failed test, so its result says nothing. The next run does.
+    TEST_RUNNER_SNAPSHOT_RECORD=1 xcodebuild test-without-building "${on[@]}" || true
+  fi
+  step "iOS: snapshot tests"
+  TEST_RUNNER_SNAPSHOT_RECORD=0 xcodebuild test-without-building "${on[@]}"
 
   step "iOS: SwiftLint rules pass on clean code"
   (cd native/ios && swiftlint lint --quiet --strict --config .swiftlint.yml LintFixtures/Clean.swift)

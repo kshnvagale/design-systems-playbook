@@ -100,9 +100,9 @@ Gates
 Finishing
 - Hooks do not run in cloud threads. Run npm run verify and paste its result.
 - Commit and push often. One pull request per thread. I merge.
-- If iOS could not be built, say so in the pull request, list what to run on a Mac, and add it to
-  Open gaps in PROGRESS.md. That does not hold back the merge. The iOS Device check stays open
-  until someone has built it.
+- Cloud threads cannot build iOS. The verify-ios check does; do not call an iOS change done until
+  it is green. If that check is not set up, say "iOS not built" in the pull request and add it to
+  Open gaps in PROGRESS.md.
 ```
 
 ### Updating the playbook later
@@ -132,7 +132,8 @@ Do not rerun the setup command; it refuses, because the files exist.
      the edit.
    - **Generated code can change shape** when `build-tokens.mjs` or its libraries do. Look at the
      diff in `build/`, and at each native component that calls the generated functions.
-   - **`templates/verify.yml`**: the same, to `.github/workflows/verify.yml`.
+   - **`templates/verify.yml`** and, with iOS, **`templates/verify-ios.yml`**: the same, to
+     `.github/workflows/`.
    - **`package.json`**: install the changed dependency versions with `npm i -D`. Keep your
      scripts.
    - **`example/`**: never copy it over your tokens, specs or registry. Read the change and
@@ -220,15 +221,24 @@ In cloud threads it does nothing, silently. What replaces it:
   ```bash
   node .claude/skills/design-systems-playbook/starter/scripts/add-native.mjs .
   ```
-  It writes `Package.swift`, `native/ios/`, `native/android/` and `native/verify-mac.sh` for the
+  It writes `Package.swift`, `native/ios/`, `native/android/`, `native/verify-mac.sh` and the iOS workflow for the
   platforms in the registry, renames the example packages to yours, and points the gate check at
   the native component folders. It never overwrites a file.
 - **Core components are built before the Core gate on native,** and after it on web. The Core gate
   judges native on a device, so the code has to exist. The gate check allows exactly that.
-- **iOS** needs a Mac. Either run the thread on the person's Mac through Remote Control (the
-  machine must stay awake and connected), or build on a GitHub macOS runner. Decide in
-  discovery. Until one of them has run, the pull request says "iOS not built" and can still
-  merge, and the iOS Device check stays open.
+- **iOS builds on a GitHub Mac.** With iOS in scope, `add-native.mjs` also installs
+  `.github/workflows/verify-ios.yml`. It compiles the package and runs its tests when an iOS file
+  changes, on the pull request and again on main. Make its `ios` job a required check beside
+  `verify`; when no iOS file changed it is skipped, and GitHub counts that as passed.
+  - **Cost:** free on a public repo. On a private one a macOS minute costs about ten times a Linux
+    one ([$0.062 against $0.006](https://docs.github.com/en/billing/reference/actions-runner-pricing),
+    December 2026), so tell the person in discovery.
+  - **The first run fails on purpose:** there are no snapshot references yet. It attaches the ones
+    it drew as `ios-snapshots`. Look at them and commit them. After a visual change you meant, run
+    the workflow by hand with `record` on.
+  - **To build before pushing,** run the thread on the person's Mac through Remote Control (the
+    machine must stay awake and connected). A green build does not close the iOS Device check;
+    a person holding the app does.
 - **Android** builds in the cloud. In a December 2026 check it needed two things:
   - **`dl.google.com` allowed** in the project's environment. Google serves the Android SDK from
     there, and the default environment blocks it. `native/android/setup-sdk.sh` then installs the
