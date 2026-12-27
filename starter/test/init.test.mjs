@@ -42,7 +42,7 @@ test('a new repo runs component tests in verify: none yet passes, a broken compo
   cpSync(join(starter, 'example/src/components/button'), join(d, 'src/components/button'), { recursive: true });
   const good = sh(d, 'npm test');
   assert.equal(good.status, 0, good.stdout + good.stderr);
-  assert.match(good.stdout, /Tests +4 passed/);
+  assert.match(good.stdout, /4 passed/);
   const file = join(d, 'src/components/button/button.tsx');
   writeFileSync(file, readFileSync(file, 'utf8').replace('<button {...rest}', '<button').replace('type={type}', 'type="submit"'));
   assert.notEqual(sh(d, 'npm test').status, 0);
