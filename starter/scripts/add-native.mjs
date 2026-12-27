@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Add the native starter to a repo that init-system.mjs set up: the Swift package, the Gradle build,
-// the lint rules, the snapshot tests and Button on both.
+// the lint rules, the snapshot tests and Button on both. With iOS, also the workflow that builds it.
 //
 //   node <starter>/scripts/add-native.mjs <repo> [--ios] [--android]      default: what the registry ships
 //
@@ -18,7 +18,8 @@ const fail = (message, code = 1) => {
   console.error(message);
   process.exit(code);
 };
-const example = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'example');
+const starter = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const example = join(starter, 'example');
 const [target, ...flags] = process.argv.slice(2);
 if (!target || target.startsWith('--') || flags.some((f) => !['--ios', '--android'].includes(f))) fail('usage: add-native.mjs <repo> [--ios] [--android]', 2);
 for (const f of ['registry/registry.json', 'PROGRESS.md', 'package.json']) if (!existsSync(join(target, f))) fail(`${target} has no ${f}: run init-system.mjs first`);
@@ -51,6 +52,7 @@ const sources = [
   ...want.flatMap((p) => walk(join(example, 'native', p))),
 ].filter((f) => !skip.test(relative(example, f)));
 const plan = new Map(sources.map((f) => [rename(relative(example, f), '/'), f]));
+if (want.includes('ios')) plan.set('.github/workflows/verify-ios.yml', join(starter, 'templates/verify-ios.yml'));
 const taken = [...plan.keys()].filter((f) => existsSync(join(target, f)));
 if (taken.length) fail(`nothing written: these already exist in ${target}\n  ` + taken.join('\n  '));
 for (const [rel, from] of plan) {
@@ -71,5 +73,5 @@ if (before) {
 }
 console.log(`wrote ${plan.size} native files to ${target}. Put button on the "Core components" line in PROGRESS.md, or progress:check asks for the System gate.`);
 if (want.includes('android')) console.log('Android: cd native/android && ./setup-sdk.sh (a sandbox with no SDK), then ./gradlew :ds-components:recordRoborazziDebug, look at the images and commit them.');
-if (want.includes('ios')) console.log('iOS: RECORD=1 ./native/verify-mac.sh ios, on a Mac.');
+if (want.includes('ios')) console.log('iOS: RECORD=1 ./native/verify-mac.sh ios, on a Mac. .github/workflows/verify-ios.yml runs the same checks on a GitHub Mac; make its `ios` job a required check. On a private repo macOS minutes cost about ten times Linux ones.');
 if (!before) console.log(`package.json has no progress:check script; add ${dirs.map((d) => `--native ${d}`).join(' ')} where you run check-progress.mjs.`);

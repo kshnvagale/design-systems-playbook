@@ -1,0 +1,71 @@
+# Builds and tests the iOS package on a Mac, only when a file it is made from changed.
+# add-native.mjs installs this when iOS is in scope.
+#
+# Cost: standard runners are free on public repos. On a private repo a macOS minute costs about ten
+# times a Linux minute (docs.github.com, "Actions runner pricing"), which is why `changes` runs first.
+#
+# Make `ios` a required check. It is skipped, which counts as passed, when no iOS file changed. A
+# `paths:` filter on the whole workflow would leave a required check waiting forever instead.
+name: verify-ios
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      record:
+        description: Record new snapshot references, after a visual change you meant to make
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-ios-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      ios: ${{ steps.diff.outputs.ios }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        # A base that cannot be read (a first push, a manual run) builds rather than guesses.
+        run: |
+          if [ -n "$BASE" ] && files=$(git diff --name-only "$BASE...HEAD" 2>/dev/null) && ! grep -qE '^(Package\.(swift|resolved)$|build/ios/|native/ios/|native/verify-mac\.sh$|\.github/workflows/verify-ios\.yml$)' <<<"$files"; then
+            echo "ios=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ios=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  ios:
+    needs: changes
+    # Skipped only on a clear "no": if `changes` itself fails, this still runs.
+    if: ${{ !cancelled() && needs.changes.outputs.ios != 'false' }}
+    runs-on: macos-26 # pinned, with the simulator: another image can draw the snapshots differently
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: command -v swiftlint || brew install swiftlint
+      - run: ./native/verify-mac.sh ios
+        env:
+          IOS_SIMULATOR: iPhone 17
+          RECORD: ${{ inputs.record && '1' || '0' }}
+      # The first run has no references: it writes them and fails. Look at the images, commit them.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && (failure() || inputs.record) }}
+        with:
+          name: ios-snapshots
+          path: native/ios/Tests/**/__Snapshots__/
+          if-no-files-found: ignore
