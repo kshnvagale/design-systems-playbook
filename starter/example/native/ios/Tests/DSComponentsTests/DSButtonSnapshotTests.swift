@@ -16,7 +16,7 @@ final class DSButtonSnapshotTests: XCTestCase {
         }
     }
 
-    private let configs: [(String, UITraitCollection)] = [
+    @MainActor private var configs: [(String, UITraitCollection)] { [
         ("light", UITraitCollection(userInterfaceStyle: .light)),
         ("dark", UITraitCollection(userInterfaceStyle: .dark)),
         ("light-AX5", UITraitCollection {
@@ -27,7 +27,7 @@ final class DSButtonSnapshotTests: XCTestCase {
             $0.userInterfaceStyle = .dark
             $0.layoutDirection = .rightToLeft
         }),
-    ]
+    ] }
 
     @MainActor private func states() -> some View {
         VStack(spacing: DSTokens.spaceGapMd) {
