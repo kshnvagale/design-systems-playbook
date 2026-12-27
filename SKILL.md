@@ -180,7 +180,9 @@ fields" passes.
    source (`discovery.md`). Then context, constraints, who maintains it, who writes the code,
    and which reference sources they have (Mobbin, Pinterest, their own screens). Taste
    questions come with options; facts are asked openly.
-2. **Interface inventory** of the live product, cross-disciplinary, time-boxed.
+2. **Interface inventory** of the live product, cross-disciplinary, time-boxed. Before the
+   component list is final, **map two or three real screens to it** and list the gaps.
+   `components.md`
 3. **Direction gate: the style board.** One commentable artifact canvas, six rounds of
    references and options, live sketches of each approved round, and an expressive-moments
    round. Ends in the visual philosophy and a decisions table. `style-board.md`
@@ -197,7 +199,8 @@ fields" passes.
    user tunes instead of describing, then locks the settings. `foundations-playground.md`.
    From here on, every new round opens with **what changed**. `preview.md`
 7. **Core gate.** The key components from the style board, their specs and bindings written
-   first, then built properly on the tokens, every variant and state. **If iOS or Android is in scope**, build them as the first
+   first, then built properly on the tokens, every variant and state. **Rebuild the mapped
+   screens with them** before asking for the gate. **If iOS or Android is in scope**, build them as the first
    native batch, ship the catalog app, and hold the first **Device check** on a phone;
    repeat the check after every native batch. `preview.md`, `native-build.md`
 7a. **System gate.** The preview grows to the complete base system (foundations, atoms,

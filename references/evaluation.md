@@ -11,7 +11,7 @@ There are four levels. They answer different questions and none substitutes for 
 |---|---|---|---|
 | L0 | Is the system internally well-formed? | Static checks on the system itself | Every commit |
 | L1 | Does an agent using it produce compliant output? | Generation eval on held-out tasks | Before rollout, then per release |
-| L2 | Is the system **sufficient**? | Build a real screen, compare side by side | Before rollout, then quarterly |
+| L2 | Is the system **sufficient**? | Build a real screen, compare side by side | At the Core gate, before rollout, then quarterly |
 | L3 | Is it actually adopted? | Coverage and usage instrumentation in production | Continuously |
 
 The most common mistake is running L0 and L3 and believing you have covered L1 and L2.
@@ -199,6 +199,12 @@ the system correctly," never "was the system enough."
 Rebuild a real screen from a real product using only the system, then put the two images
 side by side and enumerate every difference. That is the whole method. It is manual and
 it is not optional.
+
+**Run it first as soon as the core components exist,** on the screens mapped before the component
+list was final (`components.md`). Use the core components, leave a labelled box where a later one
+belongs, and stop at anything neither covers. A gap found here costs one component; the same gap
+found before rollout costs a second pass over all of them. The person's own screens are right for
+this: the rule about an unseen product is for scoring an agent (L1), not for finding gaps.
 
 Categorize what you find:
 

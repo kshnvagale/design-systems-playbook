@@ -201,6 +201,22 @@ different answers. Only the recorded exclusion distinguishes them.
 
 Domain components go on top of whatever you include.
 
+**Before the list is final, map two or three real screens to it.** A list reviewed on its own
+looks complete; a real screen shows what it cannot build. Take the busiest screens of the
+person's product, of different kinds (a list, a form, a detail view). With no product yet, use
+its designs, or a comparable product's screens. Go through each from top to bottom and name the
+component and variant behind every element. What has no name is a gap: add the component, widen
+one, or record why not. Keep the map in `PROGRESS.md`:
+
+```
+| Screen | Element | Component | Gap |
+|---|---|---|---|
+| Order detail | Status with a time under it | list-row | No second line: add a description slot |
+| Order detail | Running total | none | Add Amount |
+```
+
+The same screens are rebuilt once the core components exist (`evaluation.md`, L2).
+
 ### Atoms (24)
 
 Button · Icon Button · Link · Text · Heading · Icon · Badge · Status Dot · Avatar ·
