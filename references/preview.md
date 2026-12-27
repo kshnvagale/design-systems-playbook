@@ -355,7 +355,7 @@ Every gate asks for a decision, not vague feedback. Where a question is about ta
 
 ### Direction gate: the style board
 
-References and options on a commentable canvas, in six rounds, ending in the visual
+Real screens, references and options on a commentable canvas, in up to six rounds, ending in the visual
 philosophy and a decisions table. Everything about it lives in `style-board.md`. Nothing in
 this file starts until it has passed.
 

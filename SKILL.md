@@ -50,7 +50,7 @@ The artifact set, in build order:
 | Phase | Artifacts | Done when |
 |---|---|---|
 | **Discovery** | Written context summary, corrected by the user. Stated assumptions. Which reference sources the style board will use. | The user has confirmed or corrected it, explicitly |
-| **Direction** (`style-board.md`) | A style board: one commentable artifact canvas of references and options in six rounds (screens, actions and inputs, content, overlays and navigation, feedback and data, expressive moments), with live sketches after each approved round. Visual philosophy in 3-5 falsifiable sentences and a decisions table in `design/direction.md`. | **Direction gate** passed |
+| **Direction** (`style-board.md`) | A style board: one commentable artifact canvas of references and options, real app screens first, in up to six rounds (screens, actions and inputs, content, overlays and navigation, feedback and data, expressive moments), with live sketches after each approved round. Visual philosophy in 3-5 falsifiable sentences and a decisions table in `design/direction.md`. | **Direction gate** passed |
 | **Foundations** | `tokens.json` (DTCG). A **deterministic build script** compiling it to CSS custom properties and any platform outputs. Color ramps, type roles, spacing, radius, motion, elevation. Contrast audit across every token pairing in every theme. Rendered as the first section of the preview. | Contrast audit passes; **Foundations gate** passed |
 | **Core** | The key components from the style board, built on the tokens in the preview, every variant and state. On native, the first batch and the catalog app. | **Core gate** passed; first **Device check** on native |
 | **Preview** (`preview.md`) | **One self-contained HTML file that grows to the COMPLETE inventory**, published as a commentable artifact, sectioned by atomic layer, fully interactive, motion running, every variant and state, theme toggle, real content, the company logo, plus one composed screen as a sanity check. | Every component that will exist is visible and judgeable |
@@ -183,9 +183,9 @@ fields" passes.
 2. **Interface inventory** of the live product, cross-disciplinary, time-boxed. Before the
    component list is final, **map two or three real screens to it** and list the gaps.
    `components.md`
-3. **Direction gate: the style board.** One commentable artifact canvas, six rounds of
-   references and options, live sketches of each approved round, and an expressive-moments
-   round. Ends in the visual philosophy and a decisions table. `style-board.md`
+3. **Direction gate: the style board.** One commentable artifact canvas, up to six
+   rounds (two for a small scope) of real screens, references and options, live sketches of
+   each approved round, and an expressive-moments round. Ends in the visual philosophy and a decisions table. `style-board.md`
 4. **Visual language.** Type roles and scale, grid and breakpoints, density per surface,
    icon grid and stroke, motion intent, voice, all from the approved direction. Do this
    *with* tokens, not after. `visual-language.md`
