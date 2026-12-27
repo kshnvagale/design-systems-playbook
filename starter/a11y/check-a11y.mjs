@@ -13,9 +13,10 @@
 //     large text) against the worst pixel actually drawn there
 // K1  each step's key press leaves focus where the script says
 // K2  Enter and Space activate the element the script names (a click event reaches it)
-// K3  focus is visible: a 2px or wider outline, or a box-shadow ring, on the focused element. A
-//     text input may show it on the box drawn around it instead: an outline, border or shadow there
-//     that is not the one it has at rest
+// K3  focus shows exactly one ring that is not there at rest: a 2px or wider outline or box-shadow
+//     ring on the focused element, something inside it, or its ::before or ::after. A text input may
+//     show it on the box drawn around it instead, where a changed border or shadow counts too. A
+//     second ring on any of these or on a box around them fails: two rings read as two things in focus
 // K4  overlays: "open" and "closed" check a <dialog> or [aria-modal] element's state; "trapped"
 //     checks focus is inside it or has left the page for the browser's own UI, never on page
 //     content behind it (the HTML spec lets a modal <dialog> pass focus to the browser chrome)
@@ -200,12 +201,53 @@ export async function checkA11y(dir, { chromium } = {}) {
             return [outlineStyle === 'none' ? 'none' : `${outlineStyle} ${outlineWidth} ${outlineColor}`, boxShadow, borderWidth, borderColor].join('|');
           };
           window.__rest = new Map([...document.querySelectorAll(TEXT)].flatMap(window.__boxes).map((b) => [b, window.__look(b)]));
+
+          // Rings drawn on `b` and its pseudo-elements: { box, at, width, look }. The layers of one
+          // box-shadow are one ring, since a gap colour inside the ring is a layer too.
+          const clear = (color) => color === 'transparent' || /^rgba\(.*, 0\)$|\/ 0\)$/.test(color);
+          const ringsOn = (b) => !b.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ? [] : ['', '::before', '::after'].flatMap((at) => {
+            const cs = getComputedStyle(b, at || null);
+            if (at && (cs.content === 'none' || cs.content === 'normal')) return [];
+            const found = [];
+            if (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0 && !clear(cs.outlineColor)) found.push({ kind: 'outline', width: parseFloat(cs.outlineWidth), look: `${cs.outlineStyle} ${cs.outlineWidth} ${cs.outlineColor}` });
+            const layers = cs.boxShadow === 'none' ? [] : cs.boxShadow.split(/,(?![^(]*\))/).map((s) => s.trim());
+            const spread = layers.flatMap((s) => {
+              const [x, y, , size] = s.replace(/\w+\([^)]*\)/, '').match(/-?[\d.]+px/g).map(parseFloat);
+              return x === 0 && y === 0 && size > 0 && !clear(s.match(/\w+\([^)]*\)/)[0]) ? [size] : [];
+            });
+            if (spread.length) found.push({ kind: 'box-shadow', width: Math.max(...spread), look: cs.boxShadow });
+            return found.map((r) => ({ ...r, box: b, at }));
+          });
+          const same = (a, b) => a.box === b.box && a.at === b.at && a.kind === b.kind && a.look === b.look;
+          const restRings = [...document.body.querySelectorAll('*')].flatMap(ringsOn);
+          const around = (el) => {
+            const out = [];
+            for (let b = el.parentElement; b && b !== document.body; b = b.parentElement) out.push(b);
+            return out;
+          };
+          const newRings = (el, rest) => [...around(el), el, ...el.querySelectorAll('*')].flatMap(ringsOn).filter((r) => !rest.some((q) => same(q, r)));
+          // `own` is false for a ring on a box around something that is not a text input: it can be
+          // one ring too many, but not the only one.
+          window.__focusRings = async (el) => {
+            if (!el || el === document.body) return [];
+            let rings = newRings(el, restRings);
+            if (rings.length > 1) {
+              // A selected or open look can be a ring too, and is still there without focus.
+              el.blur();
+              for (const a of document.getAnimations()) try { a.finish(); } catch { /* infinite */ }
+              const without = newRings(el, restRings);
+              el.focus({ preventScroll: true, focusVisible: true });
+              rings = rings.filter((r) => !without.some((q) => same(q, r)));
+            }
+            const boxes = window.__boxes(el);
+            return rings.map((r) => ({ on: `${r.box.id ? `#${r.box.id}` : r.box.tagName.toLowerCase()}${r.at} ${r.kind}`, width: r.width, own: el.contains(r.box) || boxes.includes(r.box) }));
+          };
         });
         for (const [i, step] of script.steps.entries()) {
           const before = await page.evaluate(() => ({ ...window.__activations }));
           await page.keyboard.press(step.press === ' ' ? 'Space' : step.press);
           await settle(page);
-          const now = await page.evaluate((ex) => {
+          const now = await page.evaluate(async (ex) => {
             const el = document.activeElement;
             const isOpen = (sel) => {
               const d = document.querySelector(sel);
@@ -217,11 +259,10 @@ export async function checkA11y(dir, { chromium } = {}) {
               const d = document.querySelector(ex.trapped);
               overlay.trapped = !el || el === document.body || el === document.documentElement || (d && d.contains(el));
             }
-            const cs = el ? getComputedStyle(el) : null;
             return {
               id: el && el !== document.body ? `#${el.id}` : '(body)',
-              outline: cs ? { style: cs.outlineStyle, width: parseFloat(cs.outlineWidth), shadow: cs.boxShadow } : null,
               boxChanged: window.__boxes(el).some((b) => window.__rest.get(b) !== window.__look(b)),
+              rings: ex.focusVisible ? await window.__focusRings(el) : [],
               activations: { ...window.__activations },
               overlay,
             };
@@ -237,9 +278,9 @@ export async function checkA11y(dir, { chromium } = {}) {
           if (ex.closed && now.overlay.closed) errors.push(`K4 ${where}: ${ex.closed} is still open`);
           if (ex.trapped && !now.overlay.trapped) errors.push(`K4 ${where}: focus escaped ${ex.trapped} to ${now.id} behind it`);
           if (ex.focusVisible) {
-            const o = now.outline;
-            const ring = o && ((o.style !== 'none' && o.width >= 2) || (o.shadow && o.shadow !== 'none'));
-            if (!ring && !now.boxChanged) errors.push(`K3 ${where}: no visible focus indicator on ${now.id} (outline ${o?.style} ${o?.width}px)`);
+            const seen = now.rings.map((r) => `${r.on} ${r.width}px`).join(', ');
+            if (now.rings.length > 1) errors.push(`K3 ${where}: ${now.rings.length} focus rings on ${now.id}, expected one (${seen})`);
+            else if (!now.rings.some((r) => r.own && r.width >= 2) && !now.boxChanged) errors.push(`K3 ${where}: no visible focus indicator on ${now.id} (${seen || 'no ring'})`);
           }
         }
         await page.close();

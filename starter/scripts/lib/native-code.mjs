@@ -318,7 +318,17 @@ function decide(cells, dims) {
   return branches.length === 1 ? branches[0].next : { dim: dim.name, branches };
 }
 
-const swiftCase = (v) => (v === 'default' ? '`default`' : camel([v]));
+// An option or a value can be any word, so a keyword goes in backticks. No name starts with a digit
+// in either language, so "2xl" becomes _2xl; Swift keeps "2xl" as the raw value.
+const SWIFT_KEYWORDS = new Set('any as associatedtype break case catch class continue default defer deinit do else enum extension fallthrough false fileprivate for func guard if import in init inout internal is let nil operator precedencegroup private protocol public repeat rethrows return self static struct subscript super switch throw throws true try typealias var where while'.split(' '));
+const KOTLIN_KEYWORDS = new Set('as break class continue do else false for fun if in interface is null object package return super this throw true try typealias typeof val var when while'.split(' '));
+const named = (id, keywords) => (/^\d/.test(id) ? `_${id}` : keywords.has(id) ? `\`${id}\`` : id);
+const swiftName = (v) => named(camel([v]), SWIFT_KEYWORDS);
+// After a dot only these two still need the backticks.
+const swiftMember = (v) => (['init', 'self'].includes(v) ? swiftName(v) : swiftName(v).replaceAll('`', ''));
+const kotlinName = (v) => named(camel([v]), KOTLIN_KEYWORDS);
+const kotlinEntry = (v) => named(pascal(v), KOTLIN_KEYWORDS);
+const swiftCase = (v) => `${swiftName(v)}${/^\d/.test(v) ? ` = "${v}"` : ''}`;
 
 export function swiftBindings(spec, flat) {
   const C = pascal(spec.component);
@@ -326,8 +336,8 @@ export function swiftBindings(spec, flat) {
   const states = dims.find((d) => d.name === 'state')?.values;
   let s = `// Generated from specs/${spec.component}.bindings.json by build-tokens.mjs. Do not edit.\nimport SwiftUI\n\n`;
   for (const [opt, o] of options) s += `public enum DS${C}${pascal(opt)}: String, CaseIterable, Sendable {\n${o.values.map((v) => `    case ${swiftCase(v)}`).join('\n')}\n}\n\n`;
-  if (states) s += `public enum DS${C}State: CaseIterable, Sendable {\n${states.map((v) => `    case ${swiftCase(v)}`).join('\n')}\n}\n\n`;
-  const params = dims.map((d) => `${camel([d.name])}: DS${C}${pascal(d.name)}`).join(', ');
+  if (states) s += `public enum DS${C}State: CaseIterable, Sendable {\n${states.map((v) => `    case ${swiftName(v)}`).join('\n')}\n}\n\n`;
+  const params = dims.map((d) => `${swiftName(d.name)}: DS${C}${pascal(d.name)}`).join(', ');
   const skipped = [];
   s += `public enum DS${C}Tokens {\n`;
   for (const { part, property, cells, type } of pairs) {
@@ -339,8 +349,8 @@ export function swiftBindings(spec, flat) {
     const value = (t) => (t === NONE ? SWIFT_NONE[type] : t ? expr(t) : 'nil');
     const write = (node, pad) => {
       if (node === null || typeof node === 'string') return `${pad}return ${value(node)}\n`;
-      return `${pad}switch ${camel([node.dim])} {\n${node.branches.map((b) => {
-        const head = `${pad}case ${b.values.map((v) => `.${v === 'default' ? v : camel([v])}`).join(', ')}:`;
+      return `${pad}switch ${swiftName(node.dim)} {\n${node.branches.map((b) => {
+        const head = `${pad}case ${b.values.map((v) => `.${swiftMember(v)}`).join(', ')}:`;
         return typeof b.next === 'object' && b.next ? `${head}\n${write(b.next, pad + '    ')}` : `${head} return ${value(b.next)}\n`;
       }).join('')}${pad}}\n`;
     };
@@ -363,9 +373,9 @@ export function kotlinBindings(spec, flat, pkg) {
   let s = `// Generated from specs/${spec.component}.bindings.json by build-tokens.mjs. Do not edit.\n`;
   s += '// Every function takes the same options, so a component can pass what it has; some ignore a few.\n@file:Suppress("UNUSED_PARAMETER")\n\n';
   s += `package ${pkg}\n\nimport androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.text.TextStyle\nimport androidx.compose.ui.unit.Dp\n\n`;
-  for (const [opt, o] of options) s += `enum class Ds${C}${pascal(opt)} { ${o.values.map(pascal).join(', ')} }\n\n`;
-  if (states) s += `enum class Ds${C}State { ${states.map(pascal).join(', ')} }\n\n`;
-  const params = dims.map((d) => `${camel([d.name])}: Ds${C}${pascal(d.name)}`);
+  for (const [opt, o] of options) s += `enum class Ds${C}${pascal(opt)} { ${o.values.map(kotlinEntry).join(', ')} }\n\n`;
+  if (states) s += `enum class Ds${C}State { ${states.map(kotlinEntry).join(', ')} }\n\n`;
+  const params = dims.map((d) => `${kotlinName(d.name)}: Ds${C}${pascal(d.name)}`);
   const skipped = [];
   s += `object Ds${C}Tokens {\n`;
   for (const { part, property, cells, type } of pairs) {
@@ -376,7 +386,7 @@ export function kotlinBindings(spec, flat, pkg) {
     const [kotlinType, expr] = KOTLIN[type];
     const write = (node, pad) => {
       if (node === null || typeof node === 'string') return node === NONE ? KOTLIN_NONE[type] : node ? expr(node) : 'null';
-      return `when (${camel([node.dim])}) {\n${node.branches.map((b) => `${pad}    ${b.values.map((v) => `Ds${C}${pascal(node.dim)}.${pascal(v)}`).join(', ')} -> ${write(b.next, pad + '    ')}\n`).join('')}${pad}}`;
+      return `when (${kotlinName(node.dim)}) {\n${node.branches.map((b) => `${pad}    ${b.values.map((v) => `Ds${C}${pascal(node.dim)}.${kotlinEntry(v)}`).join(', ')} -> ${write(b.next, pad + '    ')}\n`).join('')}${pad}}`;
     };
     const ret = always(cells, type) ? kotlinType : `${kotlinType}?`;
     const fn = camel([part, property]);

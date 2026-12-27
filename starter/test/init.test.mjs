@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync, existsSync, symlinkSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, existsSync, symlinkSync, cpSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -29,6 +29,23 @@ test('a new repo passes its own gates from the first run', () => {
     assert.equal(c.status, 'beta', `${c.id} starts with a status nobody approved`);
     assert.deepEqual(c.a11y.tested, [], `${c.id} starts with accessibility passes nobody ran`);
   }
+});
+
+test('a new repo runs component tests in verify: none yet passes, a broken component fails', () => {
+  const d = fresh();
+  init(d, ...ACME, '--platforms', 'web');
+  symlinkSync(join(starter, 'node_modules'), join(d, 'node_modules'));
+  const { scripts } = JSON.parse(readFileSync(join(d, 'package.json'), 'utf8'));
+  assert.ok(scripts.test && scripts.verify.includes('npm test'));
+  const none = sh(d, 'npm test');
+  assert.equal(none.status, 0, none.stderr);
+  cpSync(join(starter, 'example/src/components/button'), join(d, 'src/components/button'), { recursive: true });
+  const good = sh(d, 'npm test');
+  assert.equal(good.status, 0, good.stdout + good.stderr);
+  assert.match(good.stdout, /Tests +4 passed/);
+  const file = join(d, 'src/components/button/button.tsx');
+  writeFileSync(file, readFileSync(file, 'utf8').replace('<button {...rest}', '<button').replace('type={type}', 'type="submit"'));
+  assert.notEqual(sh(d, 'npm test').status, 0);
 });
 
 test('--repo --check fails on a stale skill copy and on a CLAUDE.md that does not import AGENTS.md', () => {

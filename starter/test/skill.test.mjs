@@ -19,6 +19,14 @@ test('SKILL.md names every component and every semantic token, and no primitive'
   assert.match(s, /^---\nname: example-ui\ndescription: /);
 });
 
+test('whenNot entries print the case and the component to use instead', () => {
+  const d = fixture((d) => editJson(join(d, 'registry/registry.json'), (o) => {
+    o.components[0].whenNot = [{ case: 'The user must answer first', use: 'dialog' }];
+  }));
+  const s = generateSkill(d)['skills/example-ui/references/components-web.md'];
+  assert.ok(s.includes('- Not when: The user must answer first (use `dialog`)\n'), s.match(/- Not when.*/)?.[0]);
+});
+
 test('hand-written judgment is copied in and marked; hard rules are verbatim', () => {
   const files = generateSkill(example);
   const s = skillMd(files);

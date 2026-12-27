@@ -119,3 +119,18 @@ test('a motion binding with nothing to fade hands its timing to the component: a
   assert.match(css, /--_motion: var\(--ds-motion-loader-spin\);/);
   assert.doesNotMatch(css, /transition/);
 });
+
+test('web: a child part with a size or padding counts its own padding and border in it', () => {
+  const css = bindingsCss({
+    component: 'field',
+    web: { parts: { box: '.ds-field__box', label: '.ds-field__label', line: '::after' } },
+    bindings: [
+      { part: 'box', property: 'min-height', token: 'size.control.md' },
+      { part: 'box', property: 'padding-block', token: 'space.inset.sm' },
+      { part: 'line', property: 'min-width', token: 'size.control.md' },
+      { part: 'label', property: 'color', token: 'color.text.default' },
+    ],
+  });
+  for (const target of ['', ' .ds-field__box', '::after']) assert.ok(css.includes(`.ds-field.ds-field${target} {\n  box-sizing: border-box;\n}`), `${target || 'root'}\n${css}`);
+  assert.equal(css.match(/box-sizing/g).length, 3);
+});

@@ -105,7 +105,7 @@ export function generateSkill(dir) {
       if (c.states) r += `- States: ${c.states.join(', ')}\n`;
       if (pl.replaces?.length) r += `- Replaces: ${pl.replaces.map((x) => `\`${x}\``).join(', ')}. Never use those directly.\n`;
       if (c.when?.length) r += `- Use when: ${c.when.join('; ')}\n`;
-      if (c.whenNot?.length) r += `- Not when: ${c.whenNot.join('; ')}\n`;
+      if (c.whenNot?.length) r += `- Not when: ${c.whenNot.map((w) => `${w.case} (use \`${w.use}\`)`).join('; ')}\n`;
       for (const n of c.never ?? []) r += `- Never (${n.rule}): ${n.text}\n`;
       if (c.a11y?.pattern) r += `- Accessibility pattern: ${c.a11y.pattern}\n`;
       if (c.bindings) r += `- Token bindings: \`${c.bindings}\`\n`;
