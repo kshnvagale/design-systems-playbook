@@ -20,7 +20,7 @@ import { readResolver, loadTokens, resolve, readJson, EXT } from './lib/tokens.m
 import { generate } from './generate-foundations.mjs';
 
 // Properties a re-skin moves (rebrand.md: colour, typeface, scale, radius, border, depth).
-const BRANDED = ['background', 'color', 'border-color', 'border-width', 'radius', 'elevation', 'typography'];
+const BRANDED = ['background', 'color', 'border-color', 'border-width', 'radius', 'elevation', 'typography', 'gradient'];
 
 export function checkBrands(dir) {
   const errors = [];
@@ -68,7 +68,8 @@ export function checkBrands(dir) {
         if (fixed?.brand === 'fixed' && !fixed.reason) errors.push(`SB3 ${b.token} is marked brand-fixed without a reason`);
         if (!tok || fixed?.brand === 'fixed') continue;
         const moves = themes.some((t) => value(real, t, b.token) !== value(test, t, b.token));
-        if (!moves) {
+        // No gradient in either brand is a decision, not a hardcoded value.
+        if (!moves && !(b.property === 'gradient' && value(real, themes[0], b.token) === '[]')) {
           errors.push(`SB3 ${spec.component} ${b.part}.${b.property}: ${b.token} resolves the same in brand "${real}" and "${test}". It is hardcoded or not fed by the brand inputs; alias a generated primitive, or mark it { "brand": "fixed", "reason": ... }`);
         }
       }

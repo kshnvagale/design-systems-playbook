@@ -26,6 +26,7 @@ Values per shipped context, for checking a render. Code uses the name, never the
 | `color.text.on-accent` | color | #fcfcfc | #eeeeee |
 | `elevation.shadow.control` | shadow | none | none |
 | `elevation.shadow.overlay` | shadow | none | none |
+| `gradient.control.fill` | gradient | none | none |
 | `motion.control.fade` | transition | 100ms cubic-bezier(0.2, 0, 0, 1) 0ms | 100ms cubic-bezier(0.2, 0, 0, 1) 0ms |
 | `radius.control` | dimension | 8px | 8px |
 | `radius.surface` | dimension | 16px | 16px |

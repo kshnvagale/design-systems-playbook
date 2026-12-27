@@ -102,6 +102,10 @@ The only values UI code may use. Primitives exist but are never referenced.
 - `elevation.shadow.control`: Shadow under controls. None today; bound so a rebrand can add one.
 - `elevation.shadow.overlay`: Shadow under dialogs and sheets that float above the page. None today; bound so a rebrand can add one.
 
+**gradient.control**
+
+- `gradient.control.fill`: Gradient drawn over the fill of a control. None today; bound so a rebrand can add one.
+
 **motion.control**
 
 - `motion.control.fade`: Colour and shadow change of a control as its state changes. No movement, so it stays on under reduced motion.
@@ -147,6 +151,10 @@ The only values UI code may use. Primitives exist but are never referenced.
 **type.title**
 
 - `type.title.md`: Title of a dialog, sheet or section. One per surface.
+
+## Icons
+
+Every icon that exists. Never draw one or import one from elsewhere: `arrow-right`, `check`.
 
 ## Contexts
 

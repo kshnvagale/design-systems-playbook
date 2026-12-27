@@ -161,7 +161,13 @@ height. Two steps, `icon.{sm,md}`, pinned to `type.body` and `type.title` respec
 
 ### The implementable artifact
 
-An icon component with a fixed size scale, a production checklist every new icon must
+**One folder of SVGs, generated for every platform.** Put each icon in `icons/<name>.svg`; the
+starter's `npm run tokens:build` writes path data for web, a template image catalog for iOS and
+`ImageVector`s for Android, and lists the names in the agent skill. It refuses what the three cannot
+draw alike (transforms, styles, more than one colour) and names the file. An icon that points along
+the reading direction gets `"mirror": true` in `icons/icons.json` (`i18n.md`).
+
+Around it: an icon component with a fixed size scale, a production checklist every new icon must
 pass (aligns to grid, follows stroke rules, optically balanced, legible at the smallest
 size, uses an approved metaphor), and an accessible-name prop that is required unless the
 icon is explicitly marked decorative.

@@ -21,6 +21,10 @@ object DsButtonTokens {
         DsButtonState.Pressed -> colors.backgroundAccentPressed
         DsButtonState.Disabled -> colors.backgroundDisabled
     }
+    fun containerGradient(colors: DsColors, variant: DsButtonVariant, size: DsButtonSize, state: DsButtonState): DsGradient = when (state) {
+        DsButtonState.Default, DsButtonState.Hover, DsButtonState.Focus, DsButtonState.Pressed -> DsGradients.gradientControlFill(colors)
+        DsButtonState.Disabled -> DsGradient(emptyList(), 0f)
+    }
     fun labelColor(colors: DsColors, variant: DsButtonVariant, size: DsButtonSize, state: DsButtonState): Color = when (state) {
         DsButtonState.Default, DsButtonState.Hover, DsButtonState.Focus, DsButtonState.Pressed -> colors.textOnAccent
         DsButtonState.Disabled -> colors.textDisabled

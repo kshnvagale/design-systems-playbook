@@ -9,6 +9,19 @@
 //              control that ignores presses while busy. Focus stays: a control that is only
 //              aria-disabled can still be reached, and has to show it.
 
+// The closed property vocabulary, and the $type a token needs for each.
+export const PROPERTY_TYPES = {
+  background: 'color', gradient: 'gradient', color: 'color', 'border-color': 'color',
+  'border-width': 'dimension', radius: 'dimension', 'padding-inline': 'dimension', 'padding-block': 'dimension',
+  gap: 'dimension', 'min-height': 'dimension', 'min-width': 'dimension', 'max-width': 'dimension', 'min-hit-area': 'dimension', 'icon-size': 'dimension',
+  typography: 'typography', elevation: 'shadow', opacity: 'number', motion: ['transition', 'duration'], 'motion-once': ['transition', 'duration'],
+};
+
+// "token": "none" says on purpose that a part has none of a property. Only for a property where
+// nothing is a look of its own; text always has a colour, and a size of nothing is a 0 token.
+export const NONE = 'none';
+export const NONE_FOR = ['background', 'gradient', 'border-color', 'border-width', 'elevation', 'motion', 'motion-once'];
+
 const DROPPED = ['hover', 'pressed', 'dragged'];
 const INERT = ['disabled', 'loading'];
 

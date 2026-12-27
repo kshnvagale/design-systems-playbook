@@ -20,7 +20,7 @@ let package = Package(
         .target(
             name: "DSTokens",
             path: "build/ios",
-            resources: [.process("Colors.xcassets")]
+            resources: [.process("Colors.xcassets"), .process("Icons.xcassets")]
         ),
         .target(
             name: "DSComponents",

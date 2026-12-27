@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 const starter = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TOOLS = ['scripts', 'a11y', 'mcp', 'schemas', 'eslint-plugin', 'codemods', 'coverage'];
-const SYSTEM = ['tokens', 'specs', 'preview', 'registry', 'skill'];
+const SYSTEM = ['tokens', 'icons', 'specs', 'preview', 'registry', 'skill'];
 
 const [target, ...rest] = process.argv.slice(2);
 const opts = {};

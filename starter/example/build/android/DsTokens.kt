@@ -11,6 +11,15 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.LinearGradientShader
+import androidx.compose.ui.graphics.Shader
+import androidx.compose.ui.graphics.ShaderBrush
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -108,6 +117,29 @@ object DsShadows {
     fun elevationShadowControl(@Suppress("UNUSED_PARAMETER") colors: DsColors): List<DsShadow> = emptyList()
     /** Shadow under dialogs and sheets that float above the page. None today; bound so a rebrand can add one. */
     fun elevationShadowOverlay(@Suppress("UNUSED_PARAMETER") colors: DsColors): List<DsShadow> = emptyList()
+}
+
+@Immutable
+data class DsGradientStop(val position: Float, val color: Color)
+
+/** A linear gradient token. [angle] is the CSS angle: 0 points up, 90 right, 180 down. */
+@Immutable
+data class DsGradient(val stops: List<DsGradientStop>, val angle: Float) {
+    /** The gradient as CSS draws it, sized to what it fills. Null when there is nothing to draw. */
+    fun brush(): Brush? = if (stops.isEmpty()) null else object : ShaderBrush() {
+        override fun createShader(size: Size): Shader {
+            val turn = Math.toRadians(angle.toDouble())
+            val half = (abs(size.width * sin(turn)) + abs(size.height * cos(turn))) / 2
+            val reach = Offset((sin(turn) * half).toFloat(), (-cos(turn) * half).toFloat())
+            val center = Offset(size.width / 2, size.height / 2)
+            return LinearGradientShader(center - reach, center + reach, stops.map { it.color }, stops.map { it.position })
+        }
+    }
+}
+
+object DsGradients {
+    /** Gradient drawn over the fill of a control. None today; bound so a rebrand can add one. */
+    fun gradientControlFill(@Suppress("UNUSED_PARAMETER") colors: DsColors): DsGradient = DsGradient(emptyList(), 0f)
 }
 
 object DsFontFamily {

@@ -66,3 +66,20 @@ export function contrast(a, b) {
   const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (l1 + 0.05) / (l2 + 0.05);
 }
+
+// The colours a gradient passes through: every stop, and points between them, because text can pass
+// at both ends and fail in the middle. Mixed the way CSS does it, with premultiplied alpha.
+export function gradientColors(stops, between = 8) {
+  const rgba = (c) => [...rgbOf(c), alphaOf(c)];
+  const hex = ([r, g, b, a]) => '#' + [r, g, b, a * 255].map((n) => Math.round(n).toString(16).padStart(2, '0')).join('');
+  return stops.flatMap(({ color }, i) => {
+    const next = stops[i + 1];
+    if (!next) return [hex(rgba(color))];
+    const [from, to] = [rgba(color), rgba(next.color)];
+    return Array.from({ length: between + 1 }, (_, k) => {
+      const t = k / (between + 1);
+      const a = from[3] * (1 - t) + to[3] * t;
+      return hex([0, 1, 2].map((j) => (a ? (from[j] * from[3] * (1 - t) + to[j] * to[3] * t) / a : from[j])).concat(a));
+    });
+  });
+}

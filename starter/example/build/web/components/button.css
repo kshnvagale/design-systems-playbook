@@ -25,6 +25,7 @@
 }
 
 .ds-button.ds-button {
+  background-image: var(--ds-gradient-control-fill);
   border-radius: var(--ds-radius-control);
   border-width: var(--ds-border-width-control);
   border-style: solid;
@@ -72,5 +73,6 @@
 .ds-button.ds-button:where(:disabled),
 .ds-button.ds-button:where([aria-disabled="true"]) {
   background-color: var(--ds-color-background-disabled);
+  background-image: none;
   color: var(--ds-color-text-disabled);
 }

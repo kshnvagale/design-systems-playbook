@@ -13,14 +13,21 @@
 //                 [aria-disabled="true"], loading [aria-busy="true"]. Hover sits behind
 //                 (hover: hover), or it sticks after a tap. Hover and pressed stop on a control
 //                 that is disabled or loading
+//   gradient      is drawn over the background, which stays a solid colour underneath
+//   motion-once   plays when its state begins and stays on its last frame. The component owns the
+//                 keyframes: animation: shine var(--_motion-once). Under reduced motion it starts
+//                 on the last frame
+//   private       --_motion and --_motion-once are registered with inherits: false, so a component
+//   properties    nested in another never plays its parent's motion. Read them on the element the
+//                 part maps to: a ::after needs "parts": { "<part>": "::after" }
 //   cascade       every rule weighs the same: the root class twice, everything else about the root
 //                 in :where(). So source order decides, and it follows lib/bindings.mjs. Twice,
 //                 because an app's own `button { color: inherit }` or `:focus-visible { outline }`
 //                 must not replace a component's colours, whatever order the stylesheets load in
 
-import { appliesTo, inOrder, statesOf, INERT_STATES, DROPPED_STATES } from './bindings.mjs';
+import { appliesTo, inOrder, statesOf, INERT_STATES, DROPPED_STATES, NONE } from './bindings.mjs';
 
-const STATE_SELECTORS = {
+export const STATE_SELECTORS = {
   hover: [':hover'],
   focus: [':focus-visible'],
   pressed: [':active'],
@@ -33,12 +40,24 @@ const STATE_SELECTORS = {
 
 const v = (token) => `var(--ds-${token.replaceAll('.', '-')})`;
 
+// What each property looks like when a part has none of it.
+const NOTHING = {
+  background: [['background-color', 'transparent']],
+  gradient: [['background-image', 'none']],
+  'border-color': [['border-color', 'transparent']],
+  'border-width': [['border-width', '0']],
+  elevation: [['box-shadow', 'none']],
+};
+
 function declarations(part, property, token) {
   if (part === 'focus-ring') {
+    if (token === NONE) return [['outline-style', 'none']];
     if (property === 'color') return [['outline-color', v(token)]];
     if (property === 'border-width') return [['outline-width', v(token)], ['outline-style', 'solid'], ['outline-offset', '2px']];
   }
+  if (token === NONE && NOTHING[property]) return NOTHING[property];
   switch (property) {
+    case 'gradient': return [['background-image', v(token)]];
     case 'background': return [['background-color', v(token)]];
     case 'color': return [['color', v(token)]];
     case 'border-color': return [['border-color', v(token)]];
@@ -60,6 +79,7 @@ function declarations(part, property, token) {
     case 'min-hit-area':
       return []; // drawn by web.hitArea below, else the parent's spacing around the control
     case 'motion':
+    case 'motion-once':
       return []; // needs the part's other bindings; see transitionOf
     default:
       throw new Error(`No CSS mapping for property ${property}`);
@@ -75,7 +95,8 @@ function transitionOf(spec, bindings, motion) {
   const props = [...new Set(changed.flatMap((b) => declarations(b.part, b.property, b.token).map(([p]) => p)))];
   // Nothing to fade: a loop such as a spinner. The component owns the keyframes and reads the timing:
   // animation: spin var(--_motion) infinite
-  if (!props.length) return [['--_motion', v(motion.token)]];
+  if (!props.length) return [['--_motion', motion.token === NONE ? '0s' : v(motion.token)]];
+  if (motion.token === NONE) return [['transition', 'none']];
   return [['transition', props.map((p) => `${p} ${v(motion.token)}`).join(', ')]];
 }
 
@@ -108,11 +129,18 @@ export function bindingsCss(spec) {
     const selector = conditions.map((c) => rootIf(c) + partOf(b.part)).join(',\n');
     const hover = own.includes('hover');
     const key = `${hover}|${selector}`;
-    if (!rules.has(key)) rules.set(key, { selector, hover, decls: [] });
-    rules.get(key).decls.push(...(b.property === 'motion' ? transitionOf(spec, bindings, b) : declarations(b.part, b.property, b.token)));
+    if (!rules.has(key)) rules.set(key, { selector, hover, decls: [], still: [] });
+    const { decls, still } = rules.get(key);
+    if (b.property === 'motion') decls.push(...transitionOf(spec, bindings, b));
+    else if (b.property === 'motion-once') {
+      decls.push(['--_motion-once', b.token === NONE ? NONE : `${v(b.token)} 1 both`]);
+      if (b.token !== NONE) still.push(['--_motion-once', '0s 1 both']);
+    } else decls.push(...declarations(b.part, b.property, b.token));
   }
 
   let css = `/* Generated from specs/${spec.component}.bindings.json by build-tokens.mjs. Do not edit. */\n`;
+  const all = [...rules.values()].flatMap((r) => r.decls.map(([p]) => p));
+  for (const p of [...new Set(all)].filter((p) => p.startsWith('--_')).sort()) css += block(`@property ${p}`, [['syntax', '"*"'], ['inherits', 'false']]);
   const hit = spec.web?.hitArea && bindings.find((b) => b.property === 'min-hit-area');
   if (spec.web?.hitArea && !hit) throw new Error(`${spec.component}: web.hitArea needs a min-hit-area binding`);
   css += block(rootIf(''), Object.entries({ 'box-sizing': 'border-box', ...(hit ? { position: 'relative' } : {}), ...(spec.web?.base ?? {}) }));
@@ -126,9 +154,10 @@ export function bindingsCss(spec) {
   for (const part of new Set(bindings.filter((b) => b.property === 'background' && !partOf(b.part).startsWith('::')).map((b) => b.part))) {
     css += inside('(forced-colors: active)', block(rootIf('') + partOf(part), [['outline', '1px solid'], ['outline-offset', '-1px']]));
   }
-  for (const { selector, hover, decls } of rules.values()) {
+  for (const { selector, hover, decls, still } of rules.values()) {
     if (!decls.length) continue;
-    css += '\n' + (hover ? inside('(hover: hover)', block(selector, decls)) : block(selector, decls));
+    const rule = block(selector, decls) + (still.length ? inside('(prefers-reduced-motion: reduce)', block(selector, still)) : '');
+    css += '\n' + (hover ? inside('(hover: hover)', rule) : rule);
   }
   return css;
 }

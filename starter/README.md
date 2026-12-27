@@ -22,8 +22,9 @@ If you got this folder from an installed skill, copy it out first, then run
 |---|---|---|
 | Foundations generator | `node scripts/generate-foundations.mjs <dir> [--check]` | `rebrand.md` rule 4, `foundations-playground.md`. Each `tokens/brands/<name>.params.json` (seed colour, neutral tint, typeface, base size and ratio, radius, border, shadow, and optional extra hues, display face, heading weight, density, dark shadows, motion and surface contrast) becomes `tokens/brands/<name>.json`: OKLCH ramps for light and dark, text-on-fill colours picked by a contrast check, type scale, radii, shadows. Emits only the primitives the semantic layer points at. The generator itself is `scripts/lib/foundations.mjs`, which has no Node imports so the playground page can run it, and lists every parameter at the top. `--check` fails on a hand edit |
 | Token build | `node scripts/build-tokens.mjs <dir> [--check]` | `tokens.md`, `native-build.md`, `token-bindings.md`. Reads the DTCG 2025.10 Resolver file; CSS custom properties, one generated stylesheet per component from its bindings file, iOS `.xcassets` colorsets plus Swift accessors and type roles (`Font.custom(_:size:relativeTo:)`, so Dynamic Type scales them), a Kotlin `DsColors` per theme with a `DsTheme` and `DsTypography` in sp, one `DS<C>Tokens.swift` and `Ds<C>Tokens.kt` per bindings file (state x variant x size to a semantic accessor, never a literal), and resolved JSON out. Shadows, durations, easing and transitions reach native too, and a token can carry a value per platform (`naming.md`). With `system.designTool` in the registry it also writes `build/elyx/` or `build/figma/` (`designer-library.md`). Primitives never reach an output; test-only brands are never built. `--check` is the token drift gate |
+| Icons | part of `build-tokens.mjs`; reads `icons/*.svg` | `visual-language.md`. Path data in `build/web/icons.ts`, `Icons.xcassets` and `Image.dsIcon<Name>` for iOS, `DsIcons` for Android. One colour per icon; anything the three platforms cannot draw alike stops the build |
 | Token gates | `node scripts/check-tokens.mjs <dir>` | `naming.md`, `token-bindings.md` N1-N3, plus alias, orphan-primitive and contrast checks in every context |
-| Binding gates | `node scripts/check-bindings.mjs <dir>` | `token-bindings.md` B1, B2, B3, B5 |
+| Binding gates | `node scripts/check-bindings.mjs <dir>` | `token-bindings.md` B1, B2, B3, B5, B6 |
 | Second-brand gate | `node scripts/check-brands.mjs <dir>` | `rebrand.md` second-brand test: a test-only brand exists (SB1), brand files match their params (SB2), every visual binding moves when the brand does (SB3). The token and binding gates already run in every brand and theme |
 | Accessibility checks | `node a11y/check-a11y.mjs <dir>` | `accessibility.md` layers 2 and 3: axe-core with the WCAG 2.0 to 2.2 A and AA rules, then each `specs/<id>.keyboard.json` (the APG keyboard model as data: focus order, Enter and Space, visible focus), in every shipped theme. A page is `.html`, or `.tsx` that shows the real React component; once a component exists its page must import it. Also measures text over gradients and images, waits for fades to finish, and checks `design/preview.html` when there is one |
 | Skill generator | `node scripts/generate-skill.mjs <dir> [--check]` | `handoff.md` section 3, `agent-context.md`. Writes the system's own `SKILL.md`, `references/components-<platform>.md`, `references/tokens.md` and an `AGENTS.md` router from the registry and tokens, with the hard rules verbatim and the hand-written judgment from `skill/handwritten.md` copied in and marked. Every component and semantic token name inline, details in references. `--check` fails when the registry or tokens moved and the skill did not. `--repo` writes to the places agents look in a real repo, `.claude/skills/` included |
@@ -55,6 +56,7 @@ tokens/brands/<name>.params.json    the brand inputs; the only place a rebrand i
 tokens/brands/<name>.json           generated from the params; never edited
 tokens/semantic.json                every semantic token, with a $description, aliasing primitives
 tokens/dark.json                    overrides for the dark context, same names
+icons/<name>.svg                    one per icon, plus icons.json for the ones that mirror
 specs/<id>.bindings.json            one per component
 specs/<id>.keyboard.json            the component's APG keyboard script
 src/components/button/              the React Button, on the generated CSS
@@ -110,8 +112,10 @@ Then:
 
 ## Limits, stated
 
-- The native outputs cover colors, dimensions, type roles, shadows, motion and per-component
-  bindings. Gradients are not a token here, and the build says why (`naming.md`).
+- The native outputs cover colors, linear gradients, dimensions, type roles, shadows, motion, icons
+  and per-component bindings. Radial and conic gradients are not covered (`naming.md`).
+- Gate B6 reads `.css` files that use the generated class names. It cannot match a CSS module's own
+  class names to a part, or see an inline style.
   Only Button has a React and a native component; Dialog has generated bindings and a test page.
 - This repo's CI compiles the Swift, records snapshots and compares a second run with them. No
   references are committed for the example, so nobody has approved how they look.

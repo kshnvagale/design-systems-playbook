@@ -97,10 +97,10 @@ component looks. Option names match Figma variant properties and code props verb
 
 Format rules:
 
-- **The property vocabulary is platform-neutral and closed:** `background`, `color`,
+- **The property vocabulary is platform-neutral and closed:** `background`, `gradient`, `color`,
   `border-color`, `border-width`, `radius`, `padding-inline`, `padding-block`, `gap`,
   `min-height`, `min-width`, `min-hit-area`, `typography`, `elevation`, `opacity`,
-  `icon-size`, `motion`. Each emitter maps it: `padding-inline` becomes CSS
+  `icon-size`, `motion`, `motion-once`. Each emitter maps it: `padding-inline` becomes CSS
   `padding-inline`, SwiftUI `.padding(.horizontal)`, Compose
   `PaddingValues(horizontal = …)`.
 - **Bind padding on both axes.** `min-height` alone holds a one-line label; with a wrapped label
@@ -110,12 +110,21 @@ Format rules:
 - **`platforms` limits a binding or a state to some platforms:** `"platforms": ["android"]`. Use it
   where the platforms really differ, such as Android's ripple or a hover that iPhone lacks. A
   *value* that differs belongs on the token instead (`naming.md`).
-- **"Nothing here" is a token too.** Bind a transparent color, a `0` width or an empty shadow, so
-  the gate can tell a decision from an omission. Contrast on a see-through fill is measured
-  against what is behind it: the canvas and the surface.
+- **"Nothing here" is written down too,** so the gate can tell a decision from an omission. Bind a
+  token that is empty today (a `0` width, an empty shadow or gradient) when a rebrand may fill it.
+  Write `"token": "none"` when the part has none by design; it works for `background`, `gradient`,
+  `border-color`, `border-width`, `elevation` and both motions. Contrast on a see-through fill is
+  measured against what is behind it: the canvas and the surface.
+- **`gradient` is drawn over `background`,** which stays a solid color underneath. A gloss is a
+  gradient with see-through stops over that color. A change of gradient does not fade; the color
+  under it does.
 - **`motion` binds a transition token** (duration, easing) and eases only the properties that the
   part's own states change. On a part whose states change nothing, such as a spinner, the web
   output is the private `--_motion`, for the component's own keyframes. Say in the token's description what happens under reduced motion.
+- **`motion-once` plays one time when its state begins, and rests on its last frame.** On web the
+  component owns the keyframes and writes `animation: shine var(--_motion-once)`; under reduced
+  motion it starts on the last frame. On native it is the same transition value as `motion`: play it
+  once, or skip to the end.
 - **Bind the full visual set on every visible part,** even where the current brand shows
   nothing: background, color, border-color, border-width, radius, elevation, padding and
   typography as they apply to the part. The value can be `0` or no shadow today; the binding
@@ -248,7 +257,10 @@ Four things in it matter, whatever generator you write:
 - **A filled control gets a 1px outline in `@media (forced-colors: active)`,** because high
   contrast mode removes the fill and the shadow that gave it a shape.
 
-Private `--_` locals, if you use them, are the escape-hatch line in `components.md`.
+Private `--_` locals, if you use them, are the escape-hatch line in `components.md`. **Register each
+one with `@property` and `inherits: false`,** as the starter does, or a component nested in another
+takes its parent's look. Read them on the element they are set on: a `::after` needs its own part.
+Never do this to the `--ds-` tokens. They sit on the root and reach components only by inheriting.
 
 **SwiftUI.** A generated resolved-style table and a hand-written `ButtonStyle` that reads it:
 
@@ -319,9 +331,10 @@ is cross-artifact, the category `build-architecture.md` says agents fail most.
 | N3 | Deprecation | Every `$deprecated` token has a replacement; usages counted; removed names have a codemod map (Primer, Atlassian ship these) |
 | B1 | Binding resolves | Every `token` exists, is semantic (or a declared component token, never a primitive), and its type matches the binding `property` |
 | B2 | Binding coverage | Every part × property × variant × required state resolves, on every platform. `pressed`, `disabled` and `focus` required for interactive components, without `pressed` for text entry; `hover` only where declared |
-| B3 | Contrast through the mapping | Every `contrast` pair, per variant × state × platform × resolver context, meets its minimum, with each interaction also crossed with each prop state. Disabled pairs warn, not fail. Atlassian ships 4,055 generated contrast pairs from the same idea |
+| B3 | Contrast through the mapping | Every `contrast` pair, per variant × state × platform × resolver context, meets its minimum, with each interaction also crossed with each prop state. A gradient is measured at every stop and between them, and needs a pair when text can sit on it. Disabled pairs warn, not fail. Atlassian ships 4,055 generated contrast pairs from the same idea |
 | B4 | No token outside its binding | Platform source references tokens only through generated component code; a component token used in another component fails |
 | B5 | Full visual set | Every visible part binds the full visual set for its kind (container: background, border-color, border-width, radius, elevation, padding on both axes; text part: color, typography), even where the value is `0`. A missing property is a rebrand that needs code (`rebrand.md`) |
+| B6 | No hidden style | A part bound to nothing (`none`, an empty shadow or gradient, a `0` border) has no hand-written style for the same property. The generated rule wins silently, so the look would never show |
 | D1 | Generated drift | CSS, Swift, Kotlin and the Figma payload equal a clean rebuild |
 | D2 | Design tool drift | Figma variables (names, modes, code syntax, scopes) equal the generated payload; component instances bind only allowed variables. On Elyx, the generated `.elyx` token files equal a clean rebuild and `elyx diagnostics` passes (`designer-library.md`) |
 

@@ -12,28 +12,76 @@
 // B3  contrast through the mapping, per option combination x state x context x platform, with each
 //     interaction also crossed with each prop state. A see-through colour is measured on what is
 //     behind it: the canvas and surface. Disabled is exempt in WCAG 1.4.3, so it is counted in the
-//     summary and listed with --show-disabled
+//     summary and listed with --show-disabled. A gradient is measured at every stop and between
+//     them, and a part that draws one behind text has to have a contrast rule
 // B5  full visual set: a container part binds background, border-color, border-width, radius,
 //     elevation and padding on both axes; a text part binds color and typography; a scrim binds
 //     background
+// B6  a part bound to nothing ("none", an empty shadow or gradient, a 0 border) has no hand-written
+//     style for the same thing in src/components/<id>/*.css or in web.base. The generated rule wins
+//     over it without a word, so the look someone wrote never shows
 // B4 (no token used outside its binding) needs a source scan; wire it into your lint.
 
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadTokens, contextsOf, contextLabel, resolve, readJson, contrast, over, alphaOf, PLATFORMS } from './lib/tokens.mjs';
-import { lookup, optionCombos, stateSets, setName, statesOf, appliesTo } from './lib/bindings.mjs';
+import { loadTokens, contextsOf, contextLabel, resolve, readJson, contrast, over, alphaOf, px, gradientColors, PLATFORMS } from './lib/tokens.mjs';
+import { lookup, optionCombos, stateSets, setName, statesOf, appliesTo, PROPERTY_TYPES, NONE, NONE_FOR } from './lib/bindings.mjs';
+import { STATE_SELECTORS } from './lib/bindings-css.mjs';
+import { cssRules, splitTop } from './lib/css.mjs';
 
-export { lookup };
+export { lookup, PROPERTY_TYPES };
 
-export const PROPERTY_TYPES = {
-  background: 'color', color: 'color', 'border-color': 'color',
-  'border-width': 'dimension', radius: 'dimension', 'padding-inline': 'dimension', 'padding-block': 'dimension',
-  gap: 'dimension', 'min-height': 'dimension', 'min-width': 'dimension', 'max-width': 'dimension', 'min-hit-area': 'dimension', 'icon-size': 'dimension',
-  typography: 'typography', elevation: 'shadow', opacity: 'number', motion: ['transition', 'duration'],
-};
 const CONTAINER_SET = ['background', 'border-color', 'border-width', 'radius', 'elevation', 'padding-inline', 'padding-block'];
 const TEXT_SET = ['color', 'typography'];
 const REQUIRED_STATES = { press: ['pressed', 'disabled', 'focus'], 'text-entry': ['disabled', 'focus'] };
+
+// The CSS a person might write for a property whose binding draws nothing.
+const HAND_WRITTEN = {
+  background: /^background(-color)?$/, gradient: /^background(-image)?$/, elevation: /^box-shadow$/, motion: /^transition(-\w+)?$/, 'motion-once': /^animation(-\w+)?$/,
+  'border-color': /^border(-(top|right|bottom|left|block|inline)(-(start|end))?)?(-color)?$/, 'border-width': /^border(-(top|right|bottom|left|block|inline)(-(start|end))?)?(-width)?$/,
+};
+const DRAWS_NOTHING = /^(none|0(px)?|transparent|inherit|initial|unset|revert)(\s*!important)?$/;
+
+function hiddenStyles(dir, spec, combos, flats) {
+  const id = spec.component;
+  const cls = spec.web?.class ?? `ds-${id}`;
+  const nothing = (b) => b && (b.token === NONE || flats.some((f) => {
+    if (!f[b.token]) return false;
+    const v = resolve(f, b.token);
+    return (Array.isArray(v) && !v.length && ['elevation', 'gradient'].includes(b.property)) || (b.property === 'border-width' && px(v) === 0);
+  }));
+  const states = (spec.states ?? []).filter((s) => appliesTo(s, 'web')).map((s) => s.name);
+  const pairs = [...new Set((spec.bindings ?? []).filter((b) => appliesTo(b, 'web') && b.property in HAND_WRITTEN && b.part !== 'focus-ring').map((b) => `${b.part}|${b.property}`))].map((k) => k.split('|'));
+  const target = (part) => spec.web?.parts?.[part] ?? '';
+  const errors = new Set();
+  const look = (where, on, wanted, active, decls) => {
+    for (const [prop, value] of decls) {
+      if (DRAWS_NOTHING.test(value)) continue;
+      for (const [part, property] of pairs) {
+        if (!HAND_WRITTEN[property].test(prop) || !on(target(part))) continue;
+        const hits = combos.filter((c) => Object.entries(wanted).every(([k, v]) => !(k in c) || c[k] === v)).map((c) => lookup(spec.bindings, part, property, c, active, { states: spec.states, platform: 'web' }));
+        // "background: linear-gradient()" is about the gradient, not the solid colour under it.
+        if (prop === 'background' && property === (/gradient\(|url\(/.test(value) ? 'background' : 'gradient')) continue;
+        const b = hits.find(nothing);
+        if (b) errors.add(`B6 ${id} ${part}.${property}: ${b.token} draws nothing and hides "${prop}: ${value}" in ${where}; bind the look to a token, or delete the line`);
+      }
+    }
+  };
+  look('web.base', (t) => t === '', {}, [], Object.entries(spec.web?.base ?? {}));
+  const src = join(dir, 'src', 'components', id);
+  const sheets = existsSync(src) ? readdirSync(src, { recursive: true }).filter((f) => f.endsWith('.css')) : [];
+  const has = (compound, name) => new RegExp(`\\${name}(?![\\w-])`).test(compound);
+  for (const f of sheets) for (const { selector, decls } of cssRules(readFileSync(join(src, f), 'utf8'))) for (const one of splitTop(selector, (c) => c === ',')) {
+    const plain = one.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '');
+    const last = splitTop(plain, (c) => /[\s>+~]/.test(c)).at(-1) ?? '';
+    const pseudo = last.match(/::[\w-]+/)?.[0] ?? '';
+    const wanted = Object.fromEntries([...plain.matchAll(/\[data-([\w-]+)=["']?([^"'\]]+)/g)].map((m) => [m[1], m[2]]));
+    const active = states.filter((s) => (spec.web?.states?.[s] ?? STATE_SELECTORS[s] ?? []).some((x) => plain.includes(x)));
+    const on = (t) => (t === '' ? !pseudo && has(last, `.${cls}`) : t.startsWith('::') ? pseudo === t && has(last, `.${cls}`) : has(last, t));
+    look(`src/components/${id}/${f}`, on, wanted, active, decls);
+  }
+  return [...errors];
+}
 
 export function checkBindings(dir) {
   const errors = [];
@@ -42,6 +90,7 @@ export function checkBindings(dir) {
   const defaults = Object.fromEntries(Object.entries(manifest.modifiers ?? {}).map(([m, s]) => [m, s.default]));
   const flat = loadTokens(dir, defaults);
   const specsDir = join(dir, 'specs');
+  const shipped = contextsOf(dir, { shipped: true }).combos.map((sel) => loadTokens(dir, sel));
   const files = readdirSync(specsDir).filter((f) => f.endsWith('.bindings.json'));
 
   for (const file of files) {
@@ -75,6 +124,10 @@ export function checkBindings(dir) {
           break;
         }
         cells.set(cell, b);
+      }
+      if (b.token === NONE) {
+        if (!NONE_FOR.includes(b.property)) errors.push(`B1 ${where}: "none" is not a value for ${b.property}; bind a token`);
+        continue;
       }
       const tok = flat[b.token];
       if (!tok) {
@@ -130,23 +183,44 @@ export function checkBindings(dir) {
     for (const sel of ctxCombos) {
       const f = loadTokens(dir, sel);
       const parents = Object.keys(f).filter((n) => /^color\.background\.(canvas|surface)$/.test(n)).map((n) => [n, resolve(f, n)]);
+      const noGradient = (part, platform) => combos.every((combo) => stateSets(spec, platform, { crossed: true }).every((set) => {
+        const b = lookup(bindings, part, 'gradient', combo, set, { states: spec.states, platform });
+        return !b || b.token === NONE || !resolve(f, b.token).length;
+      }));
+      for (const part of parts) for (const platform of platforms) {
+        if (!parts.some((p) => bindings.some((b) => b.part === p && b.property === 'color' && p !== 'focus-ring'))) continue;
+        if ((spec.contrast ?? []).some((r) => r.background === `${part}.background` || r.background === `${part}.gradient`)) continue;
+        const msg = `B3 ${id} ${part}.gradient: text can sit on this gradient, and no contrast rule has "background": "${part}.background"`;
+        if (!found.has(msg) && !noGradient(part, platform)) {
+          found.add(msg);
+          errors.push(msg);
+        }
+      }
       for (const platform of platforms) for (const rule of spec.contrast ?? []) {
         const [fgPart, fgProp] = rule.foreground.split('.');
         for (const combo of combos) for (const set of stateSets(spec, platform, { crossed: true })) {
-          const colorOf = (part, property) => {
+          const bound = (part, property) => {
             const b = lookup(bindings, part, property, combo, set, { states: spec.states, platform });
-            return b && f[b.token] ? resolve(f, b.token) : null;
+            return b?.token === NONE || f[b?.token] ? b.token : null;
+          };
+          const colorOf = (part, property) => {
+            const token = bound(part, property);
+            return token === NONE ? '#00000000' : token && resolve(f, token);
           };
           const fg = colorOf(fgPart, fgProp);
           if (!fg) continue;
-          const fill = rule.background === '$parent' ? null : colorOf(...rule.background.split('.'));
+          const [bgPart, bgProp] = rule.background.split('.');
+          const drawn = rule.background === '$parent' ? null : bound(bgPart, 'gradient');
+          const stops = drawn && drawn !== NONE ? gradientColors(resolve(f, drawn)) : [];
+          // A gradient with no solid colour under it sits on the page.
+          const fill = rule.background === '$parent' ? null : (bgProp === 'gradient' ? null : colorOf(bgPart, bgProp)) ?? colorOf(bgPart, 'background') ?? (stops.length ? '#00000000' : null);
           if (rule.background !== '$parent' && !fill) continue;
           for (const [parentName, parent] of parents) {
-            const bg = fill ? over(fill, parent) : parent;
-            const ratio = contrast(over(fg, bg), bg);
+            const under = fill ? over(fill, parent) : parent;
+            const [ratio] = (stops.length ? stops.map((c) => over(c, under)) : [under]).map((bg) => contrast(over(fg, bg), bg)).sort((x, y) => x - y);
             if (ratio >= rule.min) continue;
             const seeThrough = fill && alphaOf(fill) < 1;
-            const name = !fill ? parentName : seeThrough ? `${rule.background} over ${parentName}` : rule.background;
+            const name = !fill ? parentName : `${rule.background}${stops.length ? ` (worst point of ${drawn})` : ''}${seeThrough ? ` over ${parentName}` : ''}`;
             const msg = `B3 [${contextLabel(sel)}] ${id} ${rule.foreground} on ${name} ${JSON.stringify(combo)} ${setName(set)}${on(platform)}: ${ratio.toFixed(2)}:1, needs ${rule.min}:1`;
             if (found.has(msg)) continue;
             found.add(msg);
@@ -155,6 +229,9 @@ export function checkBindings(dir) {
         }
       }
     }
+
+    // B6
+    errors.push(...hiddenStyles(dir, spec, combos, shipped));
   }
   return { errors, warnings, count: files.length };
 }

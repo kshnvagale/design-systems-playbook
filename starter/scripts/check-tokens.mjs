@@ -6,7 +6,8 @@
 // N1  name grammar: closed vocabularies, lowercase, one hyphen-joined word per segment, depth cap
 // N2  every semantic token has a $description
 // N3  every $deprecated token names a replacement that exists
-// A1  every alias resolves, no cycles; semantic tokens alias, never hold raw values
+// A1  every alias resolves, no cycles; semantic tokens alias, never hold raw values; a gradient has
+//     an angle and ordered stops
 // A2  every primitive has a job. For a colour ramp the question is asked of the hue, not the step
 //     (color.md): a full ramp may stay whole once a semantic token uses any of its steps
 // C1  contrast in every context: text 4.5:1 and icon/border-focus 3:1 against the surfaces they sit
@@ -19,7 +20,7 @@
 
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadTokens, contextsOf, contextLabel, resolve, aliasesIn, contrast, over, readJson, platformValues, PLATFORMS } from './lib/tokens.mjs';
+import { loadTokens, contextsOf, contextLabel, resolve, gradientOf, aliasTarget, aliasesIn, contrast, over, readJson, platformValues, PLATFORMS } from './lib/tokens.mjs';
 
 export const VOCAB = {
   property: ['background', 'text', 'icon', 'border', 'ring', 'overlay', 'shadow'],
@@ -73,8 +74,10 @@ export function checkTokens(dir) {
         if (!aliasesIn(value).length) errors.push(`A1 ${name}: the ${p} value is raw; alias a primitive instead`);
         for (const r of aliasesIn(value)) if (!flat[r]) errors.push(`A1 ${name}: the ${p} value points at {${r}}, which does not exist`);
       }
-      if (refs.length === 0 && !(tok.$type === 'shadow' && Array.isArray(tok.$value) && tok.$value.length === 0) && tok.$type !== 'number') {
+      if (refs.length === 0 && !(['shadow', 'gradient'].includes(tok.$type) && Array.isArray(tok.$value) && tok.$value.length === 0) && tok.$type !== 'number') {
         errors.push(`A1 ${name}: semantic token holds a raw value; alias a primitive instead`);
+      } else if (tok.$type === 'gradient' && Array.isArray(tok.$value) && tok.$value.some((s) => !aliasTarget(s.color))) {
+        errors.push(`A1 ${name}: every stop's color aliases a token; one is raw`);
       }
     }
     // N3
@@ -91,7 +94,7 @@ export function checkTokens(dir) {
     const f = loadTokens(dir, sel);
     for (const name of Object.keys(f)) {
       try {
-        resolve(f, name);
+        f[name].$type === 'gradient' ? gradientOf(f, name) : resolve(f, name);
       } catch (err) {
         errors.push(`A1 ${name} [${contextLabel(sel)}]: ${err.message}`);
       }
