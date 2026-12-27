@@ -105,7 +105,7 @@ Core components: button, icon-button, text-input, select, checkbox, card
 
 ## Phase 1: Direction
 - [x] Discovery summary approved
-- [x] Style board: 6 rounds, decisions note confirmed
+- [x] Style board: 5 rounds, 1 skipped (reason in design/direction.md), decisions note confirmed
 - [x] Visual philosophy written (5 statements), design/direction.md
 - [x] DIRECTION GATE APPROVED 2026-08-19
 
