@@ -119,7 +119,9 @@ Core components: button, icon-button, text-input, select, checkbox, card
 - [x] FOUNDATIONS GATE APPROVED 2026-08-21
 
 ## Phase 3: Core and System previews
+- [x] 3 real screens mapped to the inventory: 4 gaps, all settled
 - [x] Core components (13/13), reference section for the fan-out
+- [x] The 3 screens rebuilt with them: 1 gap, settled
 - [x] CORE GATE APPROVED 2026-08-22
 - [x] Atoms (24/24)
 - [x] Molecules (27/27)

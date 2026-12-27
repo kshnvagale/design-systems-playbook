@@ -28,6 +28,14 @@ One line per decision a later session must not reopen.
 | Date | Gate | Decision |
 |---|---|---|
 
+## Real screens
+
+Two or three real product screens, mapped before the component list is final and rebuilt at the
+Core gate. One line per element that no component covers yet, and what was decided.
+
+| Screen | Element | Component | Gap |
+|---|---|---|---|
+
 ## Build
 
 Nothing yet. Add a checkbox per component once the inventory is settled, starting with its registry
